@@ -509,6 +509,13 @@ button:disabled {
     gap: 0.375rem;
 }
 
+/* Synergy matrix cards: flow inline and wrap so multiple cards share a row. */
+.matrix-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
 .row {
     display: flex;
     align-items: center;
