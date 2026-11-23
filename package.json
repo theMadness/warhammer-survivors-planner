@@ -1,0 +1,26 @@
+{
+  "name": "warhammer-survivors-planner",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theMadness/warhammer-survivors-planner.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/theMadness/warhammer-survivors-planner/issues"
+  },
+  "homepage": "https://github.com/theMadness/warhammer-survivors-planner#readme",
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.1"
+  }
+}
