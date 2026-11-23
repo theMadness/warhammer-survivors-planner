@@ -688,6 +688,10 @@ button:disabled {
     --frame-shade: #4f3614;
     --frame-keyline: #1a1209;
 
+    /* Deep midnight navy, faintly lit from the top like the reference tiles. */
+    background:
+        radial-gradient(ellipse 120% 60% at 50% 0%, color-mix(in srgb, #3b5a9a 14%, transparent), transparent 70%),
+        linear-gradient(180deg, #0f1729 0%, #0a0f1d 100%);
     border: 1px solid var(--frame-outline);
     border-radius: 2px;
     box-shadow:
@@ -834,6 +838,79 @@ button:disabled {
 .dd-item[data-selected="true"] {
     background: var(--accent-soft);
     color: var(--accent-soft-fg);
+}
+
+/* AoS: each survivor is a separate pixel-framed row (9-slice WebP, 10x10 art,
+   4px slices: dark rim, bronze highlight, bronze band, keyline, corner rivets).
+   Three frames: rest (dim), active/hover (warmer), selected (bright gold). */
+[data-universe="aos"] .dropdown {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    background: #070a13;
+    border: 1px solid #000;
+    border-radius: 0;
+}
+
+[data-universe="aos"] .dd-item {
+    --u: 2px;
+    --frame: url("data:image/webp;base64,UklGRmIAAABXRUJQVlA4TFYAAAAvCUACEApFkaRG3whABjKQEv8mgMTCHgTZNgBXGMtQBnRqNW0bwcGp380FUAjXf7Vt2zDy5PS8geCW4PtnNdtkcCbTkmyqpT2DJHoAfHiZZ8lr0OMjAA==");
+    --fill: #0c1222;
+    --name-fg: #7fa9d8;
+    --sub-fg: #9c8f76;
+
+    flex-shrink: 0;
+    gap: 0.125rem;
+    padding: 0.25rem 0.5rem;
+    border: calc(4 * var(--u)) solid transparent;
+    border-radius: 0;
+    border-image: var(--frame) 4 / calc(4 * var(--u)) stretch;
+    image-rendering: pixelated;
+    background-color: var(--fill);
+    color: var(--sub-fg);
+
+    .dd-name {
+        font-family: var(--font-fancy), serif;
+        font-size: 1.125rem;
+        letter-spacing: 0.04em;
+        color: var(--name-fg);
+    }
+
+    .dd-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.875rem;
+        color: var(--sub-fg);
+    }
+
+    .meta {
+        color: var(--sub-fg);
+    }
+}
+
+[data-universe="aos"] .dd-item:is(:hover, [data-active="true"]) {
+    --frame: url("data:image/webp;base64,UklGRmAAAABXRUJQVlA4TFQAAAAvCUACEBY2AdzGWUMidIKnaIr4o6DbtGqyRoJsG4CZjGtUJzoWWTZycLrtEI7iAb7/QoIEk1e09ZV8/1xbErDhVFuw0wUz0zxIv74G2hZsSBKw/Eo=");
+    --fill: #121a30;
+    --name-fg: #b3d3f7;
+    --sub-fg: #c9b994;
+    background-color: var(--fill);
+    color: var(--sub-fg);
+}
+
+[data-universe="aos"] .dd-item[data-selected="true"] {
+    /* 14x14 art, 6px slices: the gold frame plus three cyan inner shades.
+       The image is wider than the 4u border, so it paints into the padding;
+       the padding grows by 2u to keep text clear of the inner shades. */
+    --frame: url("data:image/webp;base64,UklGRnIAAABXRUJQVlA4TGUAAAAvDUADEA4GbSM5YrMYnlWD9QAeyTJq0jPYNlqDbCNJHMJRTOI0H+tNZpiNpO9YrNASLMronNtx9H8CgsAdyZrv18wkSNZ8LqbAfntzoZw91XFkAFwRfwAu1TIFa66ZKWBmEkS6AwA=");
+    border-image: var(--frame) 6 / calc(6 * var(--u)) stretch;
+    padding: calc(0.25rem + 2 * var(--u)) calc(0.5rem + 2 * var(--u));
+    --fill: #0f1830;
+    --name-fg: #fde68a;
+    --sub-fg: #e6d3a8;
+    background-color: var(--fill);
+    color: var(--sub-fg);
 }
 
 .callout {
@@ -1955,6 +2032,16 @@ div.tile {
 .dd-empty-msg { padding: 0.625rem 0.75rem; font-style: italic; }
 
 .meta-tight { margin: 0; line-height: 1.35; }
+
+.dd-item > div {
+    text-align: center;
+}
+
+.dd-item .meta {
+    border-top: 2px dotted var(--zinc-500);
+    padding-top: 0.35rem;
+    margin-top: 0.25rem;
+}
 
 .char-callout-wrap { flex-wrap: wrap; gap: 0.5rem; }
 
