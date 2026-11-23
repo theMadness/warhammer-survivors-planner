@@ -1,104 +1,33 @@
 "use strict";
 
 /* ==========================================================================
-   0. CONFIGURATION
+   App Entry Point — DOM rendering, state management, and event handling
+   All pure logic and data are imported from core.js via window.__Core
    ========================================================================== */
-const CONFIG = {
-    SLOTS: {
-        MAX_WEAPONS: 6,
-        MAX_PASSIVES: 6
-    },
-    GRID: {
-        COLUMNS: 8
-    },
-    UNIVERSES: ["40k", "aos"],
-    TILE_STATES: {
-        AUTO: "auto",
-        GRANT: "grant",
-        SELECTED: "selected",
-        STAGE: "stage",
-        SYNERGY: "synergy",
-        SEALED: "sealed",
-        JOB_DONE: "job-done",
-        UPGRADE_ME: "upgrade-me",
-        DISABLED: "disabled",
-        AUTO_RELIQUARY: "auto-reliquary"
-    },
-    FLAG_TYPES: {
-        GRANT: "grant",
-        ALT: "alt",
-        ARCHEOTECH: "archeotech",
-        RELIQUARY: "reliquary",
-        EXOTIC: "exotic"
-    },
-    URLS: {
-        DEFAULT_SITES: "https://sites.google.com/view/warhammersurvivorsplanner/full-page-embed"
-    },
-};
+
+const {
+    CONFIG,
+    WEAPON_IDS,
+    PASSIVE_IDS,
+    Utils,
+    DATA,
+    emptyBuild,
+    encodeBuildHash,
+    decodeBuildInput,
+    computeSynergyMatrix,
+    buildWeaponTiles,
+    buildPassiveTiles,
+    computeCharacterSelection,
+    computeMapSelection,
+    canToggleWeapon,
+    canTogglePassive,
+    getEffectiveWeaponCount,
+    getFilteredChars
+} = window.__Core;
 
 /* ==========================================================================
-   1. SVG ICONS
-   ========================================================================== */
-/* ==========================================================================
-   1a. SHORT ID DICTIONARIES
-   ========================================================================== */
-const WEAPON_IDS = {
-    // 40K base weapons
-    cs: "Chainsword", ec: "Eviscerator Chainsword",
-    lg: "Lasgun", mg: "Meltagun",
-    bg: "Boltgun", hb: "Heavy Bolter",
-    sf: "Shield of Faith", ew: "Emperor's Wrath",
-    fl: "Flamer", hf: "Heavy Flamer",
-    cg: "Combat Shotgun", es: "Executioner shotgun",
-    wb: "Whirlwind Battery", ob: "Orbital Bombardment",
-    fg: "Frag Grenade", rp: "Ripper Pistol",
-    mb: "Mechanical Bite", rd: "Remote Detonation",
-    pk: "Power Klaw", be: "Bale Eye",
-    ab: "Ardent Blade", wm: "Weapon of the Matriarch",
-    pf: "Power Fist", gu: "Gauntlets Of Ultramar",
-    sb: "Storm Bolter", ac: "Assault Cannon",
-    bc: "Battle Cannon", ss: "Side Sponsons",
-    sp: "Spear of the Faithful", tr: "Thorn of the White Rose",
-    cr: "Crozius Arcanum", bf: "Benediction of Fury",
-    sm: "Smite", fa: "Fury of the Ancients",
-    fi: "Fidelis", pm: "Purgator Mirabilis",
-    se: "Storm Eagle Rocket", dm: "Deathstrike Missile",
-    // AOS base weapons
-    ta: "Tempest Axes", wa: "Whirlwind Axes",
-    bp: "Brace of Pistols", dp: "Duelling Pistols",
-    nf: "Nebulous Sea-Fog", ai: "Aquatic Illusions",
-    fc: "Fusil-Cannon", lf: "Long-Fusil",
-    bs: "Boltstorm Pistol", tc: "Typhoon Crossbow",
-    gb: "Grandblade", cg2: "Celestial Greatsword",
-    cy: "Cyclone Sword", vg: "Voice of the God-King",
-    fp: "Flintlock Pistols", af: "Aqshian Firestakes",
-    fg2: "Fyrestorm Greataxe", mr: "Master of Runes", zt: "Zangrom-Thaz",
-    sw: "Stormcharged Warhammer", us: "Uskavar the Sunderer", gm: "Ghal Maraz",
-    bz: "Brazier Staff", tt: "Twin-Tailed Cat", eg: "Enchanted Glove",
-    bh: "Blade of the High Heavens", th: "Thengavar",
-    pk2: "Poisoned Throwing Knives", bv: "Bladed Vortex",
-    rg: "Rope & Grapnel", gr: "Ghost of Rhea",
-    mw: "Mystical Ward", wl: "Warding Lantern",
-    // Generic / hobby weapons
-    no: "Nuln Oil", me: "Mordant Earth",
-    d6: "D6 Dice", sd: "Sustained Fire Dice",
-    // Special grants
-    at: "Archeotech", rl: "Reliquary", ex: "Exotic Weaponry", ap: "Artefacts of Power"
-};
-
-const PASSIVE_IDS = {
-    // Shared passives
-    wd: "White Dwarf", gn: "Gauntlet", gl: "Glue", bd: "Bandolier",
-    lgs: "Liquid Green Stuff", bt: "Bugman's Tankard",
-    tm: "Tape Measure", hg: "Hourglass", dc: "Dice Cube",
-    lb: "Lightning Bolt", sa: "Sabaton", mt: "Magnet",
-    sc: "Scatter Die", gd: "Golden Demon", co: "Chaos Sigil",
-    rc: "Figure Case", av: "Ardcoat", tk: "Tactical Rock",
-    // Universe-specific passives
-    kmr: "Kragg Blackhammer's Master Rune", np: "Null Pendant",
-    dls: "Da Lucky Stikk", ca:"Codex Astartes",
-};
-
+  1. SVG ICONS
+  ========================================================================== */
 const ICONS = {
     award: `<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>`,
     check: `<path d="M20 6 9 17l-5-5"/>`,
@@ -111,256 +40,26 @@ const ICONS = {
     x: `<path d="M18 6 6 18"/><path d="m6 6 12 12"/>`
 };
 
-/* ==========================================================================
-   1b. UTILITY NAMESPACE
-   ========================================================================== */
-const Utils = {
-    /** Renders an inline SVG icon from the ICONS map */
-    svg: (name, size = 14, sw = 2) =>
-        `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">${ICONS[name] || ""}</svg>`,
+// Extend Utils with SVG and sprite helpers (DOM-specific, not in core)
+const svg = (name, size = 14, sw = 2) =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">${ICONS[name] || ""}</svg>`;
 
-    /** Escapes HTML special characters */
-    esc: (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
-
-    /** Resolves a short ID to its full display name (weapon or passive) */
-    resolveName: (id) => WEAPON_IDS[id] || PASSIVE_IDS[id] || id,
-
-    /** Renders a sprite icon or falls back to initials */
-    spriteHtml: (id) => {
-        const fullName = Utils.resolveName(id);
-        const hasIcon = WEAPON_IDS[id] || PASSIVE_IDS[id];
-        if (hasIcon) {
-            return `<span role="img" aria-label="${Utils.esc(fullName)}" class="sprite-icon icon-${id}"></span>`;
-        }
-        const ini = fullName.split(/[\s&-]+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
-        return `<span class="mono sprite-fallback">${Utils.esc(ini)}</span>`;
-    },
+const spriteHtml = (id) => {
+    const fullName = Utils.resolveName(id);
+    const hasIcon = WEAPON_IDS[id] || PASSIVE_IDS[id];
+    if (hasIcon) {
+        return `<span role="img" aria-label="${Utils.esc(fullName)}" class="sprite-icon icon-${id}"></span>`;
+    }
+    const ini = fullName.split(/[\s&-]+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
+    return `<span class="mono sprite-fallback">${Utils.esc(ini)}</span>`;
 };
 
-// Keep top-level aliases for use in template literals
-const svg = Utils.svg;
+// Keep top-level alias for esc
 const esc = Utils.esc;
-const spriteHtml = Utils.spriteHtml;
 
 /* ==========================================================================
-  3. DEDUPLICATED DATA & HYDRATION
+  2. STATE & URL RESOLUTION
   ========================================================================== */
-const SHARED_PASSIVES = [
-    "wd", "gn", "gl", "bd", "lgs", "bt",
-    "tm", "hg", "dc", "lb", "sa", "mt",
-    "sc", "gd", "co", "rc", "av", "tk"
-];
-
-const GIFT_EVOLUTIONS = new Set(["vg", "us", "gm", "gr", "rp", "be", "rl", "pm", "th"]);
-
-const SHARED_WEAPONS = [
-    {name: "no", passive: "hg", evolution: "me"},
-    {name: "d6", passive: "sc", evolution: "sd"}
-];
-
-const RAW_GAME_DATA = {
-    "40k": {
-        label: "Warhammer 40,000",
-        characters: [
-            {name: "Malum Caedo", weapons: ["cs"], passive: "Gains +3% Strength for every weapon and passive equipped. +1 Save reduces incoming damage."},
-            {name: "Trooper Bartosz Kozlowski", weapons: ["lg"], passive: "Gains +1 Redeployment every 15 levels (max 2). Gains +5% Veterancy for each Follower."},
-            {name: "Brother Luca Amasius", weapons: ["bg"], passive: "Weapon cooldowns reduced by 20%."},
-            {name: "Sister Superior Amalia Novena", weapons: ["sf"], passive: "Gains +10% Range every 10 levels (max +30%). Gains +10% Chance when below 50% health, increasing the likelihood of the Burning Status Effect being applied."},
-            {name: "Canoness Aurora Veritas", weapons: ["fl"], passive: "Gains +10% Sustain every 10 levels (max +30%) increasing the duration of weapons and status effects."},
-            {name: "Max Mahon", weapons: ["cg"], passive: "Gains +1% Strength every level. Gains a temporary Warded Status Effect on level up."},
-            {name: "Max Mahon & K9 Mastiff", weapons: ["cg", "mb"], passive: "Gains +1% Strength every level. Gains a temporary Warded Status Effect on level up. Starts with an additional Mechanical Bite.", flag: CONFIG.FLAG_TYPES.ALT},
-            {name: "Captain Tor Garadon", weapons: ["wb"], passive: "Temporary Attacks bonus on levels including the number 3."},
-            {name: "The Legend of Catachan", weapons: ["fg"], passive: "Applies the Battleshocked status effect to nearby enemies at critically low Wounds. Finds more explosives."},
-            {name: "K9 Mastiff", weapons: ["mb"], passive: "Retaliates when taking damage. Temporarily gains the Frenzied status effect at critically low Wounds."},
-            {name: "K9 Mastiff & Max Mahon", weapons: ["mb", "cg"], passive: "Retaliates when taking damage. Temporarily gains the Frenzied status effect at critically low Wounds. Starts with an additional Combat Shotgun.", flag: CONFIG.FLAG_TYPES.ALT},
-            {name: "Commissar Sebastian Yarrick", weapons: ["pk"], passive: "Consuming Redeployment increases Strength, Toughness and Corruption."},
-            {name: "Chapter Master Marneus Calgar", weapons: ["pf"], passive: "Range and Strength benefit from the difference between Chance and Corruption."},
-            {name: "Saint Celestine", weapons: ["ab"], passive: "Grows in Chance and Strength every level. Redeploys stronger."},
-            {name: "Sergeant Furan", weapons: ["sb"], passive: "Gains +1% Skill per level if above 50% Wounds. Gains +1% Strength per level if below 50% Wounds."},
-            {name: "Knight-Commander Pask", weapons: ["bc"], passive: "Gains +0.1 Toughness every level. Crushes enemies while moving."},
-            {name: "Celestian Sacresant Aveline Aboyé", weapons: ["sp"], passive: "Gains +5% Range and Move on defeating a boss. Increased damage against Daemons."},
-            {name: "Chaplain Fo'Baran", weapons: ["cr"], passive: "Gains +5% Range and +0.05 Toughness for each Follower. Finds more Hellfire Ammo."},
-            {name: "Black Templars Castellan", weapons: ["bg"], passive: "Gains +10% Skill for each follower."},
-            {name: "Chief Librarian Mephiston", weapons: ["sm"], passive: "Grows stronger every level. Triggers the Red Thirst at significant numbers of defeated enemies."},
-            {name: "Lieutenant Demetrian Titus", weapons: ["cs"], passive: "Corruption scales with the number of weapons. Receives an Archeotech at level 13."},
-            {name: "Technoarcheologist Daedalosus", weapons: [], passive: "Always gets 4 level up choices. Enemies may drop coins instead of gems. Starts with Archeotech (free slot).", flag: CONFIG.FLAG_TYPES.ARCHEOTECH},
-            {name: "Balphamus Vaulk", weapons: [], passive: "Gains +10% Tithe for each weapon and passive equipped. Harnesses the Motive Force. Starts with Reliquary (free evolved weapon bypassing prerequisites).", flag: CONFIG.FLAG_TYPES.RELIQUARY},
-            {name: "High Abbess Morvenn Vahl", weapons: ["fi"], passive: "All stats improve for every Adepta Sororitas follower."}
-        ],
-        stages: [
-            {name: "Imperial Bastion", weapons: ["no"], passives: ["hg", "mt"]},
-            {name: "Gallowdark", weapons: ["d6"], passives: ["dc", "gl", "sa", "sc"]},
-            {name: "Ork Stronghold", weapons: ["no"], passives: ["bt", "hg", "lb", "lgs"], note: "Finding Makari with Auspex unlocks Da Lucky Stikk."},
-            {name: "Imperial Shipyard", weapons: [], passives: ["co", "lgs", "sa", "tk"]},
-            {name: "Death World Invasion", weapons: ["se"], passives: ["ca", "fc", "wd"]},
-            {name: "Desert Wasteland", weapons: ["se"], passives: [...SHARED_PASSIVES].sort(), note: "Storm Eagle Rocket (50% × Chance)."},
-            {name: "Hobby Table (40K)", weapons: ["d6"], passives: ["av", "dc", "gd", "sc", "tm"]},
-            {name: "Perils of the Warp", weapons: [], passives: []}
-        ],
-        weapons: [
-            {name: "cs", passive: "tm", evolution: "ec"},
-            {name: "lg", passive: "gn", evolution: "mg"},
-            {name: "bg", passive: "dc", evolution: "hb"},
-            {name: "sf", passive: "bt", evolution: "ew"},
-            {name: "fl", passive: "gl", evolution: "hf"},
-            {name: "cg", passive: "mt", evolution: "es"},
-            {name: "wb", passive: "lgs", evolution: "ob"},
-            {name: "fg", passive: "bd", evolution: "rp"},
-            {name: "mb", passive: "sa", evolution: "rd"},
-            {name: "pk", passive: "dls", evolution: "be"},
-            {name: "ab", passive: "tk", evolution: "wm"},
-            {name: "pf", passive: "ca", evolution: "gu"},
-            {name: "sb", passive: "lb", evolution: "ac"},
-            {name: "bc", passive: "rc", evolution: "ss"},
-            {name: "sp", passive: "co", evolution: "tr"},
-            {name: "cr", passive: "lb", evolution: "bf"},
-            {name: "sm", passive: "av", evolution: "fa"},
-            {name: "at", passive: null, evolution: "rl", option: CONFIG.FLAG_TYPES.GRANT},
-            {name: "fi", passive: "gd", evolution: "pm"},
-            {name: "se", passive: "wd", evolution: "dm"},
-            ...SHARED_WEAPONS
-        ],
-        passives: ["dls", "ca", ...SHARED_PASSIVES]
-    },
-    "aos": {
-        label: "Age of Sigmar",
-        characters: [
-            {name: "Neave Blacktalon", weapons: ["ta"], passive: "Moves 20% faster. Gains +10% Range every 5 levels (max 30%)."},
-            {name: "Armand Callis", weapons: ["bp"], passive: "Gains +5% Reload every 10 levels (max +15%). Has +2 Attacks with exactly one follower."},
-            {name: "Armand Callis & Hanniver Toll", weapons: ["bp", "fp"], passive: "Gains +5% Reload every 10 levels (max +15%). Has +2 Attacks with exactly one follower. Starts with an additional Flintlock Pistols.", flag: CONFIG.FLAG_TYPES.ALT},
-            {name: "Lorai, Child of the Abyss", weapons: ["nf"], passive: "Gains +5% Chance every 5 levels (max +30%). Finds more endless spells."},
-            {name: "Juntar Bernskyn", weapons: ["fc"], passive: "Gains +1 Save and +10% Reload when stationary."},
-            {name: "Shakana Goldenblade", weapons: ["bs"], passive: "Gains +5% Skill every 10 levels (max 30%). Gains +5% Veterancy for every Weapon equipped."},
-            {name: "Sharynn Azurwrath", weapons: ["gb"], passive: "Gains a bonus to Strength and Reload at critically low Wounds."},
-            {name: "Hendrick, The Silver Wolf", weapons: ["cy"], passive: "Gains +5% Aura every 5 levels (max +30%). Gains a temporary Warded status effect whenever a new follower joins."},
-            {name: "Hanniver Toll", weapons: ["fp"], passive: "Gains +5% Sustain every 5 levels (max +30%). +10% Damage against bosses."},
-            {name: "Hanniver Toll & Armand Callis", weapons: ["fp", "bp"], passive: "Gains +5% Sustain every 5 levels (max +30%). +10% Damage against bosses. Starts with an additional Brace of Pistols.", flag: CONFIG.FLAG_TYPES.ALT},
-            {name: "Gotrek Gurnisson", weapons: ["fg2"], passive: "Gains +1 Redeployment at certain kill thresholds. Redeploys with the Berserk Status effect."},
-            {name: "Gotrek Gurnisson & Maleneth Witchblade", weapons: ["fg2", "pk2"], passive: "Gains +1 Redeployment at certain kill thresholds. Redeploys with the Berserk Status effect. Starts with an additional Poisoned Throwing Knives.", flag: CONFIG.FLAG_TYPES.ALT},
-            {name: "Rostus Oxenhammer", weapons: ["sw"], passive: "Gains +10 Wounds for every 1000 enemies defeated."},
-            {name: "Ulgromthier", weapons: ["bz"], passive: "Gains a random stat buff for every 100 coins collected. Finds more Ur-Gold runes."},
-            {name: "Mistress Verentia", weapons: ["tt"], passive: "Gains +5% Move, Wounds and Skill every time she levels up her starting weapon."},
-            {name: "Major Docheval", weapons: ["lf"], passive: "Strength scales with Save."},
-            {name: "Lord-Commander Bastian Carthalos", weapons: ["us"], passive: "Gains +0.1 Toughness for every 1000 enemies defeated."},
-            {name: "Yndrasta, the Celestial Spear", weapons: ["bh"], passive: "Gains +0.5% Sustain and Chance every level. Deals 50% extra damage to bosses."},
-            {name: "Maleneth Witchblade", weapons: ["pk2"], passive: "Gains +5% Move, Strength and Sustain for every boss defeated."},
-            {name: "Maleneth Witchblade & Gotrek Gurnisson", weapons: ["pk2", "fg2"], passive: "Gains +5% Move, Strength and Sustain for every boss defeated. Starts with an additional Fyrestorm Greataxe.", flag: CONFIG.FLAG_TYPES.ALT},
-            {name: "Lyssa Revenya", weapons: ["rg"], passive: "Gains a bonus to Chance and Move when lots of enemies are in sight."},
-            {name: "Valius, the Keeper Aqshian", weapons: ["mw"], passive: "Gains +5% Strength, Reload, Range and Move every 10 Levels. Corruption scales with all stats."},
-            {name: "Lord-Magnate Brokk Grungsson", weapons: [], passive: "Ignores terrain. Gains +2% Tithe every time a Reroll, Skip or Banish is used. Starts with Exotic Weaponry (free weapon of choice, 0 slots used).", flag: CONFIG.FLAG_TYPES.EXOTIC},
-            {name: "Drekki Flynt", weapons: [], passive: "Chance of collectathon increases with enemies killed. Starts with Artefacts of Power (free evolved weapon bypassing prerequisites).", flag: CONFIG.FLAG_TYPES.RELIQUARY},
-            {name: "Celestant-Prime, Hammer of Sigmar", weapons: ["gm"], passive: "All stats increase for every 1000 enemies defeated."}
-        ],
-        stages: [
-            {name: "The Great Parch", weapons: ["no"], passives: ["av", "bd", "bt", "hg", "sa", "tm"]},
-            {name: "Skrappa Spill", weapons: ["d6"], passives: ["dc", "gn", "kmr", "sc", "tm"]},
-            {name: "Bloodwind Spoil", weapons: ["no"], passives: ["bt", "co", "hg", "tk"]},
-            {name: "Under-Empire", weapons: [], passives: ["lb", "lgs", "sa"]},
-            {name: "The Twin-Tailed City", weapons: [], passives: ["co", "rc", "gl", "gd", "sc"]},
-            {name: "Gnarlwood", weapons: [], passives: [...SHARED_PASSIVES].sort()},
-            {name: "Hobby Table (AoS)", weapons: ["d6"], passives: ["gl", "gd", "sc", "wd"]},
-            {name: "Necropolis", weapons: [], passives: ["np"], note: "Null Pendant spawns on the ground (with Auspex)."}
-        ],
-        weapons: [
-            {name: "ta", passive: "sa", evolution: "wa"},
-            {name: "bp", passive: "bd", evolution: "dp"},
-            {name: "nf", passive: "bt", evolution: "ai"},
-            {name: "fc", passive: null, evolution: "lf"},
-            {name: "bs", passive: "dc", evolution: "tc"},
-            {name: "gb", passive: "tm", evolution: "cg2"},
-            {name: "cy", passive: "mt", evolution: "vg"},
-            {name: "fp", passive: "av", evolution: "af"},
-            {name: "fg2", passive: "kmr", evolution: "zt"},
-            {name: "sw", passive: "tk", evolution: "us", option: ["gm", "np"]},
-            {name: "bz", passive: "lgs", evolution: "mr"},
-            {name: "tt", passive: "gd", evolution: "eg"},
-            {name: "bh", passive: "rc", evolution: "th"},
-            {name: "pk2", passive: "gn", evolution: "bv"},
-            {name: "rg", passive: "wd", evolution: "gr"},
-            {name: "mw", passive: "gl", evolution: "wl"},
-            {name: "ex", passive: null, evolution: "ap", option: CONFIG.FLAG_TYPES.GRANT},
-            ...SHARED_WEAPONS
-        ],
-        passives: ["kmr", "np", ...SHARED_PASSIVES]
-    }
-};
-
-/**
- * Hydrates raw game data into structured DATA objects with computed properties.
- * @returns {object} Hydrated DATA object keyed by universe
- */
-function hydrateGameData() {
-    const data = {};
-    for (const [uKey, raw] of Object.entries(RAW_GAME_DATA)) {
-        const characters = raw.characters.map(({name, weapons, passive, flag}) => ({
-            name,
-            weapons: Array.isArray(weapons) ? weapons : [],
-            passive,
-            isAlt: flag === CONFIG.FLAG_TYPES.ALT,
-            grantType: flag && flag !== CONFIG.FLAG_TYPES.ALT ? flag : null
-        }));
-        const stages = raw.stages.map(({name, weapons, passives, note}) => ({ name, weapons, passives, note }));
-        const weapons = raw.weapons.map(({name, passive, evolution, option}) => ({
-            name,
-            passive,
-            evolution,
-            hasEvoTile: option !== CONFIG.FLAG_TYPES.GRANT,
-            isSlotFreeGrant: option === CONFIG.FLAG_TYPES.GRANT,
-            secondEvolution: Array.isArray(option) ? { name: option[0], passive: option[1] } : null
-        }));
-
-        const weaponLookup = new Map();
-        const allEvos = [];
-        for (const w of weapons) {
-            weaponLookup.set(w.name, w);
-            if (w.evolution && w.evolution !== "rl" && w.evolution !== "ap") {
-                if (!allEvos.includes(w.evolution)) allEvos.push(w.evolution);
-                const isGift = GIFT_EVOLUTIONS.has(w.evolution);
-                weaponLookup.set(w.evolution, {
-                    name: w.evolution,
-                    passive: w.secondEvolution ? w.secondEvolution.passive : null,
-                    evolution: w.secondEvolution ? w.secondEvolution.name : null,
-                    isEvolvedStart: true,
-                    isGift: isGift,
-                    isEvolved: !isGift
-                });
-            }
-            if (w.secondEvolution) {
-                if (!allEvos.includes(w.secondEvolution.name)) allEvos.push(w.secondEvolution.name);
-                const secondIsGift = GIFT_EVOLUTIONS.has(w.secondEvolution.name);
-                weaponLookup.set(w.secondEvolution.name, {
-                    name: w.secondEvolution.name,
-                    passive: null,
-                    evolution: null,
-                    isEvolvedStart: true,
-                    isGift: secondIsGift,
-                    isEvolved: !secondIsGift
-                });
-            }
-        }
-
-        data[uKey] = {
-            label: raw.label,
-            subtitle: raw.subtitle,
-            characters,
-            charMap: new Map(characters.map((c) => [c.name, c])),
-            stages,
-            stageMap: new Map(stages.map((s) => [s.name, s])),
-            weapons,
-            weaponLookup,
-            allEvos,
-            passives: raw.passives,
-            passiveSet: new Set(raw.passives)
-        };
-    }
-    return data;
-}
-
-const DATA = hydrateGameData();
-
-/* ==========================================================================
-   3. STATE & URL SERIALIZATION
-   ========================================================================== */
 
 const isGoogleSites = (() => {
     const h = location.hostname || "";
@@ -374,99 +73,6 @@ const resolveInitialUrl = () => {
     } catch {}
     return isGoogleSites ? CONFIG.URLS.DEFAULT_SITES : `${location.origin}${location.pathname}`;
 };
-
-const emptyBuild = () => ({
-    character: null,
-    map: null,
-    weapons: [],
-    passives: [],
-    freeGrantUnsealed: false,
-    grantBaseWeapon: "",
-    reliquaryEvoWeapon: ""
-});
-
-function encodeBuildHash(universe, build) {
-    try {
-        const payload = {
-            u: universe,
-            c: build.character || "",
-            m: build.map || "",
-            w: (build.weapons || []).map((w) => w.name),
-            p: build.passives || [],
-            fg: Boolean(build.freeGrantUnsealed),
-            gw: build.grantBaseWeapon || "",
-            rw: build.reliquaryEvoWeapon || ""
-        };
-        const bytes = new TextEncoder().encode(JSON.stringify(payload));
-        let bin = "";
-        bytes.forEach((b) => { bin += String.fromCharCode(b); });
-        return `build=${btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
-    } catch {
-        return "";
-    }
-}
-
-function decodeBuildInput(raw) {
-    try {
-        if (!raw || typeof raw !== "string") return null;
-        const trimmed = raw.trim();
-        const idx = trimmed.indexOf("#");
-        const frag = idx >= 0 ? trimmed.slice(idx + 1) : trimmed;
-        const m = frag.match(/(?:^|&)build=([A-Za-z0-9\-_]+)/);
-        if (!m) return null;
-
-        let b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
-        while (b64.length % 4) b64 += "=";
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const parsed = JSON.parse(new TextDecoder().decode(bytes));
-
-        const universe = parsed.u === "aos" ? "aos" : "40k";
-        const uData = DATA[universe];
-        const charObj = uData.charMap.get(parsed.c) || null;
-        const stageObj = uData.stageMap.get(parsed.m) || null;
-        const bonusW = new Set(stageObj ? stageObj.weapons : []);
-        const bonusP = new Set(stageObj ? stageObj.passives : []);
-
-        const weapons = [];
-        const addWeapon = (wName, checkStage) => {
-            if (weapons.length >= CONFIG.SLOTS.MAX_WEAPONS || weapons.some((w) => w.name === wName)) return;
-            if (checkStage && bonusW.has(wName)) return;
-            const wObj = uData.weaponLookup.get(wName);
-            if (wObj && !wObj.isSlotFreeGrant) weapons.push(wObj);
-        };
-        (charObj ? charObj.weapons : []).forEach((w) => addWeapon(w, false));
-        if (Array.isArray(parsed.w)) parsed.w.forEach((w) => addWeapon(w, true));
-
-        const passives = [];
-        if (Array.isArray(parsed.p)) {
-            for (const pName of parsed.p) {
-                if (passives.length < CONFIG.SLOTS.MAX_PASSIVES && !passives.includes(pName) && !bonusP.has(pName) && uData.passiveSet.has(pName)) {
-                    passives.push(pName);
-                }
-            }
-        }
-
-        const validBase = typeof parsed.gw === "string" && uData.weapons.some((w) => !w.isSlotFreeGrant && w.name === parsed.gw) ? parsed.gw : "";
-        const validEvo = typeof parsed.rw === "string" && uData.allEvos.includes(parsed.rw) && (() => { const l = uData.weaponLookup.get(parsed.rw); return l && l.isEvolved; })() ? parsed.rw : "";
-
-        return {
-            universe,
-            build: {
-                character: charObj ? charObj.name : null,
-                map: stageObj ? stageObj.name : null,
-                weapons,
-                passives,
-                freeGrantUnsealed: Boolean(parsed.fg),
-                grantBaseWeapon: validBase,
-                reliquaryEvoWeapon: validEvo
-            }
-        };
-    } catch {
-        return null;
-    }
-}
 
 const initDecoded = decodeBuildInput(location.hash);
 const state = {
@@ -492,244 +98,76 @@ const currentBuild = () => state.builds[state.universe];
 const updateBuild = (patch) => Object.assign(state.builds[state.universe], patch);
 
 /* ==========================================================================
-   4. SYNERGY & UNIFIED TILE ENGINE
-   ========================================================================== */
-
-/**
- * Computes the synergy matrix: ready pairs, missing passives, missing weapons.
- */
-function computeSynergyMatrix(activeWeapons, activeWeaponSet, activePassives, uData, hasReliquary, build, universe) {
-    const ready = [];
-    const readyWeapons = new Set();
-    const fullyEvolved = new Set();
-    const missingPassive = [];
-    const missingWeapon = [];
-
-    if (hasReliquary && build.reliquaryEvoWeapon) {
-        const bypassWeapon = universe === "aos" ? "ap" : "rl";
-        ready.push({ weapon: bypassWeapon, passive: "Bypasses Prerequisites", evolution: build.reliquaryEvoWeapon, isBypass: true });
-    }
-
-    for (const w of activeWeapons) {
-        const firstReady = !w.passive || activePassives.has(w.passive);
-        if (firstReady) {
-            readyWeapons.add(w.name);
-            ready.push({ weapon: w.name, passive: w.passive || "Max Level / Pickup", evolution: w.evolution });
-        } else {
-            missingPassive.push({ weapon: w.name, passive: w.passive, evolution: w.evolution });
-        }
-
-        if (w.secondEvolution && firstReady) {
-            if (activePassives.has(w.secondEvolution.passive)) {
-                fullyEvolved.add(w.name);
-                ready.push({ weapon: w.evolution, passive: w.secondEvolution.passive, evolution: w.secondEvolution.name });
-            } else {
-                missingPassive.push({ weapon: w.evolution, passive: w.secondEvolution.passive, evolution: w.secondEvolution.name });
-            }
-        } else if (firstReady) {
-            fullyEvolved.add(w.name);
-        }
-    }
-
-    for (const p of activePassives) {
-        for (const w of uData.weapons) {
-            if (w.passive === p && !activeWeaponSet.has(w.name)) {
-                missingWeapon.push({ weapon: w.name, passive: p, evolution: w.evolution });
-            }
-        }
-    }
-
-    return { ready, readyWeapons, fullyEvolved, missingPassive, missingWeapon };
+  3. MUTATIONS & ACTIONS (DOM-aware wrappers around core pure functions)
+  ========================================================================== */
+function selectCharacter(charName) {
+    const uData = DATA[state.universe];
+    const build = currentBuild();
+    const result = computeCharacterSelection(uData, build, charName);
+    updateBuild(result);
+    state.charQuery = charName ? charName : "";
+    state.charOpen = false;
 }
 
-/**
- * Builds weapon tiles from the universe data and current build state.
- */
-function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEvolved, matchingWeapons, hasArcheotech, hasExotic, hasReliquary, grantType) {
-    const tiles = [];
+function selectMap(mapName) {
+    if (!mapName) return updateBuild({ map: null });
+    const uData = DATA[state.universe];
+    const build = currentBuild();
+    const result = computeMapSelection(uData, build, mapName);
+    updateBuild(result);
+}
 
-    for (const w of uData.weapons) {
-        if (w.isSlotFreeGrant) {
-            const isAuto = (w.name === "at" && grantType === CONFIG.FLAG_TYPES.ARCHEOTECH) || (w.name === "ex" && grantType === CONFIG.FLAG_TYPES.EXOTIC);
-            const isActive = isAuto || build.freeGrantUnsealed;
-            const isFull = (build.weapons || []).length >= CONFIG.SLOTS.MAX_WEAPONS;
-            const status = isAuto ? CONFIG.TILE_STATES.AUTO : isActive ? CONFIG.TILE_STATES.GRANT : isFull ? CONFIG.TILE_STATES.SEALED : CONFIG.TILE_STATES.DISABLED;
-            const isDisabled = status === CONFIG.TILE_STATES.DISABLED;
-            tiles.push({
-                kind: "base", id: `w:${w.name}`, name: w.name, state: status, status,
-                tag: isAuto ? "CHAR" : isActive ? "0 SLOT" : "",
-                waxSeal: isFull && !isActive, evoLock: isDisabled, brackets: true, evoReady: isActive,
-                searchKeys: [w.name, Utils.resolveName(w.name), w.evolution, Utils.resolveName(w.evolution)],
-                detail: `${Utils.resolveName(w.name)} — Grants 1 Weapon of Choice at start (uses 0 of ${CONFIG.SLOTS.MAX_WEAPONS} weapon slots)`
-            });
-            if (w.evolution === "rl") {
-                const evoState = grantType === CONFIG.FLAG_TYPES.RELIQUARY ? CONFIG.TILE_STATES.AUTO_RELIQUARY : CONFIG.TILE_STATES.DISABLED;
-                tiles.push({
-                    kind: "evolution", id: "e:rl", name: "rl", state: evoState, evoState,
-                    tag: grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "0 SLOT ★" : "", tagPos: "top",
-                    evoLock: grantType !== CONFIG.FLAG_TYPES.RELIQUARY, brackets: grantType === CONFIG.FLAG_TYPES.RELIQUARY, evoReady: grantType === CONFIG.FLAG_TYPES.RELIQUARY,
-                    searchKeys: ["rl", "at", "Reliquary", "Archeotech"],
-                    detail: grantType === CONFIG.FLAG_TYPES.RELIQUARY
-                        ? "ACTIVE (0 Slots) — Grants 1 Evolved Weapon of Choice bypassing prerequisites"
-                        : "Reliquary — Grants 1 Evolved Weapon of Choice bypassing prerequisites"
-                });
-            }
-            if (w.evolution === "ap") {
-                const apReliquary = grantType === CONFIG.FLAG_TYPES.RELIQUARY;
-                const apState = apReliquary ? CONFIG.TILE_STATES.AUTO_RELIQUARY : CONFIG.TILE_STATES.DISABLED;
-                tiles.push({
-                    kind: "evolution", id: "e:ap", name: "ap", state: apState, evoState: apState,
-                    tag: apReliquary ? "0 SLOT ★" : "", tagPos: "top",
-                    evoLock: !apReliquary, brackets: apReliquary, evoReady: apReliquary,
-                    searchKeys: ["ap", "ex", "Artefacts of Power", "Exotic Weaponry"],
-                    detail: apReliquary
-                        ? "ACTIVE (0 Slots) — Grants 1 Evolved Weapon of Choice bypassing prerequisites"
-                        : "Artefacts of Power — Grants 1 Evolved Weapon of Choice bypassing prerequisites"
-                });
-            }
-            continue;
-        }
+function toggleWeapon(wName) {
+    const uData = DATA[state.universe];
+    const build = currentBuild();
+    const { canToggle, action } = canToggleWeapon(uData, build, wName);
+    if (!canToggle) return;
 
-        const isAuto = lockedSet.has(w.name);
-        const isStage = bonusW.includes(w.name);
-        const isGrant = build.grantBaseWeapon === w.name;
-        const isSelected = !isAuto && ((build.weapons || []).some((bw) => bw.name === w.name) || isGrant);
-        const isFull = (build.weapons || []).length >= CONFIG.SLOTS.MAX_WEAPONS;
-        const status = isAuto ? CONFIG.TILE_STATES.AUTO : isStage ? CONFIG.TILE_STATES.STAGE : isGrant ? CONFIG.TILE_STATES.GRANT : isSelected ? CONFIG.TILE_STATES.SELECTED : isFull ? CONFIG.TILE_STATES.SEALED : "";
-        const isSealed = status === CONFIG.TILE_STATES.SEALED;
-        const isEvoReady = !isSealed && readyWeapons.has(w.name);
-        const isNeedsUpgrade = !isSealed && !fullyEvolved.has(w.name);
-        const isActive = isAuto || isStage || isGrant || isSelected;
-        const isSynergized = !isActive && matchingWeapons.has(w.name);
-
-        tiles.push({
-            kind: "base", id: `w:${w.name}`, name: w.name,
-            state: isSynergized ? CONFIG.TILE_STATES.SYNERGY : status, status,
-            tag: isSynergized ? "★" : status === CONFIG.TILE_STATES.AUTO ? "CHAR" : status === CONFIG.TILE_STATES.GRANT ? "FREE" : status === CONFIG.TILE_STATES.STAGE ? "STAGE" : status === CONFIG.TILE_STATES.SELECTED ? "✓" : "",
-            tagShape: (isSynergized || status === CONFIG.TILE_STATES.SELECTED) ? "square" : "",
-            waxSeal: isSealed, brackets: status !== CONFIG.TILE_STATES.STAGE,
-            evoReady: isEvoReady, needsUpgrade: isNeedsUpgrade, synergized: isSynergized, full: isFull,
-            searchKeys: [w.name, Utils.resolveName(w.name), w.evolution, Utils.resolveName(w.evolution), w.passive, Utils.resolveName(w.passive), w.secondEvolution?.name, Utils.resolveName(w.secondEvolution?.name), w.secondEvolution?.passive, Utils.resolveName(w.secondEvolution?.passive)],
-            detail: w.secondEvolution
-                ? `Pairs with ${Utils.resolveName(w.passive)} → ${Utils.resolveName(w.evolution)} (+ ${Utils.resolveName(w.secondEvolution.passive)} → ${Utils.resolveName(w.secondEvolution.name)})`
-                : w.passive ? `Pairs with ${Utils.resolveName(w.passive)} → ${Utils.resolveName(w.evolution)}` : w.evolution ? `Evolves into ${Utils.resolveName(w.evolution)}` : "Evolved Starting Weapon"
-        });
-
-        if (w.hasEvoTile && w.evolution) {
-            const evoLookup = uData.weaponLookup.get(w.evolution);
-            const evoCharLocked = lockedSet.has(w.evolution);
-            const relBypass = build.reliquaryEvoWeapon === w.evolution;
-            if (evoCharLocked) {
-                const evoStart = uData.weaponLookup.get(w.evolution);
-                const evoReady = !evoStart?.passive || readyWeapons.has(w.evolution);
-                tiles.push({
-                    kind: "base", id: `w:${w.evolution}`, name: w.evolution,
-                    state: CONFIG.TILE_STATES.AUTO, status: CONFIG.TILE_STATES.AUTO, tag: "CHAR", brackets: true,
-                    evoReady, needsUpgrade: Boolean(evoStart?.passive) && !evoReady,
-                    isGift: evoLookup?.isGift, isEvolved: evoLookup?.isEvolved,
-                    searchKeys: [w.evolution, Utils.resolveName(w.evolution), evoStart?.passive, Utils.resolveName(evoStart?.passive), evoStart?.evolution, Utils.resolveName(evoStart?.evolution)],
-                    detail: evoStart?.passive ? `Pairs with ${Utils.resolveName(evoStart.passive)} → ${Utils.resolveName(evoStart.evolution)}` : "Evolved Starting Weapon"
-                });
-            } else {
-                const isActive = isAuto || isStage || isGrant || isSelected;
-                const evoState = relBypass ? CONFIG.TILE_STATES.JOB_DONE : isSealed ? CONFIG.TILE_STATES.DISABLED : isEvoReady ? CONFIG.TILE_STATES.JOB_DONE : isActive ? CONFIG.TILE_STATES.UPGRADE_ME : CONFIG.TILE_STATES.DISABLED;
-                tiles.push({
-                    kind: "evolution", id: `e:${w.evolution}`, name: w.evolution,
-                    state: evoState, evoState, passiveName: w.passive,
-                    tag: evoState === CONFIG.TILE_STATES.JOB_DONE ? "DONE ★" : evoState === CONFIG.TILE_STATES.UPGRADE_ME ? "! UPGRADE" : "",
-                    tagPos: "top", evoLock: evoState === CONFIG.TILE_STATES.DISABLED, brackets: evoState !== CONFIG.TILE_STATES.DISABLED,
-                    evoReady: evoState === CONFIG.TILE_STATES.JOB_DONE, needsUpgrade: evoState === CONFIG.TILE_STATES.UPGRADE_ME,
-                    isGift: evoLookup?.isGift, isEvolved: evoLookup?.isEvolved,
-                    searchKeys: [w.evolution, Utils.resolveName(w.evolution), w.name, Utils.resolveName(w.name), w.passive, Utils.resolveName(w.passive)],
-                    detail: relBypass
-                        ? (state.universe === "aos" ? "ARTEFACTS OF POWER BYPASS! Granted directly with 0 slots & 0 passive requirements" : "RELIQUARY BYPASS! Granted directly with 0 slots & 0 passive requirements")
-                        : evoState === CONFIG.TILE_STATES.DISABLED
-                            ? `Evolution of ${Utils.resolveName(w.name)} (Sealed — unseal ${Utils.resolveName(w.name)} first)`
-                            : evoState === CONFIG.TILE_STATES.UPGRADE_ME
-                                ? `UPGRADE ME! Base ${Utils.resolveName(w.name)} is active — select ${Utils.resolveName(w.passive)} in Passives to evolve`
-                                : w.passive ? `JOB DONE! ${Utils.resolveName(w.name)} + ${Utils.resolveName(w.passive)} → ${w.evolution}` : `JOB DONE! ${Utils.resolveName(w.name)} → ${w.evolution}`
-                });
-            }
-            // Second evolution tile (e.g., Ghal Maraz to the right of Uskavar)
-            if (w.secondEvolution) {
-                const secondEvoName = w.secondEvolution.name;
-                const secondEvoLookup = uData.weaponLookup.get(secondEvoName);
-                const secondEvoCharLocked = lockedSet.has(secondEvoName);
-                const secondRelBypass = build.reliquaryEvoWeapon === secondEvoName;
-                if (secondEvoCharLocked) {
-                    tiles.push({
-                        kind: "base", id: `w:${secondEvoName}`, name: secondEvoName,
-                        state: CONFIG.TILE_STATES.AUTO, status: CONFIG.TILE_STATES.AUTO, tag: "CHAR", brackets: true,
-                        evoReady: true, needsUpgrade: false,
-                        isGift: secondEvoLookup?.isGift, isEvolved: secondEvoLookup?.isEvolved,
-                        searchKeys: [secondEvoName, Utils.resolveName(secondEvoName)],
-                        detail: "Evolved Starting Weapon"
-                    });
-                } else {
-                    const isActive = isAuto || isStage || isGrant || isSelected;
-                    const secondEvoState = secondRelBypass ? CONFIG.TILE_STATES.JOB_DONE : isSealed ? CONFIG.TILE_STATES.DISABLED : fullyEvolved.has(w.name) ? CONFIG.TILE_STATES.JOB_DONE : isActive ? CONFIG.TILE_STATES.UPGRADE_ME : CONFIG.TILE_STATES.DISABLED;
-                    tiles.push({
-                        kind: "evolution", id: `e:${secondEvoName}`, name: secondEvoName,
-                        state: secondEvoState, evoState: secondEvoState, passiveName: w.secondEvolution.passive,
-                        tag: secondEvoState === CONFIG.TILE_STATES.JOB_DONE ? "DONE ★" : secondEvoState === CONFIG.TILE_STATES.UPGRADE_ME ? "! UPGRADE" : "",
-                        tagPos: "top", evoLock: secondEvoState === CONFIG.TILE_STATES.DISABLED, brackets: secondEvoState !== CONFIG.TILE_STATES.DISABLED,
-                        evoReady: secondEvoState === CONFIG.TILE_STATES.JOB_DONE, needsUpgrade: secondEvoState === CONFIG.TILE_STATES.UPGRADE_ME,
-                        isGift: secondEvoLookup?.isGift, isEvolved: secondEvoLookup?.isEvolved,
-                        searchKeys: [secondEvoName, Utils.resolveName(secondEvoName), w.evolution, Utils.resolveName(w.evolution), w.name, Utils.resolveName(w.name), w.secondEvolution.passive, Utils.resolveName(w.secondEvolution.passive)],
-                        detail: secondRelBypass
-                            ? (state.universe === "aos" ? "ARTEFACTS OF POWER BYPASS! Granted directly with 0 slots & 0 passive requirements" : "RELIQUARY BYPASS! Granted directly with 0 slots & 0 passive requirements")
-                            : secondEvoState === CONFIG.TILE_STATES.DISABLED
-                                ? `Second evolution of ${Utils.resolveName(w.name)} (Sealed — unseal ${Utils.resolveName(w.name)} first)`
-                                : secondEvoState === CONFIG.TILE_STATES.UPGRADE_ME
-                                    ? `UPGRADE ME! ${Utils.resolveName(w.evolution)} is active — select ${Utils.resolveName(w.secondEvolution.passive)} in Passives to evolve`
-                                    : `JOB DONE! ${Utils.resolveName(w.evolution)} + ${Utils.resolveName(w.secondEvolution.passive)} → ${secondEvoName}`
-                    });
-                }
-            }
-        }
+    if (action === 'remove') {
+        updateBuild({ weapons: (build.weapons || []).filter((w) => w.name !== wName) });
+    } else {
+        const wObj = uData.weaponLookup.get(wName);
+        updateBuild({ weapons: [...(build.weapons || []), wObj] });
     }
-
-    return tiles;
 }
 
-/**
-* Builds passive tiles from the universe data and current build state.
-*/
-function buildPassiveTiles(uData, build, bonusP, neededPassives, readyWeapons, fullyEvolved, uskavarUnlocked) {
-    const isFull = (build.passives || []).length >= CONFIG.SLOTS.MAX_PASSIVES;
-    return uData.passives.map((pName) => {
-        const status = bonusP.includes(pName) ? CONFIG.TILE_STATES.STAGE : (build.passives || []).includes(pName) ? CONFIG.TILE_STATES.SELECTED : isFull ? CONFIG.TILE_STATES.SEALED : "";
-        const isSealed = status === CONFIG.TILE_STATES.SEALED;
-        const neededBy = neededPassives.get(pName) || [];
-        const isSelected = status === CONFIG.TILE_STATES.SELECTED || status === CONFIG.TILE_STATES.STAGE;
-        const isSynergized = !isSelected && neededBy.length > 0;
-        const directW = uData.weapons.filter((w) => w.passive === pName);
-        const secondW = uData.weapons.filter((w) => w.secondEvolution?.passive === pName);
-        const targets = [
-            ...directW.map((w) => `${Utils.resolveName(w.name)} → ${Utils.resolveName(w.evolution)}`),
-            ...secondW.map((w) => `${Utils.resolveName(w.evolution)} → ${Utils.resolveName(w.secondEvolution.name)}`)
-        ];
-        const pairedReady = !isSealed && (
-            directW.some((w) => readyWeapons.has(w.name)) ||
-            (uskavarUnlocked && secondW.some((w) => fullyEvolved.has(w.name) || readyWeapons.has(w.evolution)))
-        );
+function togglePassive(pName) {
+    const uData = DATA[state.universe];
+    const build = currentBuild();
+    const { canToggle, action } = canTogglePassive(uData, build, pName);
+    if (!canToggle) return;
 
-        return {
-            kind: "passive", id: `p:${pName}`, name: pName,
-            state: isSynergized ? CONFIG.TILE_STATES.SYNERGY : status, status,
-            tag: isSynergized ? "★" : status === CONFIG.TILE_STATES.STAGE ? "STAGE" : status === CONFIG.TILE_STATES.SELECTED ? "✓" : "",
-            tagShape: (isSynergized || status === CONFIG.TILE_STATES.SELECTED) ? "square" : "",
-            waxSeal: isSealed, brackets: status !== CONFIG.TILE_STATES.STAGE,
-            evoReady: pairedReady, synergized: isSynergized, full: isFull,
-            searchKeys: [pName, Utils.resolveName(pName), ...directW.flatMap((w) => [w.name, Utils.resolveName(w.name), w.evolution, Utils.resolveName(w.evolution)]), ...secondW.flatMap((w) => [w.name, Utils.resolveName(w.name), w.evolution, Utils.resolveName(w.evolution), w.secondEvolution.name, Utils.resolveName(w.secondEvolution.name)])],
-            detail: targets.length ? `Evolves: ${targets.join(", ")}` : "Utility Passive"
-        };
-    });
+    if (action === 'remove') {
+        updateBuild({ passives: (build.passives || []).filter((p) => p !== pName) });
+    } else {
+        updateBuild({ passives: [...(build.passives || []), pName] });
+    }
 }
 
-/**
- * Main orchestrator: computes all derived state from the current build.
- */
+async function copyShareUrl(url) {
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(url);
+            return true;
+        }
+    } catch {}
+    try {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        ta.style.cssText = "position:fixed;left:-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/* ==========================================================================
+  4. DERIVED STATE COMPUTATION
+  ========================================================================== */
 function computeDerived() {
     const u = state.universe;
     const uData = DATA[u];
@@ -783,7 +221,7 @@ function computeDerived() {
     const matchingWeapons = new Set(uData.weapons.filter((w) => w.passive && activePassives.has(w.passive)).map((w) => w.name));
 
     // Build tiles
-    const rawWeaponTiles = buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEvolved, matchingWeapons, hasArcheotech, hasExotic, hasReliquary, grantType);
+    const rawWeaponTiles = buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEvolved, matchingWeapons, hasArcheotech, hasExotic, hasReliquary, grantType, u);
     const rawPassiveTiles = buildPassiveTiles(uData, build, bonusP, neededPassives, readyWeapons, fullyEvolved, uskavarUnlocked);
 
     // Apply search/filter and coordinates
@@ -815,143 +253,11 @@ function computeDerived() {
 }
 
 /* ==========================================================================
-   5. MUTATIONS & ACTIONS
-   ========================================================================== */
-function selectCharacter(charName) {
-    const uData = DATA[state.universe];
-    const build = currentBuild();
-    const oldChar = uData.charMap.get(build.character);
-    const oldLocked = new Set(oldChar ? oldChar.weapons : []);
-    const nextChar = uData.charMap.get(charName) || null;
-
-    if (!nextChar) {
-        updateBuild({
-            character: null,
-            weapons: (build.weapons || []).filter((w) => !oldLocked.has(w.name)),
-            grantBaseWeapon: build.freeGrantUnsealed ? build.grantBaseWeapon : "",
-            reliquaryEvoWeapon: build.freeGrantUnsealed ? build.reliquaryEvoWeapon : ""
-        });
-        state.charQuery = "";
-        state.charOpen = false;
-        return;
-    }
-
-    const newLockedObjs = nextChar.weapons.map((w) => uData.weaponLookup.get(w)).filter((w) => w && !w.isSlotFreeGrant);
-    const newLockedSet = new Set(newLockedObjs.map((w) => w.name));
-    let kept = (build.weapons || []).filter((w) => !oldLocked.has(w.name) && !newLockedSet.has(w.name));
-    const maxExtra = Math.max(0, CONFIG.SLOTS.MAX_WEAPONS - newLockedObjs.length);
-    if (kept.length > maxExtra) kept = kept.slice(0, maxExtra);
-
-    const willHaveRel = nextChar.grantType === CONFIG.FLAG_TYPES.RELIQUARY || build.freeGrantUnsealed;
-
-    updateBuild({
-        character: nextChar.name,
-        weapons: [...newLockedObjs, ...kept],
-        grantBaseWeapon: willHaveGrant ? build.grantBaseWeapon : "",
-        reliquaryEvoWeapon: willHaveRel ? build.reliquaryEvoWeapon : ""
-    });
-    state.charQuery = nextChar.name;
-    state.charOpen = false;
-}
-
-function selectMap(mapName) {
-    if (!mapName) return updateBuild({ map: null });
-    const uData = DATA[state.universe];
-    const build = currentBuild();
-    const charObj = uData.charMap.get(build.character);
-    const lockedSet = new Set(charObj ? charObj.weapons : []);
-    const stage = uData.stageMap.get(mapName);
-    const bonusW = stage ? stage.weapons : [];
-    const bonusP = stage ? stage.passives : [];
-    updateBuild({
-        map: mapName,
-        weapons: (build.weapons || []).filter((w) => lockedSet.has(w.name) || !bonusW.includes(w.name)),
-        passives: (build.passives || []).filter((p) => !bonusP.includes(p))
-    });
-}
-
-function toggleWeapon(wName) {
-    const uData = DATA[state.universe];
-    const build = currentBuild();
-    const wObj = uData.weaponLookup.get(wName);
-    if (!wObj) return;
-
-    if (wObj.isSlotFreeGrant) {
-        // Exotic/Archeotech can only be activated by character selection — prevent manual clicking
-        return;
-    }
-
-    const charObj = uData.charMap.get(build.character);
-    const stageObj = uData.stageMap.get(build.map);
-    if (charObj?.weapons.includes(wName) || stageObj?.weapons.includes(wName)) return;
-
-    const exists = (build.weapons || []).some((w) => w.name === wName);
-    if (exists) {
-        updateBuild({ weapons: (build.weapons || []).filter((w) => w.name !== wName) });
-    } else if ((build.weapons || []).length < CONFIG.SLOTS.MAX_WEAPONS) {
-        updateBuild({ weapons: [...(build.weapons || []), wObj] });
-    }
-}
-
-function togglePassive(pName) {
-    const uData = DATA[state.universe];
-    const build = currentBuild();
-    const stageObj = uData.stageMap.get(build.map);
-    if (!pName || stageObj?.passives.includes(pName)) return;
-
-    if ((build.passives || []).includes(pName)) {
-        updateBuild({ passives: (build.passives || []).filter((p) => p !== pName) });
-    } else if ((build.passives || []).length < CONFIG.SLOTS.MAX_PASSIVES) {
-        updateBuild({ passives: [...(build.passives || []), pName] });
-    }
-}
-
-async function copyShareUrl(url) {
-    try {
-        if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(url);
-            return true;
-        }
-    } catch {}
-    try {
-        const ta = document.createElement("textarea");
-        ta.value = url;
-        ta.style.cssText = "position:fixed;left:-9999px";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-/* ==========================================================================
-   6. UNIFIED RENDERING & DELEGATED DOM BINDING
-   ========================================================================== */
+  5. UNIFIED RENDERING & DELEGATED DOM BINDING
+  ========================================================================== */
 const appEl = document.getElementById("app");
 let tileIndex = new Map();
 let lastUniverseRendered = null;
-
-function getFilteredChars() {
-    const uData = DATA[state.universe];
-    const q = state.charQuery.trim().toLowerCase();
-    const sel = currentBuild().character;
-    if (!q || (sel && q === sel.toLowerCase())) return uData.characters;
-    return uData.characters.filter((c) => {
-        if (c.name.toLowerCase().includes(q)) return true;
-        if (c.passive && c.passive.toLowerCase().includes(q)) return true;
-        if (c.grantType && c.grantType.toLowerCase().includes(q)) return true;
-        if (c.weapons) {
-            return c.weapons.some((wId) => {
-                const wName = Utils.resolveName(wId);
-                return wName.toLowerCase().includes(q);
-            });
-        }
-        return false;
-    });
-}
 
 function renderTile(t) {
     const isEvo = t.kind === "evolution";
@@ -1006,8 +312,6 @@ function renderInspector(item) {
 
 /**
  * Synergy matrix recipe row: weapon + passive = evolution, as sprites.
- * `owned` lists the ids already equipped; those slots get the gold frame.
- * Passives without an icon (e.g. "Max Level / Pickup") are omitted.
  */
 function renderEvoRow(weapon, passive, evolution, owned) {
     const slot = (id) => `<span class="evo-slot"${owned && owned.includes(id) ? ` data-owned="true"` : ""}>${spriteHtml(id)}</span>`;
@@ -1046,7 +350,7 @@ function render() {
     const ddEl = document.getElementById("char-dropdown");
     ddEl.hidden = !state.charOpen;
     if (state.charOpen) {
-        const list = getFilteredChars();
+        const list = getFilteredChars(uData, state.charQuery, build.character);
         ddEl.innerHTML = list.length === 0
             ? `<div class="meta dd-empty-msg">No survivors match "${esc(state.charQuery)}"</div>`
             : list.map((c, idx) => {
@@ -1063,15 +367,15 @@ function render() {
     const charCallout = document.getElementById("char-callout");
     const calloutIcons = [];
     if (charObj && charObj.weapons && charObj.weapons.length) {
-        calloutIcons.push(...charObj.weapons.map((wId) => Utils.spriteHtml(wId)));
+        calloutIcons.push(...charObj.weapons.map((wId) => spriteHtml(wId)));
     }
     const hasGrantBase = (d.hasArcheotech || d.hasExotic) && build.grantBaseWeapon;
     const hasReliquaryEvo = d.hasReliquary && build.reliquaryEvoWeapon;
     if (hasGrantBase) {
-        calloutIcons.push(Utils.spriteHtml(build.grantBaseWeapon));
+        calloutIcons.push(spriteHtml(build.grantBaseWeapon));
     }
     if (hasReliquaryEvo) {
-        calloutIcons.push(Utils.spriteHtml(build.reliquaryEvoWeapon));
+        calloutIcons.push(spriteHtml(build.reliquaryEvoWeapon));
     }
     charCallout.innerHTML = charObj ? `<div class="callout char-callout" data-tone="char">` +
         (charObj.passive ? `<div class="char-passive-desc">${esc(charObj.passive)}</div>` : "") +
@@ -1114,8 +418,8 @@ function render() {
 
     const stageIcons = [];
     if (stageObj) {
-        stageObj.weapons.forEach((w) => stageIcons.push(Utils.spriteHtml(w)));
-        stageObj.passives.forEach((p) => stageIcons.push(Utils.spriteHtml(p)));
+        stageObj.weapons.forEach((w) => stageIcons.push(spriteHtml(w)));
+        stageObj.passives.forEach((p) => stageIcons.push(spriteHtml(p)));
     }
     document.getElementById("stage-callout").innerHTML = stageObj
         ? `<div class="callout" data-tone="stage">` +
@@ -1130,7 +434,7 @@ function render() {
         `<div class="section-label section-label-emerald">${svg("award", 14)}<span>Complete Evolution Pairs (${d.ready.length})</span></div>` +
         (d.ready.length === 0
             ? `<p class="empty">No completed evolution pairs yet. Equip matching weapons and passives on the Bit Box grid.</p>`
-            : `<div class="stack-xs">${d.ready.map((r) => `<div class="matrix-card" data-state="${r.isBypass ? "reliquary" : "ready"}">${renderEvoRow(r.weapon, r.passive, r.evolution)}</div>`).join("")}</div>`) +
+            : `<div class="matrix-grid">${d.ready.map((r) => `<div class="matrix-card" data-state="${r.isBypass ? "reliquary" : "ready"}">${renderEvoRow(r.weapon, r.passive, r.evolution)}</div>`).join("")}</div>`) +
         `</div>` +
         (d.missingPassive.length ? `<div class="divider-top stack-sm">` +
             `<div class="section-label section-label-amber">${svg("flame", 14)}<span>Missing Passives for Selected Weapons (${d.missingPassive.length})</span></div>` +
@@ -1138,7 +442,7 @@ function render() {
             `</div>` : "") +
         (d.missingWeapon.length ? `<div class="divider-top stack-sm">` +
             `<div class="section-label section-label-fuchsia"><span>Synergistic Weapons for Selected Passives (${d.missingWeapon.length})</span></div>` +
-            `<div class="stack-xs">${d.missingWeapon.map((m) => `<button type="button" class="matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${(build.weapons || []).length >= CONFIG.SLOTS.MAX_WEAPONS ? " disabled" : ""}>${renderEvoRow(m.weapon, m.passive, m.evolution, [m.passive])}</button>`).join("")}</div>` +
+            `<div class="stack-xs">${d.missingWeapon.map((m) => `<button type="button" class="matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${getEffectiveWeaponCount(uData, build) >= CONFIG.SLOTS.MAX_WEAPONS ? " disabled" : ""}>${renderEvoRow(m.weapon, m.passive, m.evolution, [m.passive])}</button>`).join("")}</div>` +
             `</div>` : "");
 
     const searchInput = document.getElementById("grid-search");
@@ -1162,7 +466,8 @@ function render() {
     const anyGrantActive = d.hasArcheotech || d.hasReliquary || d.hasExotic;
     const wExtras = (anyGrantActive ? `<span class="pill" data-tone="grant">+Free Choice</span>` : "") +
         (d.bonusW.length ? `<span class="pill" data-tone="stage">+${d.bonusW.length} Stage</span>` : "");
-    document.getElementById("weapons-meta").innerHTML = renderSlotBar((build.weapons || []).length, CONFIG.SLOTS.MAX_WEAPONS, wExtras);
+    const wCount = (build.weapons || []).length + ((d.hasArcheotech || d.hasExotic) && build.grantBaseWeapon ? 1 : 0) + (d.hasReliquary && build.reliquaryEvoWeapon ? 1 : 0);
+    document.getElementById("weapons-meta").innerHTML = renderSlotBar(wCount, CONFIG.SLOTS.MAX_WEAPONS, wExtras);
 
     document.getElementById("weapons-grid").innerHTML = d.weaponTiles.length
         ? `<div class="grid">${d.weaponTiles.map(renderTile).join("")}</div>`
@@ -1191,8 +496,8 @@ function render() {
 }
 
 /* ==========================================================================
-   7. DELEGATED EVENT LISTENERS
-   ========================================================================== */
+  6. DELEGATED EVENT LISTENERS
+  ========================================================================== */
 render();
 
 appEl.addEventListener("click", async (e) => {
@@ -1322,7 +627,9 @@ appEl.addEventListener("keydown", (e) => {
         return;
     }
     if (!state.charOpen) return;
-    const list = getFilteredChars();
+    const uData = DATA[state.universe];
+    const build = currentBuild();
+    const list = getFilteredChars(uData, state.charQuery, build.character);
     if (e.key === "ArrowDown") {
         e.preventDefault();
         state.charHighlight = list.length ? (state.charHighlight + 1) % list.length : 0;
