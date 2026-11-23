@@ -561,12 +561,6 @@ button:disabled {
     font-family: var(--font-mono);
 }
 
-.meta {
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    color: var(--zinc-400);
-}
-
 .empty {
     margin: 0;
     padding: 0.625rem;
@@ -954,10 +948,6 @@ button:disabled {
     image-rendering: pixelated;
     background-color: var(--fill);
     color: var(--sub-fg);
-
-    .meta {
-        color: var(--sub-fg);
-    }
 }
 
 [data-universe="aos"] .dd-item:is(:hover, [data-active="true"]) {
@@ -983,114 +973,9 @@ button:disabled {
     color: var(--sub-fg);
 }
 
-.callout {
-    margin-top: 0.5rem;
-    font-size: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.callout[data-tone="stage"] {
-    --c-bg: rgba(8, 47, 73, 0.25);
-    --c-bd: rgba(7, 89, 133, 0.6);
-}
-
-.callout[data-tone="grant"] {
-    --c-bg: rgba(4, 47, 46, 0.3);
-    --c-bd: rgba(15, 118, 110, 0.7);
-    margin-top: 0;
-}
-
-.callout[data-tone="done"] {
-    --c-bg: rgba(66, 32, 6, 0.3);
-    --c-bd: rgba(202, 138, 4, 0.7);
-    margin-top: 0;
-}
-
 .divider-top {
     padding-top: 0.5rem;
     border-top: 1px solid rgba(39, 39, 42, 0.8);
-}
-
-/* ==========================================================================
-   5. SEMANTIC PILLS & SYNERGY MATRIX CARDS
-   ========================================================================== */
-.pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.125rem 0.5rem;
-    border-radius: var(--radius-sm);
-    background: var(--p-bg, var(--bg-subpanel));
-    border: 1px solid var(--p-bd, var(--bd-panel));
-    color: var(--p-fg, var(--zinc-300));
-    font-size: 1rem;
-    letter-spacing: 0.04em;
-    line-height: 1.4;
-    flex-shrink: 0;
-}
-
-.pill[data-tone="char"] {
-    --p-bg: var(--tone-char-bg);
-    --p-bd: var(--tone-char-bd);
-    --p-fg: var(--tone-char-fg);
-}
-
-.pill[data-tone="selected"] {
-    --p-bg: var(--tone-selected-bg);
-    --p-bd: var(--tone-selected-bd);
-    --p-fg: var(--tone-selected-fg);
-}
-
-.pill[data-tone="stage"] {
-    --p-bg: var(--tone-stage-bg);
-    --p-bd: var(--tone-stage-bd);
-    --p-fg: var(--tone-stage-fg);
-}
-
-.pill[data-tone="grant"] {
-    --p-bg: var(--tone-grant-bg);
-    --p-bd: var(--tone-grant-bd);
-    --p-fg: var(--tone-grant-fg);
-}
-
-.pill[data-tone="synergy"] {
-    --p-bg: var(--tone-synergy-bg);
-    --p-bd: var(--tone-synergy-bd);
-    --p-fg: var(--tone-synergy-fg);
-}
-
-.pill[data-tone="upgrade"] {
-    --p-bg: var(--tone-upgrade-bg);
-    --p-bd: var(--tone-upgrade-bd);
-    --p-fg: var(--tone-upgrade-fg);
-}
-
-.pill[data-tone="done"] {
-    --p-bg: var(--tone-done-bg);
-    --p-bd: var(--tone-done-bd);
-    --p-fg: var(--tone-done-fg);
-}
-
-.pill[data-tone="sealed"] {
-    --p-bg: var(--tone-sealed-bg);
-    --p-bd: var(--tone-sealed-bd);
-    --p-fg: var(--tone-sealed-fg);
-}
-
-.pill[data-tone="muted"] {
-    --p-bg: var(--tone-muted-bg);
-    --p-bd: var(--tone-muted-bd);
-    --p-fg: var(--tone-muted-fg);
-}
-
-.pill[data-tone="alt"] {
-    --p-bg: var(--tone-alt-bg);
-    --p-bd: var(--tone-alt-bd);
-    --p-fg: var(--tone-alt-fg);
-    font-size: 1rem;
-    padding: 0 4px;
 }
 
 /* Slot Progress Bar — game quest-bar style */
@@ -1889,6 +1774,10 @@ div.tile {
     background-image: url(data:image/webp;base64,UklGRsgAAABXRUJQVlA4TLsAAAAvDUAEEF+gqJEkZTXgi8G/tzNwOhSykQQHx2D3XoCzOjWRbDXfQv4CAkkA/jt00KGBav4DAIg1gtq9P3rQ13VXPB/uTfvDXeC01rY3eb8N/pqqEiYgmYCyQPsPGjb4FE11/yua6mCjGS8ZIqL/EwBAoi5u1DBpqP4xALGWJwJ8KDkGuP3TIcRykycn4nSaR5XpxOqYeSvi8l54EvHuU3oSYXEvmTrh7NNiOwillGzE/HK5zEk413eOIOsAAA==)
 }
 
+.icon-ap {
+    background-image: url(data:image/webp;base64,UklGRkwBAABXRUJQVlA4TEABAAAvEUAEEBfBqLZtJd+H/j8N6EVIb0AGHbrriEUOtpFtK/mOe+iRtUGxFEJGB+SWufuwCQAwydwH3PQlAn00AAX08s+d+Q8AwKubsZFACGjKSdt2rBgh4AFeIA8bPBhwPbSmmeKd/Ojw3guvMkLWwMuCWAsGmNPOvVpr2h6+53GSZRIF/QJARFb4zqyA0emDP8h+QR6Aw9pW24YoyDUKKCHuJkX7L1lPRojov9q2bRjZTlmTL0ImyBQqAvjKc976ygBfmZZjmNNQZNoX+ugwv7SFIiQiqsMs2kAkBp2I02N2EoHvznhB5yyaYRbqACZPFo2xaErWiLEWrwaPWe6UELYmCrkKWUTLfJ6zu2WLMJF6Pn9jIsBKKsxe/fn7zQ5C5Eb6VlU/n2fqyUQp/nbMWUKAGxE9Unzl6Gk4jjn/zB+fCg==)
+}
+
 .sprite-icon {
     display: inline-block;
     width: 2rem;
@@ -2025,23 +1914,16 @@ div.tile {
         0 10px 25px -5px rgba(0, 0, 0, 0.6);
 }
 
-[data-universe="40k"] :is(.matrix-card, .inspector) .meta {
-    color: var(--t40-sub);
-}
-
-[data-universe="40k"] .callout[data-tone="stage"] {
-    --c-bd: #0f6f8f;
-    --c-bg: #04101a;
-}
-
-[data-universe="40k"] .callout[data-tone="grant"] {
-    --c-bd: #0f8a7c;
-    --c-bg: #031210;
-}
-
-[data-universe="40k"] .callout[data-tone="done"] {
-    --c-bd: #a8890f;
-    --c-bg: #121004;
+/* Shared row frame: character list rows, synergy cards, callouts, inspector,
+   tab strips and the plain filter input. Tones and states only swap --c-bd /
+   --c-bg (or the background stack); thinner controls set --t40-bw. Two
+   selectors so the input's :not() doesn't raise the cards' specificity. */
+[data-universe="40k"] :is(.dd-item, .matrix-card, .inspector, .empty, .segmented),
+[data-universe="40k"] .input:not(.framed-input .input) {
+    border: var(--t40-bw, 3px) solid var(--c-bd, var(--t40-frame));
+    border-radius: 0;
+    box-shadow: inset 0 0 0 2px var(--t40-gap);
+    background: var(--t40-scan), var(--c-bg, var(--t40-fill));
 }
 
 [data-universe="40k"] .matrix-card[data-state="ready"] {
@@ -2057,7 +1939,6 @@ div.tile {
 [data-universe="40k"] button.matrix-card:hover:not(:disabled) {
     --c-bd: var(--t40-frame-hi);
     background: var(--t40-corners), var(--t40-scan), var(--t40-fill-hi);
-    color: var(--t40-sub-hi);
 }
 
 /* Character selector list */
@@ -2084,11 +1965,6 @@ div.tile {
         letter-spacing: 0.03em;
         color: var(--t40-title);
     }
-
-    .meta {
-        color: var(--t40-sub);
-        border-top-color: var(--t40-keyline);
-    }
 }
 
 [data-universe="40k"] .dd-item:is(:hover, [data-active="true"]) {
@@ -2097,10 +1973,6 @@ div.tile {
 
     > div {
         color: var(--t40-title-hi);
-    }
-
-    .meta {
-        color: var(--t40-sub-hi);
     }
 }
 
@@ -2111,10 +1983,6 @@ div.tile {
 
     > div {
         color: var(--t40-title-hi);
-    }
-
-    .meta {
-        color: var(--t40-sub-hi);
     }
 }
 
@@ -2144,25 +2012,6 @@ div.tile {
         inset 2px 2px 0 #4a4d4a,
         inset -2px -2px 0 #2a2d2a,
         inset 0 0 0 3px #161816;
-}
-
-[data-universe="40k"] .segmented {
-    border-radius: 0;
-    background: var(--t40-scan), var(--t40-fill);
-    border: 2px solid var(--t40-frame);
-    box-shadow: inset 0 0 0 2px var(--t40-gap);
-}
-
-[data-universe="40k"] .input:not(.framed-input .input) {
-    border: 2px solid var(--t40-frame);
-    border-radius: 0;
-    box-shadow: inset 0 0 0 2px var(--t40-gap);
-    background: var(--t40-scan), var(--t40-fill);
-    color: var(--t40-title);
-}
-
-[data-universe="40k"] .input:not(.framed-input .input):focus {
-    border-color: var(--t40-frame-sel);
 }
 
 [data-universe="40k"] .divider-top {
@@ -2235,12 +2084,6 @@ div.tile {
 
 .dd-item > div {
     text-align: center;
-}
-
-.dd-item .meta {
-    border-top: 2px dotted var(--zinc-500);
-    padding-top: 0.35rem;
-    margin-top: 0.25rem;
 }
 
 .char-callout {

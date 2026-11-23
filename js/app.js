@@ -133,8 +133,7 @@ const Utils = {
     spriteHtml: (id) => {
         const fullName = Utils.resolveName(id);
         const hasIcon = WEAPON_IDS[id] || PASSIVE_IDS[id];
-        const noIcon = id === "ap";
-        if (hasIcon && !noIcon) {
+        if (hasIcon) {
             return `<span role="img" aria-label="${Utils.esc(fullName)}" class="sprite-icon icon-${id}"></span>`;
         }
         const ini = fullName.split(/[\s&-]+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
@@ -256,7 +255,7 @@ const RAW_GAME_DATA = {
             {name: "Lyssa Revenya", weapons: ["rg"], passive: "Gains a bonus to Chance and Move when lots of enemies are in sight."},
             {name: "Valius, the Keeper Aqshian", weapons: ["mw"], passive: "Gains +5% Strength, Reload, Range and Move every 10 Levels. Corruption scales with all stats."},
             {name: "Lord-Magnate Brokk Grungsson", weapons: [], passive: "Ignores terrain. Gains +2% Tithe every time a Reroll, Skip or Banish is used. Starts with Exotic Weaponry (free weapon of choice, 0 slots used).", flag: CONFIG.FLAG_TYPES.EXOTIC},
-            {name: "Drekki Flynt", weapons: ["ap"], passive: "Chance of collectathon increases with enemies killed."},
+            {name: "Drekki Flynt", weapons: [], passive: "Chance of collectathon increases with enemies killed. Starts with Exotic Weaponry (free weapon of choice, 0 slots used).", flag: CONFIG.FLAG_TYPES.EXOTIC},
             {name: "Celestant-Prime, Hammer of Sigmar", weapons: ["gm"], passive: "All stats increase for every 1000 enemies defeated."}
         ],
         stages: [
@@ -579,6 +578,19 @@ function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEv
                     detail: hasReliquary
                         ? "ACTIVE (0 Slots) — Grants 1 Evolved Weapon of Choice bypassing prerequisites"
                         : "Unlocks automatically when Archeotech is unsealed (0 slots used)"
+                });
+            }
+            if (w.evolution === "ap") {
+                const apActive = isActive;
+                const apState = apActive ? CONFIG.TILE_STATES.JOB_DONE : CONFIG.TILE_STATES.DISABLED;
+                tiles.push({
+                    kind: "evolution", id: "e:ap", name: "ap", state: apState, evoState: apState,
+                    tag: apActive ? "0 SLOT ★" : "", tagPos: "top",
+                    evoLock: !apActive, brackets: apActive, evoReady: apActive,
+                    searchKeys: ["ap", "ex", "Artefacts of Power", "Exotic Weaponry"],
+                    detail: apActive
+                        ? "ACTIVE (0 Slots) — Artefacts of Power unlocked via Exotic Weaponry"
+                        : "Unlocks when Exotic Weaponry is active (0 slots used)"
                 });
             }
             continue;
@@ -1047,7 +1059,7 @@ function render() {
         (charObj.passive ? `<div class="char-passive-desc">${esc(charObj.passive)}</div>` : "") +
         (charObj && charObj.weapons && charObj.weapons.length
             ? `<div class="row-wrap char-locked-icons">${charObj.weapons.map((wId) => Utils.spriteHtml(wId)).join("")}</div>`
-            : `<span class="row-sm grant-label">${svg("wand", 14)}<span>${charObj.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH ? "Starts with Archeotech + Reliquary (0 Weapon Slots Used)" : charObj.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "Starts with Reliquary (Free Evolved Weapon • 0 Slots Used)" : "Starts with Exotic Weaponry (Free Weapon Choice • 0 Slots Used)"}</span></span>`) +
+            : "") +
         `</div>` : "";
 
     const grantsBox = document.getElementById("grants-box");
@@ -1055,7 +1067,7 @@ function render() {
     grantsBox.hidden = !hasAnyGrant;
     if (hasAnyGrant) {
         const baseOpts = uData.weapons.filter((w) => !w.isSlotFreeGrant).map((w) =>
-            `<option value="${esc(w.name)}"${build.grantBaseWeapon === w.name ? " selected" : ""}>${esc(Utils.resolveName(w.name) + (w.passive ? ` (Pairs with ${Utils.resolveName(w.passive)} → ${Utils.resolveName(w.evolution)})` : ""))}</option>`
+            `<option value="${esc(w.name)}"${build.grantBaseWeapon === w.name ? " selected" : ""}>${esc(Utils.resolveName(w.name))}</option>`
         ).join("");
         const evoOpts = uData.allEvos.map((e) =>
             `<option value="${esc(e)}"${build.reliquaryEvoWeapon === e ? " selected" : ""}>${esc(Utils.resolveName(e))}</option>`
@@ -1063,11 +1075,9 @@ function render() {
 
         grantsBox.innerHTML =
             ((d.hasArcheotech || d.hasExotic) ? `<div class="callout" data-tone="grant">` +
-                `<div class="between"><span class="section-label section-label-grant">${svg("wand", 14)}<span>${d.hasArcheotech ? "Archeotech — Weapon of Choice (Free Slot)" : "Exotic Weaponry — Weapon of Choice (Free Slot)"}</span></span><span class="pill" data-tone="grant">0 / 6 Slots</span></div>` +
                 `<select id="grant-base" class="select"><option value="">-- Choose Any Starting Base Weapon --</option>${baseOpts}</select>` +
                 `</div>` : "") +
             (d.hasReliquary ? `<div class="callout" data-tone="done">` +
-                `<div class="between"><span class="section-label section-label-done">${svg("key", 14)}<span>Reliquary → Evolved Weapon (Bypasses Req)</span></span><span class="pill" data-tone="done">Free Evo</span></div>` +
                 `<select id="reliquary-evo" class="select"><option value="">-- Choose Any Evolved Weapon Directly --</option>${evoOpts}</select>` +
                 `</div>` : "");
     }
