@@ -1069,7 +1069,7 @@ function render() {
                 `<select id="grant-base" class="select"><option value="">-- Choose Any Starting Base Weapon --</option>${baseOpts}</select>` +
                 `</div>` : "") +
             (d.hasReliquary ? `<div class="callout" data-tone="done">` +
-                `<div class="between"><span class="section-label" style="color:#fde047">${svg("key", 14)}<span>Reliquary � Evolved Weapon (Bypasses Req)</span></span><span class="pill" data-tone="done">Free Evo</span></div>` +
+                `<div class="between"><span class="section-label" style="color:#fde047">${svg("key", 14)}<span>Reliquary → Evolved Weapon (Bypasses Req)</span></span><span class="pill" data-tone="done">Free Evo</span></div>` +
                 `<select id="reliquary-evo" class="select"><option value="">-- Choose Any Evolved Weapon Directly --</option>${evoOpts}</select>` +
                 `</div>` : "");
     }
