@@ -141,121 +141,279 @@ h1, h2, h3, button {
 
 button {
     --font-size: 1rem;
-    --btn-h: calc(var(--font-size) + (2 * var(--padding-h) + (2 * var(--border-width))));
-    --btn-border-w: min(20px, calc(var(--btn-h) / 3));
-    --btn-u: calc(var(--btn-border-w) / 8);
-    --border-slice-size: 16;
-    border: var(--border-width) solid transparent;
-    border-image: var(--border-image) var(--border-slice-size) / var(--btn-border-w);
-    background-clip: padding-box !important;
-    background-color: #291c0e;
-    cursor: pointer;
-    padding: var(--padding-h) 0.625rem;
+    border: none;
+    padding: 0;
     border-radius: var(--radius-sm);
     font-size: var(--font-size);
     letter-spacing: 0.05em;
     color: #fff;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
 }
 
-button {
-    --border-image: url("data:image/webp;base64,UklGRlgAAABXRUJQVlA4TEwAAAAvIUAIEBcgEEhxDvMdYsEU70uk+Q/UB7aNJCk6e/M7jI7v/yfNJev9iP5PAFSyBLFbCCLZWozRE2OMx9ZY/C+w42gxRjhEE4LYTaoF");
+/* Plain buttons (tiles, cards, dropdown items, ...) keep the flat colour skin. */
+button:where(:not(.btn, .seg-btn)) {
+    background-clip: padding-box !important;
     background-color: #001307;
 
     &:hover {
-        --border-image: url("data:image/webp;base64,UklGRloAAABXRUJQVlA4TE4AAAAvIUAIEBcgFkymnP+RRggEklD3XWr+A7eBbSNJis7e/A6j4/v/SXPJej+i/xMAlSxB7BaCSLYWY/TEGOOxNRb/C+w4WowRDtGEIHaTagE=");
         background-color: #00ff60;
         color: #000000;
     }
 
     &:active {
-        --border-image: url("data:image/webp;base64,UklGRloAAABXRUJQVlA4TE4AAAAvJUAJEBcw/zFg8x/gwKaRJEcXH79OFt17MzTPzB6DiP5PgMZ12dbb5lTaTXNVbfUihTshIAG4rQCwBNxegDxxZ4Qy5Km0m7Gpu82NlwE=");
-        --border-slice-size: 18;
         background-color: #000000;
-        color: #ffffff ;
+        color: #ffffff;
     }
 
     &[aria-pressed="true"] {
-        --border-image: url("data:image/webp;base64,UklGRmQAAABXRUJQVlA4TFgAAAAvJUAJEBcgFkwmlf8fYQgEUpzEVM9/oD6waSTJ0cXHr5NF994MzTOzxyCi/xOgcV229bY5lXbTXFVbvUjhTghIAG4rACwBtxcgT9wZoQx5Ku1mbOpuc+Nl");
-        --border-slice-size: 18;
-        color: #ffffff;
         background-color: #003515;
-    }
-
-    &.btn-danger {
-        --border-image: url("data:image/webp;base64,UklGRjQBAABXRUJQVlA4WAoAAAAYAAAAFAAAFAAAVlA4TDkAAAAvFAAFEHUoaiRJ2WP/mvlawcLnJITRf0Vu2zbWKTtpfzHC6JkvqV7XBVRgigmi2OEMvhH5vOCXsRgARVhJRtQAAABJSSoACAAAAAYAEgEDAAEAAAABAAAAGgEFAAEAAABWAAAAGwEFAAEAAABeAAAAKAEDAAEAAAACAAAAMQECAA4AAABmAAAAaYcEAAEAAAB0AAAAAAAAAGAAAAABAAAAYAAAAAEAAABQYWludC5ORVQgNS4yAAUAAJAHAAQAAAAwMjMwAaADAAEAAAABAAAAAqAEAAEAAAAVAAAAA6AEAAEAAAAVAAAABaAEAAEAAAC2AAAAAAAAAAIAAQACAAQAAABSOTgAAgAHAAQAAAAwMTAwAAAAAA==");
-        --border-slice-size: 10;
+        color: #ffffff;
     }
 }
 
-[data-universe="aos"] button {
-    --border-image: url("data:image/webp;base64,UklGRngAAABXRUJQVlA4TGwAAAAvIUAIEB8gECBTQtRYICAh3HHLBv9TkLYBi2ugO/MfAM2/EhgFAGDm3tiWzuznarZ1DhDRf7Rt24aeMlb9oky+MwgW8FkFCeD3NIgWzzTNBRIlp2n2JZn3iinMdwpieSNTB5ZWTD1ZmjP8iwE=");
-    --border-slice-size: 16;
+[data-universe="aos"] button:where(:not(.btn, .seg-btn)) {
     background-color: #291c0e;
 
     &:hover {
-        --border-image: url("data:image/webp;base64,UklGRmAAAABXRUJQVlA4TFQAAAAvIUAIEBcgEEjyt1lgToFAkj/EqgsEkoD2F1tg/gO6N7Bt20jSJPtWN/FUt/ffuc0xHF4c0f8JuMCLEEZ9CrOQIjkAhEkr4d94Cq1YLkoYdeUCLwI=");
         background-color: #9d6f1f;
         color: #ffffff;
     }
+}
 
-    &:active {
-        --border-image: url("data:image/webp;base64,UklGRugAAABXRUJQVlA4WAoAAAAQAAAAIQAAIQAAVlA4THQAAAAvIUAIECdAkG2z+VtM6ET3UJC2AVP/IveMTE3bRlBfOOXP69Zb5j8A/t9mOqrAEJIkSa3QCqVQCucvtffMHEFE/yfg+qO8dwRfyQzmWaYi92YOoSAb2FR2mqQ7zdkVmqTs2NQdoeCG3Dtnnp2St87Ie0d+CFBTQUlOAAAAOEJJTQPtAAAAAAAQAEgAAAABAAEASAAAAAEAAThCSU0EKAAAAAAADAAAAAI/8AAAAAAAADhCSU0EQwAAAAAADVBiZVcBEAAFAQAAAAAA");
-        --border-slice-size: 16;
-        --gradient-end: #000000;
-    }
+/* --------------------------------------------------------------------------
+   Pixel-art framed buttons (.btn, .seg-btn)
+   * The frame is a tiny 9-slice lossless WebP with real alpha. Gaps and cut
+     corners are alpha 0 (the page shows through). The interior is alpha 0 so
+     the fill gradient shows through.
+   * The fill gradient is painted on the border box but sized to the inner
+     rectangle (--inset native px from each edge), so it never leaks into the
+     transparent gaps of the outer frame.
+   * All sizes are native art pixels times --u. Keep --u a whole px value.
+   * The layout border is constant (3u). The visible frame comes from
+     border-image-width, so switching state never shifts layout.
+   * Universe selectors use :where() so 40K and AoS rules have equal
+     specificity, and source order decides. Each state block is followed by its
+     .btn-danger (warning) counterpart: base, hover, focus, active.
+   -------------------------------------------------------------------------- */
+:is(.btn, .seg-btn) {
+    --u: 1px;
+    --btn-rows: 31;
+    --btn-pad-x: 12;
+    --frame: url("data:image/webp;base64,UklGRjYAAABXRUJQVlA4TCoAAAAvCoACEAZDAcyEUFT/L1sGFz9Ymf8J8P91YPQ18RBwiGwI8AfCP3LAOn8=");
+    --slice-t: 5;
+    --slice-b: 5;
+    --slice-x: 5;
+    --inset: 3;
+    --fill: linear-gradient(#001307, #001307);
+    --fg: #ffffff;
 
-    &[aria-pressed="true"] {
-        --border-image: url("data:image/webp;base64,UklGRoAAAABXRUJQVlA4THQAAAAvIUAIEB8gECBTQtRYICAh3HHLBv9TkLYBi2ugO/MfAM2/Ety2keRIfa/1prb2y+hkOZ3a2WMvZlKI6P8EmHFLxCgOCQyAUyFJM6mDgVYI3nEo8OourfWuXKVeYa136dVdCd5RMdByIUlzzgA4Ewwi4xEtAQ==");
-        --gradient-end: #291C0E;
-        --border-slice-size: 16;
-    }
+    box-sizing: border-box;
+    justify-content: center;
+    height: calc(var(--btn-rows) * var(--u));
+    padding: 0 calc(var(--btn-pad-x) * var(--u));
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--fg);
+    border: calc(3 * var(--u)) solid transparent;
+    border-radius: 0;
+    border-image-source: var(--frame);
+    border-image-slice: var(--slice-t) var(--slice-x) var(--slice-b);
+    border-image-width: calc(var(--slice-t) * var(--u)) calc(var(--slice-x) * var(--u)) calc(var(--slice-b) * var(--u));
+    border-image-repeat: stretch;
+    image-rendering: pixelated;
+    background: var(--fill) center / calc(100% - 2 * var(--inset) * var(--u)) calc(100% - 2 * var(--inset) * var(--u)) no-repeat border-box;
+    outline: none;
+}
 
-    &:is([aria-pressed="true"],:active) {
-        background-image: linear-gradient(
-                to top,
-                #bf6e1a 0,
-                #bf6e1a var(--btn-u),
-                #8f581f var(--btn-u),
-                #8f581f calc(var(--btn-u) * 3),
-                #644423 calc(var(--btn-u) * 3),
-                #644423 calc(var(--btn-u) * 5),
-                #402b16 calc(var(--btn-u) * 5),
-                #402b16 calc(var(--btn-u) * 7),
-                var(--gradient-end) calc(var(--btn-u) * 7)
-        );
-    }
+:where([data-universe="aos"]) :is(.btn, .seg-btn) {
+    --frame: url("data:image/webp;base64,UklGRlQAAABXRUJQVlA4TEgAAAAvDAADEBbGkCQJEjnHYzvHnmPo+vezAAQCCU/Qsy4QSEMGKSzw/E/A99/6V+wtVLKFIg82JKBT0sKOfOj0IJBkGwbJFuwt8lc=");
+    --slice-t: 6;
+    --slice-b: 6;
+    --slice-x: 6;
+    --inset: 3;
+    --fill: linear-gradient(#291c0e, #291c0e);
+    --fg: #ffffff;
+}
 
-    &.btn-danger {
-        --border-image: url("data:image/webp;base64,UklGRjQBAABXRUJQVlA4WAoAAAAYAAAAFAAAFAAAVlA4TDkAAAAvFAAFEHUoaiRJ2WP/mvlawcLnJITRf0Vu2zbWKTtpfzHC6JkvqV7XBVRgigmi2OEMvhH5vOCXsRgARVhJRtQAAABJSSoACAAAAAYAEgEDAAEAAAABAAAAGgEFAAEAAABWAAAAGwEFAAEAAABeAAAAKAEDAAEAAAACAAAAMQECAA4AAABmAAAAaYcEAAEAAAB0AAAAAAAAAGAAAAABAAAAYAAAAAEAAABQYWludC5ORVQgNS4yAAUAAJAHAAQAAAAwMjMwAaADAAEAAAABAAAAAqAEAAEAAAAVAAAAA6AEAAEAAAAVAAAABaAEAAEAAAC2AAAAAAAAAAIAAQACAAQAAABSOTgAAgAHAAQAAAAwMTAwAAAAAA==");
-        --border-slice-size: 10;
-        background-color: #270303;
+.btn-danger {
+    --frame: url("data:image/webp;base64,UklGRjwAAABXRUJQVlA4TC8AAAAvCoACEHWoadsIGu7jj7l3h6HZTkIY8z8B8987YHZvwSOAI9CNAOaDYH6oAe/8AQA=");
+    --slice-t: 5;
+    --slice-b: 5;
+    --slice-x: 5;
+    --inset: 3;
+    --fill: linear-gradient(#270303, #270303);
+    --fg: #ffffff;
+}
 
-        &:hover {
-            --border-image: url("data:image/webp;base64,UklGRjQBAABXRUJQVlA4WAoAAAAYAAAAEAAAEAAAVlA4TDkAAAAvEAAEEBo2bSRJuuz4Y97n5hh043Jym+E56P8EvHq6Z6AlZ9qRhA3JWEJJful6R/mFrIyRMyP0ngEARVhJRtQAAABJSSoACAAAAAYAEgEDAAEAAAABAAAAGgEFAAEAAABWAAAAGwEFAAEAAABeAAAAKAEDAAEAAAACAAAAMQECAA4AAABmAAAAaYcEAAEAAAB0AAAAAAAAAGAAAAABAAAAYAAAAAEAAABQYWludC5ORVQgNS4yAAUAAJAHAAQAAAAwMjMwAaADAAEAAAABAAAAAqAEAAEAAAARAAAAA6AEAAEAAAARAAAABaAEAAEAAAC2AAAAAAAAAAIAAQACAAQAAABSOTgAAgAHAAQAAAAwMTAwAAAAAA==");
-            --border-slice-size: 8;
-            background-color: #C30000;
-        }
+:where([data-universe="aos"]) .btn-danger {
+    --frame: url("data:image/webp;base64,UklGRjgAAABXRUJQVlA4TCwAAAAvCoACEAYDadvAzNy/xv3X0P7hdxDmfwLmf3YVd7bgEcAR9GYAHgY+GpXdPw==");
+    --slice-t: 5;
+    --slice-b: 5;
+    --slice-x: 5;
+    --inset: 3;
+    --fill: linear-gradient(#0f0200, #0f0200);
+    --fg: #ffffff;
+}
 
-        &:active {
-            --border-image: url("data:image/webp;base64,UklGRugAAABXRUJQVlA4WAoAAAAQAAAAIQAAIQAAVlA4THQAAAAvIUAIECdAkG2z+VtM6ET3UJC2AVP/IveMTE3bRlBfOOXP69Zb5j8A/t9mOqrAEJIkSa3QCqVQCucvtffMHEFE/yfg+qO8dwRfyQzmWaYi92YOoSAb2FR2mqQ7zdkVmqTs2NQdoeCG3Dtnnp2St87Ie0d+CFBTQUlOAAAAOEJJTQPtAAAAAAAQAEgAAAABAAEASAAAAAEAAThCSU0EKAAAAAAADAAAAAI/8AAAAAAAADhCSU0EQwAAAAAADVBiZVcBEAAFAQAAAAAA");
-            --border-slice-size: 16;
-            background-image: linear-gradient(
-                    to top,
-                    #bf6e1a 0,
-                    #bf6e1a var(--btn-u),
-                    #8f581f var(--btn-u),
-                    #8f581f calc(var(--btn-u) * 3),
-                    #644423 calc(var(--btn-u) * 3),
-                    #644423 calc(var(--btn-u) * 5),
-                    #402b16 calc(var(--btn-u) * 5),
-                    #402b16 calc(var(--btn-u) * 7),
-                    #000000 calc(var(--btn-u) * 7)
-            );
-        }
-    }
+:is(.btn, .seg-btn):hover {
+    --frame: url("data:image/webp;base64,UklGRjgAAABXRUJQVlA4TCwAAAAvCoACEAZFAdNGlvH/6Q6KBhJfAZv/CZB5PVB83RRMsEy/YwK5MMngL1BPDg==");
+    --slice-t: 5;
+    --slice-b: 5;
+    --slice-x: 5;
+    --inset: 3;
+    --fill: linear-gradient(#00ff60, #00ff60);
+    --fg: #000000;
+}
+
+:where([data-universe="aos"]) :is(.btn, .seg-btn):hover {
+    --frame: url("data:image/webp;base64,UklGRjwAAABXRUJQVlA4TDAAAAAvCAACEBa0kCQJ+die8Rdi1mGSzd75/w+W+Z+A92O28tsiIC14kLAtOYOAtPJbmwU=");
+    --slice-t: 4;
+    --slice-b: 4;
+    --slice-x: 4;
+    --inset: 3;
+    --fill: linear-gradient(#9d6f1f, #9d6f1f);
+    --fg: #ffffff;
+}
+
+.btn-danger:hover {
+    --frame: url("data:image/webp;base64,UklGRjwAAABXRUJQVlA4TC8AAAAvCAACEBokbSTp2PvX/CtiVtLiIbcZnoP5n4Dna7by2yIgLXiRsC05g4C08lubBQA=");
+    --slice-t: 4;
+    --slice-b: 4;
+    --slice-x: 4;
+    --inset: 3;
+    --fill: linear-gradient(#c30000, #c30000);
+    --fg: #000000;
+}
+
+:where([data-universe="aos"]) .btn-danger:hover {
+    --frame: url("data:image/webp;base64,UklGRjwAAABXRUJQVlA4TC8AAAAvCAACEBokbSTp2PvX/CtiVtLiIbcZnoP5n4Dna7by2yIgLXiRsC05g4C08lubBQA=");
+    --slice-t: 4;
+    --slice-b: 4;
+    --slice-x: 4;
+    --inset: 3;
+    --fill: linear-gradient(#c30000, #c30000);
+    --fg: #000000;
+}
+
+:is(.btn, .seg-btn):is(:focus-visible, [aria-pressed="true"]) {
+    --frame: url("data:image/webp;base64,UklGRk4AAABXRUJQVlA4TEEAAAAvEoAEEBaGkCRJojp/tLfniSXoUmiCeAXY/E/A/bEe+Afuok3XvYuFJKP8B9Gt1B0KWggGJGFEWNAF7iJN378zAQA=");
+    --slice-t: 9;
+    --slice-b: 9;
+    --slice-x: 9;
+    --inset: 5;
+    --fill: linear-gradient(#003515, #003515);
+    --fg: #ffffff;
+}
+
+:where([data-universe="aos"]) :is(.btn, .seg-btn):is(:focus-visible, [aria-pressed="true"]) {
+    --frame: url("data:image/webp;base64,UklGRogAAABXRUJQVlA4THwAAAAvEEAFELU4qm0rVIrQwBqGMIVmM+ODy/oNGDE7Fd5REjARnE0wiScBlhb3mIpkI/ir9B5aiCGAv0sw/xPwH/1l7oobAkZSPWuZHpl7FggDgATY3RJ1jXqeDPjSq/eZt0996NNVI253XyLv9+0aCQOAgcxdeNZOJBWQXGRX");
+    --slice-t: 8;
+    --slice-b: 13;
+    --slice-x: 8;
+    --inset: 5;
+    --fill: linear-gradient(
+        to top,
+        #291c0e 0 calc(1 * var(--u)),
+        #bf6e1a calc(1 * var(--u)) calc(2 * var(--u)),
+        #8f581f calc(2 * var(--u)) calc(4 * var(--u)),
+        #644423 calc(4 * var(--u)) calc(6 * var(--u)),
+        #402b16 calc(6 * var(--u)) calc(8 * var(--u)),
+        #291c0e calc(8 * var(--u))
+    );
+    --fg: #ffffff;
+}
+
+.btn-danger:is(:focus-visible, [aria-pressed="true"]) {
+    --frame: url("data:image/webp;base64,UklGRlgAAABXRUJQVlA4TEwAAAAvEoAEEBpGkSQpOhKA/s0ObayCLjErYf4CAaLEpA9VxmL+J2D7tCrIgLL4IqvchQHdXWpbaD/VcYZbPikcCvxZixKLAX6AsrgiLzMn");
+    --slice-t: 9;
+    --slice-b: 9;
+    --slice-x: 9;
+    --inset: 5;
+    --fill: linear-gradient(
+        to top,
+        #8d1400 0 calc(2 * var(--u)),
+        #721000 calc(2 * var(--u)) calc(4 * var(--u)),
+        #560c00 calc(4 * var(--u)) calc(6 * var(--u)),
+        #390800 calc(6 * var(--u)) calc(8 * var(--u)),
+        #1d0400 calc(8 * var(--u))
+    );
+    --fg: #ffffff;
+}
+
+:where([data-universe="aos"]) .btn-danger:is(:focus-visible, [aria-pressed="true"]) {
+    --frame: url("data:image/webp;base64,UklGRkwAAABXRUJQVlA4TD8AAAAvEoAEEA41bSNJ5YE5/gj31SKYSXWZ/5j/Cfif1UAB1CUXXfUeC7ZHjgPnLdcdClokDLDNCLOQF6hLKvoKNwEA");
+    --slice-t: 9;
+    --slice-b: 9;
+    --slice-x: 9;
+    --inset: 5;
+    --fill: linear-gradient(#320700, #320700);
+    --fg: #ffffff;
+}
+
+:is(.btn, .seg-btn):active {
+    --frame: url("data:image/webp;base64,UklGRkYAAABXRUJQVlA4TDkAAAAvEoAEEDUwaBvJEX/U92W26BAk2bD+T8C5lgE/pWvGLj0WgBH/AblF3bGwZXAg4EhcyIV0jdjndycA");
+    --slice-t: 9;
+    --slice-b: 9;
+    --slice-x: 9;
+    --inset: 5;
+    --fill: linear-gradient(#000000, #000000);
+    --fg: #ffffff;
+}
+
+:where([data-universe="aos"]) :is(.btn, .seg-btn):active {
+    --frame: url("data:image/webp;base64,UklGRnYAAABXRUJQVlA4TGoAAAAvEAAEEHU4ahtJkGgeij1Ii/ReN1taCC11RSGTtk1CBe3dXwdVyDYCxH8ur8VZXeZ/Ar7rF6/4FnN2JcJdZZ7xMHhmHkR/vGIgnWLUmWnU+W9iPx/tLUZX1O1GaJUAzzwwzxwwxV3M2RcB");
+    --slice-t: 8;
+    --slice-b: 8;
+    --slice-x: 8;
+    --inset: 6;
+    --fill: linear-gradient(
+        to top,
+        #bf6e1a 0 calc(1 * var(--u)),
+        #8f581f calc(1 * var(--u)) calc(3 * var(--u)),
+        #644423 calc(3 * var(--u)) calc(5 * var(--u)),
+        #402b16 calc(5 * var(--u)) calc(7 * var(--u)),
+        #000000 calc(7 * var(--u))
+    );
+    --fg: #ffffff;
+}
+
+.btn-danger:active {
+    --frame: url("data:image/webp;base64,UklGRlIAAABXRUJQVlA4TEYAAAAvEoAEEBqGkCRJOoTXX3a+jSWoglkPgUDinMdUi8X8T8D1bRkQlK45dumxABgRB+Qt6o43uS0TB/45x5HHBXkhXVPsE/YE");
+    --slice-t: 9;
+    --slice-b: 9;
+    --slice-x: 9;
+    --inset: 5;
+    --fill: linear-gradient(
+        to top,
+        #8d1400 0 calc(2 * var(--u)),
+        #721000 calc(2 * var(--u)) calc(4 * var(--u)),
+        #560c00 calc(4 * var(--u)) calc(6 * var(--u)),
+        #390800 calc(6 * var(--u)) calc(8 * var(--u)),
+        #1d0400 calc(8 * var(--u)) calc(10 * var(--u)),
+        #000000 calc(10 * var(--u))
+    );
+    --fg: #ffffff;
+}
+
+:where([data-universe="aos"]) .btn-danger:active {
+    --frame: url("data:image/webp;base64,UklGRlQAAABXRUJQVlA4TEgAAAAvEoAEEArGbdtI+u/dx/ZfYY4ZTAUSRiBAPBpQoV/M/wT8X5YBgtI1xy49JgBDxAHyFnXHA7ktEwe8tLdDfnFCXkjXFPuENQE=");
+    --slice-t: 9;
+    --slice-b: 9;
+    --slice-x: 9;
+    --inset: 5;
+    --fill: linear-gradient(
+        to top,
+        #751000 0 calc(1 * var(--u)),
+        #5f0c00 calc(1 * var(--u)) calc(2 * var(--u)),
+        #520a00 calc(2 * var(--u)) calc(4 * var(--u)),
+        #3f0800 calc(4 * var(--u)) calc(6 * var(--u)),
+        #320700 calc(6 * var(--u)) calc(9 * var(--u)),
+        #000000 calc(9 * var(--u))
+    );
+    --fg: #ffffff;
 }
 
 
@@ -473,14 +631,14 @@ button:disabled {
 
 .seg-btn {
     --font-size: 0.75rem;
-    --padding-h: 0px;
-    --border-width: calc(1px + 0.20rem);
+    --btn-rows: 27;
+    --btn-pad-x: 8;
 }
 
+/* Only swap fill/text: a `background` shorthand would repaint the frame gaps. */
 .seg-btn[data-variant="synergy"][aria-pressed="true"] {
-    background: var(--tone-synergy-bg);
-    color: var(--tone-synergy-fg);
-    border-color: var(--tone-synergy-bd);
+    --fill: linear-gradient(var(--tone-synergy-bg), var(--tone-synergy-bg));
+    --fg: var(--tone-synergy-fg);
 }
 
 .seg-count {
@@ -494,8 +652,6 @@ button:disabled {
 
 .btn {
     --font-size: 1rem;
-    --padding-h: 0px;
-    --border-width: calc(1px + 0.20rem);
 }
 
 .hide-mobile {
