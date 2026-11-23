@@ -1,11 +1,9 @@
-"use strict";
-
 /* ==========================================================================
    App Entry Point — DOM rendering, state management, and event handling
-   All pure logic and data are imported from core.js via window.__Core
+   All pure logic and data are imported from core.js
    ========================================================================== */
 
-const {
+import {
     CONFIG,
     WEAPONS,
     PASSIVE_IDS,
@@ -23,7 +21,7 @@ const {
     canTogglePassive,
     getEffectiveWeaponCount,
     getFilteredChars
-} = window.__Core;
+} from './core.js';
 
 /* ==========================================================================
   1. SVG ICONS
