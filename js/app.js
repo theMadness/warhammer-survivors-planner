@@ -1033,10 +1033,10 @@ function render() {
             ? `<div class="meta dd-empty-msg">No survivors match "${esc(state.charQuery)}"</div>`
             : list.map((c, idx) => {
                 const rightTag = (c.weapons && c.weapons.length)
-                    ? `${svg("lock", 10)}${esc(c.weapons.map((wId) => Utils.resolveName(wId)).join(" + "))}`
+                    ? `${svg("lock", 10)}${c.weapons.map((wId) => esc(Utils.resolveName(wId))).join(" + ")}`
                     : `<span class="${c.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "text-amber-soft" : "text-cyan"}">${c.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH ? "Archeotech (Free Choice)" : c.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "Reliquary (Free Evo)" : "Exotic Weaponry (Free Choice)"}</span>`;
                 return `<button type="button" class="dd-item" data-action="select-char" data-name="${esc(c.name)}" data-idx="${idx}" data-selected="${c.name === build.character}" data-active="${idx === state.charHighlight}">` +
-                    `<div class="between"><div class="row-sm min-0"><span class="truncate">${esc(c.name)}</span>${c.isAlt ? `<span class="pill" data-tone="alt">Alt Skin</span>` : ""}</div><span class="mono row-sm shrink-0 dd-right-tag">${rightTag}</span></div>` +
+                    `<div>${esc(c.name)}${c.isAlt ? ` (Alt Skin)` : ""} ${rightTag}</div>` +
                     (c.passive ? `<p class="meta meta-tight">${esc(c.passive)}</p>` : "") +
                     `</button>`;
             }).join("");
