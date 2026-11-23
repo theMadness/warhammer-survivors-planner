@@ -1063,34 +1063,87 @@ button:disabled {
     background: #38bdf8;
 }
 
-.matrix-card {
-    width: 100%;
-    text-align: left;
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--radius-sm);
-    background: var(--bg-subpanel);
-    border: 1px solid var(--bd-panel);
+/* Synergy matrix cards are sprite recipe rows (weapon + passive = evolution).
+   Incomplete cards are frameless buttons whose slots carry the frames
+   (owned vs missing); complete pairs ([data-state]) get a frame per universe.
+   [data-universe] lifts specificity above the plain-button skin. */
+[data-universe] .matrix-card {
+    align-self: flex-start;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
     font-size: 1rem;
-    transition: background-color 0.15s, border-color 0.15s;
 }
 
-.matrix-card[data-state="ready"] {
-    background: rgba(6, 78, 59, 0.3);
-    border-color: rgba(4, 120, 87, 0.7);
+[data-universe] button.matrix-card:hover:not(:disabled) {
+    background: transparent;
 }
 
-.matrix-card[data-state="reliquary"] {
-    background: rgba(66, 32, 6, 0.35);
-    border-color: rgba(234, 179, 8, 0.8);
+[data-universe] .matrix-card[data-state] {
+    padding: 0.375rem 0.75rem;
 }
 
-button.matrix-card:hover:not(:disabled) {
-    background: rgba(74, 4, 78, 0.25);
-    border-color: rgba(192, 38, 211, 0.7);
+/* AoS complete pairs: bevelled gold frame (the panel's hard-inset technique). */
+[data-universe="aos"] .matrix-card[data-state] {
+    --frame-light: #e8c770;
+    --frame-mid: #a9822f;
+    --frame-shade: #6b4f18;
+    border: 1px solid #0a0806;
+    background: #17120a;
+    box-shadow:
+        inset 1px 1px 0 0 var(--frame-light),
+        inset -1px -1px 0 0 var(--frame-shade),
+        inset 0 0 0 3px var(--frame-mid),
+        inset 0 0 0 4px #0a0806;
+}
+
+[data-universe="aos"] .matrix-card[data-state="reliquary"] {
+    --frame-light: #f5d98a;
+    --frame-mid: #c9a227;
+}
+
+.evo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.evo-op {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #c9a24a;
+}
+
+/* Incomplete pairs: each slot gets a dashed frame, gold when owned, grey
+   when missing (lit on hover, since clicking equips the missing piece).
+   Complete pairs drop the slot frames entirely. */
+.evo-slot {
+    display: inline-flex;
+    padding: 3px;
+    border: 2px dashed #6b6b6b;
+    background: #26262a;
+    box-shadow: inset 0 0 0 1px #0a0a0a;
+}
+
+.evo-slot[data-owned="true"] {
+    border-color: #d4a640;
+    background: linear-gradient(#5c4518, #3a2b0e);
+}
+
+button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
+    border-color: #a8a8a8;
+    background: #34343a;
+}
+
+.matrix-card[data-state] .evo-slot {
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
 }
 
 /* ==========================================================================
@@ -1885,12 +1938,20 @@ div.tile {
     --t40-sub-hi: #c9bf68;
     --t40-corner: #4dff8a;
     --t40-scan: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 3px);
+}
+
+/* var() resolves where a custom property is declared, so elements that recolour
+   --t40-corner are listed here to rebuild the bracket stack with their colour. */
+[data-universe="40k"],
+[data-universe="40k"] .matrix-card[data-state] {
     --t40-corners:
         linear-gradient(135deg, var(--t40-corner) 50%, transparent 50%) left 2px top 2px / 8px 8px no-repeat,
         linear-gradient(225deg, var(--t40-corner) 50%, transparent 50%) right 2px top 2px / 8px 8px no-repeat,
         linear-gradient(45deg, var(--t40-corner) 50%, transparent 50%) left 2px bottom 2px / 8px 8px no-repeat,
         linear-gradient(315deg, var(--t40-corner) 50%, transparent 50%) right 2px bottom 2px / 8px 8px no-repeat;
+}
 
+[data-universe="40k"] {
     --bg-page: #040805;
     --bg-pattern:
         var(--t40-scan),
@@ -1916,9 +1977,11 @@ div.tile {
 
 /* Shared row frame: character list rows, synergy cards, callouts, inspector,
    tab strips and the plain filter input. Tones and states only swap --c-bd /
-   --c-bg (or the background stack); thinner controls set --t40-bw. Two
-   selectors so the input's :not() doesn't raise the cards' specificity. */
-[data-universe="40k"] :is(.dd-item, .matrix-card, .inspector, .empty, .segmented),
+   --c-bg (or the background stack); thinner controls set --t40-bw. Separate
+   selectors so the input's :not() and the card's [data-state] don't raise
+   the others' specificity. */
+[data-universe="40k"] :is(.dd-item, .inspector, .empty, .segmented),
+[data-universe="40k"] .matrix-card[data-state],
 [data-universe="40k"] .input:not(.framed-input .input) {
     border: var(--t40-bw, 3px) solid var(--c-bd, var(--t40-frame));
     border-radius: 0;
@@ -1926,20 +1989,24 @@ div.tile {
     background: var(--t40-scan), var(--c-bg, var(--t40-fill));
 }
 
-[data-universe="40k"] .matrix-card[data-state="ready"] {
-    --c-bd: var(--t40-frame-hi);
-    --c-bg: var(--t40-fill-hi);
+/* Complete pairs: thin olive-gold frame, olive fill, corner notches. */
+[data-universe="40k"] .matrix-card[data-state] {
+    --t40-bw: 2px;
+    --t40-corner: #d6cc5c;
+    --c-bd: var(--t40-sub);
+    --c-bg: #4a4214;
+    background: var(--t40-corners), var(--t40-scan), var(--c-bg);
 }
 
 [data-universe="40k"] .matrix-card[data-state="reliquary"] {
-    --c-bd: #b8960f;
-    --c-bg: #141104;
+    --c-bd: #e0b318;
+    --c-bg: #4f3a08;
 }
 
-[data-universe="40k"] button.matrix-card:hover:not(:disabled) {
-    --c-bd: var(--t40-frame-hi);
-    background: var(--t40-corners), var(--t40-scan), var(--t40-fill-hi);
+[data-universe="40k"] .evo-op {
+    color: #ffffff;
 }
+
 
 /* Character selector list */
 [data-universe="40k"] .dropdown {
@@ -2114,15 +2181,9 @@ div.tile {
     flex-shrink: 0;
 }
 
-.grant-label { color: #5eead4; }
-
-.section-label-grant { color: #5eead4; }
-.section-label-done { color: #fde047; }
 .section-label-emerald { color: #34d399; }
 .section-label-amber { color: #fbbf24; }
 .section-label-fuchsia { color: #e879f9; }
-
-.stage-free-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #7dd3fc; margin-right: 0.25rem; }
 
 .callout[data-tone="stage"] > .row-wrap { margin-top: 0.35rem; }
 

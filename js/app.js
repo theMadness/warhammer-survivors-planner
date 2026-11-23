@@ -55,7 +55,7 @@ const WEAPON_IDS = {
     mb: "Mechanical Bite", rd: "Remote Detonation",
     pk: "Power Klaw", be: "Bale Eye",
     ab: "Ardent Blade", wm: "Weapon of the Matriarch",
-    pf: "Power Fist", ca: "Codex Astartes", gu: "Gauntlets Of Ultramar",
+    pf: "Power Fist", gu: "Gauntlets Of Ultramar",
     sb: "Storm Bolter", ac: "Assault Cannon",
     bc: "Battle Cannon", ss: "Side Sponsons",
     sp: "Spear of the Faithful", tr: "Thorn of the White Rose",
@@ -73,8 +73,7 @@ const WEAPON_IDS = {
     cy: "Cyclone Sword", vg: "Voice of the God-King",
     fp: "Flintlock Pistols", af: "Aqshian Firestakes",
     fg2: "Fyrestorm Greataxe", mr: "Master of Runes", zt: "Zangrom-Thaz",
-    sw: "Stormcharged Warhammer", us: "Uskavar the Sunderer",
-    np: "Null Pendant", gm: "Ghal Maraz",
+    sw: "Stormcharged Warhammer", us: "Uskavar the Sunderer", gm: "Ghal Maraz",
     bz: "Brazier Staff", tt: "Twin-Tailed Cat", eg: "Enchanted Glove",
     bh: "Blade of the High Heavens", th: "Thengavar",
     pk2: "Poisoned Throwing Knives", bv: "Bladed Vortex",
@@ -96,7 +95,8 @@ const PASSIVE_IDS = {
     sc: "Scatter Die", gd: "Golden Demon", co: "Chaos Sigil",
     rc: "Figure Case", av: "Ardcoat", tk: "Tactical Rock",
     // Universe-specific passives
-    kmr: "Kragg Blackhammer's Master Rune", dls: "Da Lucky Stikk"
+    kmr: "Kragg Blackhammer's Master Rune", np: "Null Pendant",
+    dls: "Da Lucky Stikk", ca:"Codex Astartes",
 };
 
 const ICONS = {
@@ -104,16 +104,12 @@ const ICONS = {
     check: `<path d="M20 6 9 17l-5-5"/>`,
     copy: `<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>`,
     flame: `<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>`,
-    key: `<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>`,
     lock: `<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>`,
     share: `<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>`,
     sparkles: `<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>`,
     upload: `<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>`,
-    wand: `<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.21 1.21 0 0 0 1.72 0L21.64 5.36a1.21 1.21 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>`,
     x: `<path d="M18 6 6 18"/><path d="m6 6 12 12"/>`
 };
-
-const WAX_SEAL_SVG = `<img src="waxseal.png" alt="" class="wax-seal" aria-hidden="true">`;
 
 /* ==========================================================================
    1b. UTILITY NAMESPACE
@@ -139,9 +135,6 @@ const Utils = {
         const ini = fullName.split(/[\s&-]+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
         return `<span class="mono sprite-fallback">${Utils.esc(ini)}</span>`;
     },
-
-    /** Inline wax seal SVG overlay for sealed tiles */
-    WAX_SEAL_SVG: WAX_SEAL_SVG
 };
 
 // Keep top-level aliases for use in template literals
@@ -190,7 +183,7 @@ const RAW_GAME_DATA = {
             {name: "Black Templars Castellan", weapons: ["bg"], passive: "Gains +10% Skill for each follower."},
             {name: "Chief Librarian Mephiston", weapons: ["sm"], passive: "Grows stronger every level. Triggers the Red Thirst at significant numbers of defeated enemies."},
             {name: "Lieutenant Demetrian Titus", weapons: ["cs"], passive: "Corruption scales with the number of weapons. Receives an Archeotech at level 13."},
-            {name: "Technoarcheologist Daedalosus", weapons: [], passive: "Always gets 4 level up choices. Enemies may drop coins instead of gems. Starts with Archeotech (free slot + Reliquary upgrade).", flag: CONFIG.FLAG_TYPES.ARCHEOTECH},
+            {name: "Technoarcheologist Daedalosus", weapons: [], passive: "Always gets 4 level up choices. Enemies may drop coins instead of gems. Starts with Archeotech (free slot).", flag: CONFIG.FLAG_TYPES.ARCHEOTECH},
             {name: "Balphamus Vaulk", weapons: [], passive: "Gains +10% Tithe for each weapon and passive equipped. Harnesses the Motive Force. Starts with Reliquary (free evolved weapon bypassing prerequisites).", flag: CONFIG.FLAG_TYPES.RELIQUARY},
             {name: "High Abbess Morvenn Vahl", weapons: ["fi"], passive: "All stats improve for every Adepta Sororitas follower."}
         ],
@@ -255,7 +248,7 @@ const RAW_GAME_DATA = {
             {name: "Lyssa Revenya", weapons: ["rg"], passive: "Gains a bonus to Chance and Move when lots of enemies are in sight."},
             {name: "Valius, the Keeper Aqshian", weapons: ["mw"], passive: "Gains +5% Strength, Reload, Range and Move every 10 Levels. Corruption scales with all stats."},
             {name: "Lord-Magnate Brokk Grungsson", weapons: [], passive: "Ignores terrain. Gains +2% Tithe every time a Reroll, Skip or Banish is used. Starts with Exotic Weaponry (free weapon of choice, 0 slots used).", flag: CONFIG.FLAG_TYPES.EXOTIC},
-            {name: "Drekki Flynt", weapons: [], passive: "Chance of collectathon increases with enemies killed. Starts with Reliquary (free evolved weapon bypassing prerequisites).", flag: CONFIG.FLAG_TYPES.RELIQUARY},
+            {name: "Drekki Flynt", weapons: [], passive: "Chance of collectathon increases with enemies killed. Starts with Artefacts of Power (free evolved weapon bypassing prerequisites).", flag: CONFIG.FLAG_TYPES.RELIQUARY},
             {name: "Celestant-Prime, Hammer of Sigmar", weapons: ["gm"], passive: "All stats increase for every 1000 enemies defeated."}
         ],
         stages: [
@@ -456,7 +449,7 @@ function decodeBuildInput(raw) {
         }
 
         const validBase = typeof parsed.gw === "string" && uData.weapons.some((w) => !w.isSlotFreeGrant && w.name === parsed.gw) ? parsed.gw : "";
-        const validEvo = typeof parsed.rw === "string" && uData.allEvos.includes(parsed.rw) ? parsed.rw : "";
+        const validEvo = typeof parsed.rw === "string" && uData.allEvos.includes(parsed.rw) && (() => { const l = uData.weaponLookup.get(parsed.rw); return l && l.isEvolved; })() ? parsed.rw : "";
 
         return {
             universe,
@@ -505,7 +498,7 @@ const updateBuild = (patch) => Object.assign(state.builds[state.universe], patch
 /**
  * Computes the synergy matrix: ready pairs, missing passives, missing weapons.
  */
-function computeSynergyMatrix(activeWeapons, activeWeaponSet, activePassives, uData, hasReliquary, build) {
+function computeSynergyMatrix(activeWeapons, activeWeaponSet, activePassives, uData, hasReliquary, build, universe) {
     const ready = [];
     const readyWeapons = new Set();
     const fullyEvolved = new Set();
@@ -513,7 +506,8 @@ function computeSynergyMatrix(activeWeapons, activeWeaponSet, activePassives, uD
     const missingWeapon = [];
 
     if (hasReliquary && build.reliquaryEvoWeapon) {
-        ready.push({ weapon: "rl", passive: "Bypasses Prerequisites", evolution: build.reliquaryEvoWeapon, isBypass: true });
+        const bypassWeapon = universe === "aos" ? "ap" : "rl";
+        ready.push({ weapon: bypassWeapon, passive: "Bypasses Prerequisites", evolution: build.reliquaryEvoWeapon, isBypass: true });
     }
 
     for (const w of activeWeapons) {
@@ -569,28 +563,28 @@ function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEv
                 detail: `${Utils.resolveName(w.name)} — Grants 1 Weapon of Choice at start (uses 0 of ${CONFIG.SLOTS.MAX_WEAPONS} weapon slots)`
             });
             if (w.evolution === "rl") {
-                const evoState = grantType === CONFIG.FLAG_TYPES.RELIQUARY ? CONFIG.TILE_STATES.AUTO_RELIQUARY : hasReliquary ? CONFIG.TILE_STATES.JOB_DONE : CONFIG.TILE_STATES.DISABLED;
+                const evoState = grantType === CONFIG.FLAG_TYPES.RELIQUARY ? CONFIG.TILE_STATES.AUTO_RELIQUARY : CONFIG.TILE_STATES.DISABLED;
                 tiles.push({
                     kind: "evolution", id: "e:rl", name: "rl", state: evoState, evoState,
-                    tag: hasReliquary ? "0 SLOT ★" : "", tagPos: "top",
-                    evoLock: !hasReliquary, brackets: hasReliquary, evoReady: hasReliquary,
+                    tag: grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "0 SLOT ★" : "", tagPos: "top",
+                    evoLock: grantType !== CONFIG.FLAG_TYPES.RELIQUARY, brackets: grantType === CONFIG.FLAG_TYPES.RELIQUARY, evoReady: grantType === CONFIG.FLAG_TYPES.RELIQUARY,
                     searchKeys: ["rl", "at", "Reliquary", "Archeotech"],
-                    detail: hasReliquary
+                    detail: grantType === CONFIG.FLAG_TYPES.RELIQUARY
                         ? "ACTIVE (0 Slots) — Grants 1 Evolved Weapon of Choice bypassing prerequisites"
-                        : "Unlocks automatically when Archeotech is unsealed (0 slots used)"
+                        : "Reliquary — Grants 1 Evolved Weapon of Choice bypassing prerequisites"
                 });
             }
             if (w.evolution === "ap") {
-                const apActive = isActive;
-                const apState = apActive ? CONFIG.TILE_STATES.JOB_DONE : CONFIG.TILE_STATES.DISABLED;
+                const apReliquary = grantType === CONFIG.FLAG_TYPES.RELIQUARY;
+                const apState = apReliquary ? CONFIG.TILE_STATES.AUTO_RELIQUARY : CONFIG.TILE_STATES.DISABLED;
                 tiles.push({
                     kind: "evolution", id: "e:ap", name: "ap", state: apState, evoState: apState,
-                    tag: apActive ? "0 SLOT ★" : "", tagPos: "top",
-                    evoLock: !apActive, brackets: apActive, evoReady: apActive,
+                    tag: apReliquary ? "0 SLOT ★" : "", tagPos: "top",
+                    evoLock: !apReliquary, brackets: apReliquary, evoReady: apReliquary,
                     searchKeys: ["ap", "ex", "Artefacts of Power", "Exotic Weaponry"],
-                    detail: apActive
-                        ? "ACTIVE (0 Slots) — Artefacts of Power unlocked via Exotic Weaponry"
-                        : "Unlocks when Exotic Weaponry is active (0 slots used)"
+                    detail: apReliquary
+                        ? "ACTIVE (0 Slots) — Grants 1 Evolved Weapon of Choice bypassing prerequisites"
+                        : "Artefacts of Power — Grants 1 Evolved Weapon of Choice bypassing prerequisites"
                 });
             }
             continue;
@@ -648,7 +642,7 @@ function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEv
                     isGift: evoLookup?.isGift, isEvolved: evoLookup?.isEvolved,
                     searchKeys: [w.evolution, Utils.resolveName(w.evolution), w.name, Utils.resolveName(w.name), w.passive, Utils.resolveName(w.passive)],
                     detail: relBypass
-                        ? "RELIQUARY BYPASS! Granted directly with 0 slots & 0 passive requirements"
+                        ? (state.universe === "aos" ? "ARTEFACTS OF POWER BYPASS! Granted directly with 0 slots & 0 passive requirements" : "RELIQUARY BYPASS! Granted directly with 0 slots & 0 passive requirements")
                         : evoState === CONFIG.TILE_STATES.DISABLED
                             ? `Evolution of ${Utils.resolveName(w.name)} (Sealed — unseal ${Utils.resolveName(w.name)} first)`
                             : evoState === CONFIG.TILE_STATES.UPGRADE_ME
@@ -683,7 +677,7 @@ function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEv
                         isGift: secondEvoLookup?.isGift, isEvolved: secondEvoLookup?.isEvolved,
                         searchKeys: [secondEvoName, Utils.resolveName(secondEvoName), w.evolution, Utils.resolveName(w.evolution), w.name, Utils.resolveName(w.name), w.secondEvolution.passive, Utils.resolveName(w.secondEvolution.passive)],
                         detail: secondRelBypass
-                            ? "RELIQUARY BYPASS! Granted directly with 0 slots & 0 passive requirements"
+                            ? (state.universe === "aos" ? "ARTEFACTS OF POWER BYPASS! Granted directly with 0 slots & 0 passive requirements" : "RELIQUARY BYPASS! Granted directly with 0 slots & 0 passive requirements")
                             : secondEvoState === CONFIG.TILE_STATES.DISABLED
                                 ? `Second evolution of ${Utils.resolveName(w.name)} (Sealed — unseal ${Utils.resolveName(w.name)} first)`
                                 : secondEvoState === CONFIG.TILE_STATES.UPGRADE_ME
@@ -748,8 +742,8 @@ function computeDerived() {
 
     const grantType = charObj ? charObj.grantType : null;
     const hasArcheotech = u === "40k" && (grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.freeGrantUnsealed);
-    const hasReliquary = grantType === CONFIG.FLAG_TYPES.RELIQUARY || (u === "40k" && hasArcheotech);
     const hasExotic = u === "aos" && (grantType === CONFIG.FLAG_TYPES.EXOTIC || build.freeGrantUnsealed);
+    const hasReliquary = grantType === CONFIG.FLAG_TYPES.RELIQUARY;
     const grantBaseObj = (hasArcheotech || hasExotic) && build.grantBaseWeapon ? uData.weaponLookup.get(build.grantBaseWeapon) : null;
 
     const activeWeapons = [...(build.weapons || [])];
@@ -770,7 +764,7 @@ function computeDerived() {
 
     // Compute synergy matrix
     const { ready, readyWeapons, fullyEvolved, missingPassive, missingWeapon } = computeSynergyMatrix(
-        activeWeapons, activeWeaponSet, activePassives, uData, hasReliquary, build
+        activeWeapons, activeWeaponSet, activePassives, uData, hasReliquary, build, u
     );
 
     // Compute needed passives map
@@ -848,8 +842,7 @@ function selectCharacter(charName) {
     const maxExtra = Math.max(0, CONFIG.SLOTS.MAX_WEAPONS - newLockedObjs.length);
     if (kept.length > maxExtra) kept = kept.slice(0, maxExtra);
 
-    const willHaveGrant = nextChar.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || nextChar.grantType === CONFIG.FLAG_TYPES.EXOTIC || build.freeGrantUnsealed;
-    const willHaveRel = nextChar.grantType === CONFIG.FLAG_TYPES.RELIQUARY || nextChar.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.freeGrantUnsealed;
+    const willHaveRel = nextChar.grantType === CONFIG.FLAG_TYPES.RELIQUARY || build.freeGrantUnsealed;
 
     updateBuild({
         character: nextChar.name,
@@ -970,7 +963,7 @@ function renderTile(t) {
     const giftClass = t.isGift ? " tile-gift" : t.isEvolved ? " tile-evolved" : "";
 
     return `<${tagEl} class="tile${giftClass}" data-tile-id="${esc(t.id)}" data-state="${t.state}" data-brackets="${t.brackets ? "true" : "false"}"${t.evoReady ? ` data-evo-ready="true"` : ""}${t.full ? ` data-full="true"` : ""} ${actionAttr} title="${esc(`${Utils.resolveName(t.name)} (R${t.row}:C${t.col}) — ${t.detail}`)}">` +
-        (t.waxSeal ? WAX_SEAL_SVG : "") +
+        (t.waxSeal ? "seal" : "") +
         `<div class="tile-sprite">${spriteHtml(t.name)}</div>` +
         (t.evoLock ? `<span class="evo-lock">${svg("lock", 10)}</span>` : "") +
         tagHtml +
@@ -1011,6 +1004,19 @@ function renderInspector(item) {
         `</div>`;
 }
 
+/**
+ * Synergy matrix recipe row: weapon + passive = evolution, as sprites.
+ * `owned` lists the ids already equipped; those slots get the gold frame.
+ * Passives without an icon (e.g. "Max Level / Pickup") are omitted.
+ */
+function renderEvoRow(weapon, passive, evolution, owned) {
+    const slot = (id) => `<span class="evo-slot"${owned && owned.includes(id) ? ` data-owned="true"` : ""}>${spriteHtml(id)}</span>`;
+    return `<div class="evo-row" title="${esc(`${Utils.resolveName(weapon)} + ${Utils.resolveName(passive)} = ${Utils.resolveName(evolution)}`)}">` +
+        slot(weapon) +
+        (PASSIVE_IDS[passive] ? `<span class="evo-op" aria-hidden="true">+</span>${slot(passive)}` : "") +
+        `<span class="evo-op" aria-hidden="true">=</span>${slot(evolution)}</div>`;
+}
+
 function renderSlotBar(count, max, extras) {
     const pct = Math.round((count / max) * 100);
     return `<span class="slot-bar"><div class="slot-bar-track"></div><div class="slot-bar-fill" style="width:${pct}%"></div><span class="slot-bar-label">${count}/${max}</span></span>` + extras;
@@ -1046,7 +1052,7 @@ function render() {
             : list.map((c, idx) => {
                 const rightTag = (c.weapons && c.weapons.length)
                     ? `${svg("lock", 10)}${c.weapons.map((wId) => esc(Utils.resolveName(wId))).join(" + ")}`
-                    : `<span class="${c.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "text-amber-soft" : "text-cyan"}">${c.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH ? "Archeotech (Free Choice)" : c.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "Reliquary (Free Evo)" : "Exotic Weaponry (Free Choice)"}</span>`;
+                    : `<span class="${c.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "text-amber-soft" : "text-cyan"}">${c.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH ? "Archeotech (Free Choice)" : c.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? (state.universe === "aos" ? "Artefacts of Power (Free Evo)" : "Reliquary (Free Evo)") : "Exotic Weaponry (Free Choice)"}</span>`;
                 return `<button type="button" class="dd-item" data-action="select-char" data-name="${esc(c.name)}" data-idx="${idx}" data-selected="${c.name === build.character}" data-active="${idx === state.charHighlight}">` +
                     `<div>${esc(c.name)}${c.isAlt ? ` (Alt Skin)` : ""} ${rightTag}</div>` +
                     (c.passive ? `<p class="meta meta-tight">${esc(c.passive)}</p>` : "") +
@@ -1081,7 +1087,10 @@ function render() {
         const baseOpts = uData.weapons.filter((w) => !w.isSlotFreeGrant).map((w) =>
             `<option value="${esc(w.name)}"${build.grantBaseWeapon === w.name ? " selected" : ""}>${esc(Utils.resolveName(w.name))}</option>`
         ).join("");
-        const evoOpts = uData.allEvos.map((e) =>
+        const evoOpts = uData.allEvos.filter((e) => {
+            const lookup = uData.weaponLookup.get(e);
+            return lookup && lookup.isEvolved;
+        }).map((e) =>
             `<option value="${esc(e)}"${build.reliquaryEvoWeapon === e ? " selected" : ""}>${esc(Utils.resolveName(e))}</option>`
         ).join("");
 
@@ -1121,15 +1130,15 @@ function render() {
         `<div class="section-label section-label-emerald">${svg("award", 14)}<span>Complete Evolution Pairs (${d.ready.length})</span></div>` +
         (d.ready.length === 0
             ? `<p class="empty">No completed evolution pairs yet. Equip matching weapons and passives on the Bit Box grid.</p>`
-            : `<div class="stack-xs">${d.ready.map((r) => `<div class="matrix-card" data-state="${r.isBypass ? "reliquary" : "ready"}"><div class="min-0"><div class="truncate ${r.isBypass ? "text-amber-soft" : "text-emerald-soft"}">${esc(Utils.resolveName(r.evolution))}</div><div class="truncate meta">${esc(`${Utils.resolveName(r.weapon)} + ${Utils.resolveName(r.passive)}`)}</div></div><span class="pill" data-tone="${r.isBypass ? "done" : "selected"}">${r.isBypass ? "RELIQUARY" : "READY"}</span></div>`).join("")}</div>`) +
+            : `<div class="stack-xs">${d.ready.map((r) => `<div class="matrix-card" data-state="${r.isBypass ? "reliquary" : "ready"}">${renderEvoRow(r.weapon, r.passive, r.evolution)}</div>`).join("")}</div>`) +
         `</div>` +
         (d.missingPassive.length ? `<div class="divider-top stack-sm">` +
             `<div class="section-label section-label-amber">${svg("flame", 14)}<span>Missing Passives for Selected Weapons (${d.missingPassive.length})</span></div>` +
-            `<div class="stack-xs">${d.missingPassive.map((m) => `<button type="button" class="matrix-card" data-action="toggle-passive" data-name="${esc(m.passive)}"${(build.passives || []).length >= CONFIG.SLOTS.MAX_PASSIVES ? " disabled" : ""}><div class="min-0"><div class="truncate">Need <strong class="highlight-fuchsia">${esc(Utils.resolveName(m.passive))}</strong></div><div class="truncate meta">${esc(`${Utils.resolveName(m.weapon)} ? ${Utils.resolveName(m.evolution)}`)}</div></div><span class="pill" data-tone="synergy">+ Equip</span></button>`).join("")}</div>` +
+            `<div class="stack-xs">${d.missingPassive.map((m) => `<button type="button" class="matrix-card" data-action="toggle-passive" data-name="${esc(m.passive)}"${(build.passives || []).length >= CONFIG.SLOTS.MAX_PASSIVES ? " disabled" : ""}>${renderEvoRow(m.weapon, m.passive, m.evolution, [m.weapon])}</button>`).join("")}</div>` +
             `</div>` : "") +
         (d.missingWeapon.length ? `<div class="divider-top stack-sm">` +
             `<div class="section-label section-label-fuchsia"><span>Synergistic Weapons for Selected Passives (${d.missingWeapon.length})</span></div>` +
-            `<div class="stack-xs">${d.missingWeapon.map((m) => `<button type="button" class="matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${(build.weapons || []).length >= CONFIG.SLOTS.MAX_WEAPONS ? " disabled" : ""}><div class="min-0"><div class="truncate">Unseal <strong class="highlight-fuchsia">${esc(Utils.resolveName(m.weapon))}</strong></div><div class="truncate meta">${esc(`Pairs with ${Utils.resolveName(m.passive)} ? ${Utils.resolveName(m.evolution)}`)}</div></div><span class="pill" data-tone="synergy">+ Equip</span></button>`).join("")}</div>` +
+            `<div class="stack-xs">${d.missingWeapon.map((m) => `<button type="button" class="matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${(build.weapons || []).length >= CONFIG.SLOTS.MAX_WEAPONS ? " disabled" : ""}>${renderEvoRow(m.weapon, m.passive, m.evolution, [m.passive])}</button>`).join("")}</div>` +
             `</div>` : "");
 
     const searchInput = document.getElementById("grid-search");
