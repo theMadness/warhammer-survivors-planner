@@ -68,37 +68,7 @@ describe('computeSynergyMatrix', () => {
     expect(csMissing.evolution).toBe('ec');
   });
 
-  it('handles second evolution (Stormcharged Warhammer)', () => {
-    const sw = uDataAos.weaponLookup.get('sw'); // needs 'tk' for first evo, 'np' for second evo
-    const activeWeapons = [sw];
-    const activeWeaponSet = new Set(['sw']);
-    const activePassives = new Set(['tk', 'np']);
-
-    const result = computeSynergyMatrix(activeWeapons, activeWeaponSet, activePassives, uDataAos, false, emptyBuild(), 'aos');
-
-    // First evolution ready (sw -> us)
-    expect(result.ready).toHaveLength(2);
-    expect(result.ready.find(r => r.weapon === 'sw')).toBeDefined();
-    // Second evolution ready (us -> gm)
-    expect(result.ready.find(r => r.evolution === 'gm')).toBeDefined();
-    expect(result.fullyEvolved.has('sw')).toBe(true);
-  });
-
-  it('marks second evolution as missing when only first passive is equipped', () => {
-    const sw = uDataAos.weaponLookup.get('sw');
-    const activeWeapons = [sw];
-    const activeWeaponSet = new Set(['sw']);
-    const activePassives = new Set(['tk']); // only first passive, not 'np'
-
-    const result = computeSynergyMatrix(activeWeapons, activeWeaponSet, activePassives, uDataAos, false, emptyBuild(), 'aos');
-
-    expect(result.ready).toHaveLength(1); // only first evolution
-    expect(result.missingPassive).toHaveLength(1);
-    expect(result.missingPassive[0].weapon).toBe('us');
-    expect(result.missingPassive[0].passive).toBe('np');
-  });
-
-  it('handles reliquary bypass', () => {
+  it('handles grant evolved bypass', () => {
     const build = emptyBuild();
     build.grantEvo = 'ec';
     const activeWeapons = [];

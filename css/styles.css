@@ -2150,7 +2150,6 @@ div.tile {
 .sprite-fallback { font-size: 11px; }
 
 .inspector-name { font-size: 12px; color: var(--zinc-100); }
-.inspector-coords { font-size: 10px; color: var(--zinc-500); }
 
 .dd-empty-msg { padding: 0.625rem 0.75rem; font-style: italic; }
 
@@ -2211,3 +2210,75 @@ div.tile {
 .inspector-highlight-cyan { color: #5eead4; }
 .inspector-highlight-amber { color: #fde047; }
 .inspector-highlight-zinc { color: var(--zinc-200); }
+
+.bane-ok { color: #34d399; }
+.bane-missing { color: #fbbf24; }
+
+/* Bane block: colored container that highlights bane availability */
+.bane-block {
+    margin-top: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+/* All banes equipped — green background */
+.bane-block-ok {
+    background: color-mix(in srgb, #064e3b 55%, transparent);
+    border: 1px solid color-mix(in srgb, #34d399 50%, transparent);
+}
+
+/* Some banes equipped — amber background */
+.bane-block-partial {
+    background: color-mix(in srgb, #78350f 50%, transparent);
+    border: 1px solid color-mix(in srgb, #fbbf24 40%, transparent);
+}
+
+/* No banes equipped — red background */
+.bane-block-missing {
+    background: color-mix(in srgb, #7f1d1d 50%, transparent);
+    border: 1px solid color-mix(in srgb, #dc2626 40%, transparent);
+}
+
+/* Individual bane entry row */
+.bane-entry {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.bane-entry-ok {
+    color: #6ee7b7;
+}
+
+.bane-entry-missing {
+    color: #fde68a;
+}
+
+.bane-block-missing .bane-entry-missing {
+    color: #fca5a5;
+}
+
+.bane-icon .sprite-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+}
+
+.bane-weapon-name {
+    font-weight: 600;
+}
+
+.bane-boss-name {
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.bane-check {
+    color: #34d399;
+    font-size: 1rem;
+}

@@ -13,8 +13,12 @@ import {
     encodeBuildHash,
     decodeBuildInput,
     computeSynergyMatrix,
-    buildWeaponTiles,
-    buildPassiveTiles,
+    computeWeaponTile,
+    computePassiveTile,
+    buildTileCtx,
+    filterWeaponIdsByState,
+    filterPassiveIdsByState,
+    computeBaneList,
     computeCharacterSelection,
     computeMapSelection,
     canToggleWeapon,
@@ -172,82 +176,84 @@ function computeDerived() {
     const build = currentBuild();
     const charObj = uData.charMap.get(build.character) || null;
     const stageObj = uData.stageMap.get(build.map) || null;
-    const lockedSet = new Set(charObj ? charObj.weapons : []);
-    const bonusW = stageObj ? stageObj.weapons : [];
-    const bonusP = stageObj ? stageObj.passives : [];
 
-    const grantType = charObj ? charObj.grantType : null;
-    const hasArcheotech = u === "40k" && (grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.grantUnlocked);
-    const hasExotic = u === "aos" && (grantType === CONFIG.FLAG_TYPES.EXOTIC || build.grantUnlocked);
-    const hasReliquary = grantType === CONFIG.FLAG_TYPES.RELIQUARY;
-    const grantBaseObj = (hasArcheotech || hasExotic) && build.grantBase ? uData.weaponLookup.get(build.grantBase) : null;
+    const tileCtx = buildTileCtx(build, u);
 
-    const activeWeapons = [...(build.weapons || [])];
-    if (grantBaseObj && !activeWeapons.some((w) => w.name === grantBaseObj.name)) activeWeapons.push(grantBaseObj);
-    for (const wName of bonusW) {
-        if (!activeWeapons.some((w) => w.name === wName)) {
-            const wObj = uData.weaponLookup.get(wName);
-            if (wObj) activeWeapons.push(wObj);
+    // Compute bane status for the selected stage's endboss
+    const baneList = computeBaneList(build, uData, stageObj);
+
+    // Build the baseMap lookup: evolution id -> base weapon data
+    const baseMap = new Map();
+    for (const w of uData.weapons) {
+        if (w.evolution && !w.isGrantBase) {
+            baseMap.set(w.evolution, w);
         }
     }
-    const activeWeaponSet = new Set(activeWeapons.map((w) => w.name));
-    const activePassives = new Set([...(build.passives || []), ...bonusP]);
-
-    const uskavarUnlocked = u === "aos" && (
-        activeWeaponSet.has("us") ||
-        (activeWeaponSet.has("sw") && activePassives.has("tk"))
-    );
-
-    // Compute synergy matrix
-    const { ready, readyWeapons, fullyEvolved, missingPassive, missingWeapon } = computeSynergyMatrix(
-        activeWeapons, activeWeaponSet, activePassives, uData, hasReliquary, build, u
-    );
-
-    // Compute needed passives map
-    const neededPassives = new Map();
-    for (const w of activeWeapons) {
-        if (w.passive) {
-            if (!neededPassives.has(w.passive)) neededPassives.set(w.passive, []);
-            neededPassives.get(w.passive).push(w.name);
-        }
-        if (w.secondEvolution && w.secondEvolution.passive && uskavarUnlocked) {
-            const sp = w.secondEvolution.passive;
-            if (!neededPassives.has(sp)) neededPassives.set(sp, []);
-            neededPassives.get(sp).push(`${w.evolution} (${w.name})`);
-        }
-    }
-    const matchingWeapons = new Set(uData.weapons.filter((w) => w.passive && activePassives.has(w.passive)).map((w) => w.name));
-
-    // Build tiles
-    const rawWeaponTiles = buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEvolved, matchingWeapons, hasArcheotech, hasExotic, hasReliquary, grantType, u);
-    const rawPassiveTiles = buildPassiveTiles(uData, build, bonusP, neededPassives, readyWeapons, fullyEvolved, uskavarUnlocked);
-
-    // Apply search/filter and coordinates
-    const applyCoordsAndFilter = (tiles) => {
-        const q = state.gridSearch.trim().toLowerCase();
-        return tiles
-            .map((t, i) => ({ ...t, row: Math.floor(i / CONFIG.GRID.COLUMNS) + 1, col: (i % CONFIG.GRID.COLUMNS) + 1 }))
-            .filter((t) => {
-                if (q && !t.searchKeys.some((k) => k && k.toLowerCase().includes(q))) return false;
-                if (state.gridFilter === "synergy") return t.synergized || t.evoReady || t.needsUpgrade;
-                if (state.gridFilter === "unsealed") return !t.waxSeal && !t.evoLock;
-                if (state.gridFilter === "sealed") return Boolean(t.waxSeal || t.evoLock);
-                return true;
-            });
-    };
-
-    const synergyPickCount =
-        rawWeaponTiles.filter((t) => t.kind === "base" && t.synergized).length +
-        rawPassiveTiles.filter((t) => t.synergized).length;
 
     return {
-        uData, build, charObj, stageObj, lockedSet, bonusW, bonusP,
-        hasArcheotech, hasReliquary, hasExotic,
-        ready, missingPassive, missingWeapon,
-        weaponTiles: applyCoordsAndFilter(rawWeaponTiles),
-        passiveTiles: applyCoordsAndFilter(rawPassiveTiles),
-        synergyPickCount
+        uData, build, charObj, stageObj, tileCtx, baseMap, baneList,
+        hasArcheotech: tileCtx.hasArcheotech,
+        hasReliquary: tileCtx.hasReliquary,
+        hasExotic: tileCtx.hasExotic,
+        ready: tileCtx.ready,
+        missingPassive: tileCtx.missingPassive,
+        bonusW: tileCtx.bonusW,
+        bonusP: tileCtx.bonusP
     };
+}
+
+/**
+ * Filter weapon IDs based on current search/filter state.
+ * Returns an array of weapon IDs (codes) that pass the filter.
+ */
+function filterWeaponIds(ctx) {
+    const { uData } = ctx;
+    const filtered = [];
+    for (const id of uData.allWeaponsOrder) {
+        const t = computeWeaponTile(id, ctx);
+        if (!t) continue;
+        const q = state.gridSearch.trim().toLowerCase();
+        if (q) {
+            const keys = (t.searchKeys || []).filter(Boolean).map(k => String(k).toLowerCase());
+            if (!keys.some(k => k.includes(q))) continue;
+        }
+        if (state.gridFilter === "synergy") {
+            if (!t.synergized && !t.evoReady && !t.needsUpgrade) continue;
+        } else if (state.gridFilter === "unsealed") {
+            if (t.waxSeal || t.evoLock) continue;
+        } else if (state.gridFilter === "sealed") {
+            if (!t.waxSeal && !t.evoLock) continue;
+        }
+        filtered.push(id);
+    }
+    return filtered;
+}
+
+/**
+ * Filter passive IDs based on current search/filter state.
+ * Returns an array of passive IDs (codes) that pass the filter.
+ */
+function filterPassiveIds(ctx) {
+    const { uData } = ctx;
+    const filtered = [];
+    for (const pName of uData.passives) {
+        const t = computePassiveTile(pName, ctx);
+        if (!t) continue;
+        const q = state.gridSearch.trim().toLowerCase();
+        if (q) {
+            const keys = (t.searchKeys || []).filter(Boolean).map(k => String(k).toLowerCase());
+            if (!keys.some(k => k.includes(q))) continue;
+        }
+        if (state.gridFilter === "synergy") {
+            if (!t.synergized && !t.evoReady) continue;
+        } else if (state.gridFilter === "unsealed") {
+            if (t.waxSeal) continue;
+        } else if (state.gridFilter === "sealed") {
+            if (!t.waxSeal) continue;
+        }
+        filtered.push(pName);
+    }
+    return filtered;
 }
 
 /* ==========================================================================
@@ -266,7 +272,7 @@ function renderTile(t) {
         : "";
     const giftClass = t.isGift ? " tile-gift" : t.isEvolved ? " tile-evolved" : "";
 
-    return `<${tagEl} class="tile${giftClass}" data-tile-id="${esc(t.id)}" data-state="${t.state}" data-brackets="${t.brackets ? "true" : "false"}"${t.evoReady ? ` data-evo-ready="true"` : ""}${t.full ? ` data-full="true"` : ""} ${actionAttr} title="${esc(`${Utils.resolveName(t.name)} (R${t.row}:C${t.col}) — ${t.detail}`)}">` +
+    return `<${tagEl} class="tile${giftClass}" data-tile-id="${esc(t.id)}" data-state="${t.state}" data-brackets="${t.brackets ? "true" : "false"}"${t.evoReady ? ` data-evo-ready="true"` : ""}${t.full ? ` data-full="true"` : ""} ${actionAttr} title="${esc(`${Utils.resolveName(t.name)} — ${t.detail}`)}">` +
         (t.waxSeal ? "seal" : "") +
         `<div class="tile-sprite">${spriteHtml(t.name)}</div>` +
         (t.evoLock ? `<span class="evo-lock">${svg("lock", 10)}</span>` : "") +
@@ -296,7 +302,7 @@ function renderInspector(item) {
     return `<div class="row min-0 gap-md">` +
         `<div class="inspector-thumb">${spriteHtml(item.name)}</div>` +
         `<div class="min-0">` +
-        `<div class="row"><span class="truncate inspector-name">${esc(Utils.resolveName(item.name))}</span><span class="mono inspector-coords">R${item.row}:C${item.col}</span></div>` +
+        `<div class="truncate inspector-name">${esc(Utils.resolveName(item.name))}</div>` +
         `<div class="truncate meta">${esc(item.detail)}</div>` +
         `</div>` +
         `</div>` +
@@ -419,12 +425,36 @@ function render() {
         stageObj.weapons.forEach((w) => stageIcons.push(spriteHtml(w)));
         stageObj.passives.forEach((p) => stageIcons.push(spriteHtml(p)));
     }
+
+    // Bane block
+    const baneList = d.baneList || [];
+    let baneBlock = "";
+    if (baneList.length) {
+        const allSelected = baneList.every(b => b.selected);
+        const anySelected = baneList.some(b => b.selected);
+        const tone = allSelected ? "ok" : anySelected ? "partial" : "missing";
+        baneBlock = `<div class="bane-block bane-block-${tone}">` +
+            baneList.map(b => {
+                const wName = Utils.resolveName(b.weaponId);
+                const bossName = Utils.resolveName(b.bossId);
+                return `<div class="bane-entry bane-entry-${b.selected ? "ok" : "missing"}">` +
+                    `<span class="bane-icon">${spriteHtml(b.weaponId)}</span>` +
+                    `<span class="bane-weapon-name">${esc(wName)}</span>` +
+                    `<span>vs</span>` +
+                    `<span class="bane-boss-name">${esc(bossName)}</span>` +
+                    (b.selected ? `<span class="bane-check">✓</span>` : "") +
+                    `</div>`;
+            }).join("") +
+            `</div>`;
+    }
+
     document.getElementById("stage-callout").innerHTML = stageObj
         ? `<div class="callout" data-tone="stage">` +
             (stageIcons.length ? `<div class="row-wrap">${stageIcons.join("")}</div>` : "") +
             (stageObj.note ? `<p class="meta meta-tight">${esc(stageObj.note)}</p>` : "") +
             (stageObj.enemies ? `<p class="meta meta-tight">Enemies: ${esc(stageObj.enemies === "rand" ? "Random" : Utils.resolveName(stageObj.enemies))}</p>` : "") +
             (stageObj.endboss ? `<p class="meta meta-tight">Endboss: ${esc(Utils.resolveName(stageObj.endboss))}</p>` : "") +
+            baneBlock +
             `</div>`
         : "";
 
@@ -449,9 +479,38 @@ function render() {
     if (document.activeElement !== searchInput) searchInput.value = state.gridSearch;
     document.getElementById("search-clear").hidden = !state.gridSearch;
 
+    // Filter weapon/passive IDs, then render each tile inline
+    const weaponIds = filterWeaponIds(d.tileCtx);
+    const passiveIds = filterPassiveIds(d.tileCtx);
+
+    // Build tileIndex and count synergies while rendering
+    tileIndex = new Map();
+    let synergyPickCount = 0;
+
+    const weaponHtml = [];
+    for (const id of weaponIds) {
+        const t = computeWeaponTile(id, d.tileCtx);
+        if (!t) continue;
+        tileIndex.set(t.id, t);
+        if (t.kind === "base" && t.synergized) synergyPickCount++;
+        weaponHtml.push(renderTile(t));
+    }
+
+    const passiveHtml = [];
+    for (const pName of passiveIds) {
+        const t = computePassiveTile(pName, d.tileCtx);
+        if (!t) continue;
+        tileIndex.set(t.id, t);
+        if (t.synergized) synergyPickCount++;
+        passiveHtml.push(renderTile(t));
+    }
+
+    if (state.inspected) state.inspected = tileIndex.get(state.inspected.id) || null;
+    document.getElementById("inspector").innerHTML = renderInspector(state.inspected);
+
     const tabs = [
         { id: "all", label: "All" },
-        { id: "synergy", label: "Synergy", count: d.synergyPickCount },
+        { id: "synergy", label: "Synergy", count: synergyPickCount },
         { id: "unsealed", label: "Unsealed" },
         { id: "sealed", label: "Sealed" }
     ];
@@ -459,25 +518,21 @@ function render() {
         `<button type="button" class="seg-btn" data-action="set-filter" data-val="${t.id}" data-variant="${t.id}" aria-pressed="${state.gridFilter === t.id}"><span>${t.label}</span>${t.count > 0 ? `<span class="seg-count">${t.count}</span>` : ""}</button>`
     ).join("");
 
-    tileIndex = new Map([...d.weaponTiles, ...d.passiveTiles].map((t) => [t.id, t]));
-    if (state.inspected) state.inspected = tileIndex.get(state.inspected.id) || null;
-    document.getElementById("inspector").innerHTML = renderInspector(state.inspected);
-
     const anyGrantActive = d.hasArcheotech || d.hasReliquary || d.hasExotic;
     const wExtras = (anyGrantActive ? `<span class="pill" data-tone="grant">+Free Choice</span>` : "") +
         (d.bonusW.length ? `<span class="pill" data-tone="stage">+${d.bonusW.length} Stage</span>` : "");
     const wCount = (build.weapons || []).length + ((d.hasArcheotech || d.hasExotic) && build.grantBase ? 1 : 0) + (d.hasReliquary && build.grantEvo ? 1 : 0);
     document.getElementById("weapons-meta").innerHTML = renderSlotBar(wCount, CONFIG.SLOTS.MAX_WEAPONS, wExtras);
 
-    document.getElementById("weapons-grid").innerHTML = d.weaponTiles.length
-        ? `<div class="grid">${d.weaponTiles.map(renderTile).join("")}</div>`
+    document.getElementById("weapons-grid").innerHTML = weaponHtml.length
+        ? `<div class="grid">${weaponHtml.join("")}</div>`
         : `<div class="grid-empty">No weapon or evolution tiles match the current filter.</div>`;
 
     const pExtras = d.bonusP.length ? `<span class="pill" data-tone="stage">+${d.bonusP.length} Stage</span>` : "";
     document.getElementById("passives-meta").innerHTML = renderSlotBar((build.passives || []).length, CONFIG.SLOTS.MAX_PASSIVES, pExtras);
 
-    document.getElementById("passives-grid").innerHTML = d.passiveTiles.length
-        ? `<div class="grid">${d.passiveTiles.map(renderTile).join("")}</div>`
+    document.getElementById("passives-grid").innerHTML = passiveHtml.length
+        ? `<div class="grid">${passiveHtml.join("")}</div>`
         : `<div class="grid-empty">No passives match the current filter.</div>`;
 
     const modalEl = document.getElementById("modal");

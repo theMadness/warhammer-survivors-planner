@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { buildWeaponTiles, buildPassiveTiles, computeSynergyMatrix, DATA, CONFIG, emptyBuild } from '../js/core.js';
+import { computeWeaponTile, computePassiveTile, computeSynergyMatrix, DATA, CONFIG, emptyBuild } from '../js/core.js';
 
-describe('buildWeaponTiles', () => {
+describe('computeWeaponTile', () => {
   const uData40k = DATA['40k'];
   const uDataAos = DATA['aos'];
 
@@ -27,7 +27,24 @@ describe('buildWeaponTiles', () => {
       uData.weapons.filter(w => w.passive && activePassives.has(w.passive)).map(w => w.name)
     );
 
-    return buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEvolved, matchingWeapons, hasArcheotech, hasExotic, hasReliquary, grantType, universe);
+    const baseMap = new Map();
+    for (const w of uData.weapons) {
+      if (w.evolution && !w.isGrantBase) {
+        baseMap.set(w.evolution, w);
+      }
+    }
+
+    const ctx = {
+      uData, build, lockedSet, bonusW, readyWeapons, fullyEvolved, matchingWeapons,
+      hasArcheotech, hasExotic, hasReliquary, grantType, u: universe, baseMap
+    };
+
+    const tiles = [];
+    for (const id of uData.allWeaponsOrder) {
+      const t = computeWeaponTile(id, ctx);
+      if (t) tiles.push(t);
+    }
+    return tiles;
   }
 
   it('produces tiles for all weapons', () => {
@@ -134,21 +151,6 @@ describe('buildWeaponTiles', () => {
     expect(atTile.state).toBe(CONFIG.TILE_STATES.DISABLED);
   });
 
-  it('handles second evolution tiles (Stormcharged Warhammer)', () => {
-    const build = emptyBuild();
-    build.weapons = [uDataAos.weaponLookup.get('sw')];
-    build.passives = ['tk', 'np'];
-    const tiles = buildTiles(build, uDataAos, 'aos');
-
-    const usTile = tiles.find(t => t.id === 'e:us');
-    expect(usTile).toBeDefined();
-    expect(usTile.state).toBe(CONFIG.TILE_STATES.JOB_DONE);
-
-    const gmTile = tiles.find(t => t.id === 'e:gm');
-    expect(gmTile).toBeDefined();
-    expect(gmTile.state).toBe(CONFIG.TILE_STATES.JOB_DONE);
-  });
-
   it('includes search keys in tiles', () => {
     const build = emptyBuild();
     const tiles = buildTiles(build);
@@ -160,7 +162,7 @@ describe('buildWeaponTiles', () => {
   });
 });
 
-describe('buildPassiveTiles', () => {
+describe('computePassiveTile', () => {
   const uData40k = DATA['40k'];
 
   function buildPassiveTileSet(build, uData = uData40k) {
@@ -182,7 +184,13 @@ describe('buildPassiveTiles', () => {
       }
     }
 
-    return buildPassiveTiles(uData, build, bonusP, neededPassives, readyWeapons, fullyEvolved, false);
+    const ctx = { uData, build, bonusP, neededPassives, readyWeapons };
+    const tiles = [];
+    for (const pName of uData.passives) {
+      const t = computePassiveTile(pName, ctx);
+      if (t) tiles.push(t);
+    }
+    return tiles;
   }
 
   it('produces a tile for each passive', () => {
