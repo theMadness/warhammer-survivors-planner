@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Utils, WEAPON_IDS, PASSIVE_IDS } from '../js/core.js';
+import { Utils, WEAPONS, PASSIVE_IDS } from '../js/core.js';
 
 describe('Utils.esc', () => {
   it('escapes ampersands', () => {
@@ -46,9 +46,8 @@ describe('Utils.resolveName', () => {
     expect(Utils.resolveName('kmr')).toBe("Kragg Blackhammer's Master Rune");
   });
 
-  it('prefers weapon IDs over passive IDs when both exist', () => {
-    // 'wd' is in both WEAPON_IDS (no, it's only in PASSIVE_IDS) — let me check
-    // Actually 'wd' is only in PASSIVE_IDS, so this tests the fallback
+  it('resolves passive IDs when not a weapon', () => {
+    // 'wd' is only in PASSIVE_IDS, so this tests the fallback chain
     expect(Utils.resolveName('wd')).toBe('White Dwarf');
   });
 
@@ -57,26 +56,26 @@ describe('Utils.resolveName', () => {
   });
 });
 
-describe('WEAPON_IDS', () => {
+describe('WEAPONS table', () => {
   it('contains all expected 40K weapons', () => {
-    expect(WEAPON_IDS.cs).toBe('Chainsword');
-    expect(WEAPON_IDS.ec).toBe('Eviscerator Chainsword');
-    expect(WEAPON_IDS.at).toBe('Archeotech');
-    expect(WEAPON_IDS.rl).toBe('Reliquary');
+    expect(WEAPONS.cs.name).toBe('Chainsword');
+    expect(WEAPONS.ec.name).toBe('Eviscerator Chainsword');
+    expect(WEAPONS.at.name).toBe('Archeotech');
+    expect(WEAPONS.rl.name).toBe('Reliquary');
   });
 
   it('contains all expected AOS weapons', () => {
-    expect(WEAPON_IDS.ta).toBe('Tempest Axes');
-    expect(WEAPON_IDS.gm).toBe('Ghal Maraz');
-    expect(WEAPON_IDS.ex).toBe('Exotic Weaponry');
-    expect(WEAPON_IDS.ap).toBe('Artefacts of Power');
+    expect(WEAPONS.ta.name).toBe('Tempest Axes');
+    expect(WEAPONS.gm.name).toBe('Ghal Maraz');
+    expect(WEAPONS.ex.name).toBe('Exotic Weaponry');
+    expect(WEAPONS.ap.name).toBe('Artefacts of Power');
   });
 
   it('contains shared/hobby weapons', () => {
-    expect(WEAPON_IDS.no).toBe('Nuln Oil');
-    expect(WEAPON_IDS.me).toBe('Mordant Earth');
-    expect(WEAPON_IDS.d6).toBe('D6 Dice');
-    expect(WEAPON_IDS.sd).toBe('Sustained Fire Dice');
+    expect(WEAPONS.no.name).toBe('Nuln Oil');
+    expect(WEAPONS.me.name).toBe('Mordant Earth');
+    expect(WEAPONS.d6.name).toBe('D6 Dice');
+    expect(WEAPONS.sd.name).toBe('Sustained Fire Dice');
   });
 });
 

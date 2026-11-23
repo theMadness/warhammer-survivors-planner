@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { hydrateGameData, DATA, CONFIG, GIFT_EVOLUTIONS, RAW_GAME_DATA } from '../js/core.js';
+import { hydrateGameData, DATA, CONFIG, RAW_GAME_DATA, WEAPONS } from '../js/core.js';
+import { BOSS_IDS } from '../js/data.js';
 
 describe('hydrateGameData', () => {
   it('returns data for both universes', () => {
@@ -139,18 +140,82 @@ describe('hydrateGameData', () => {
   });
 });
 
-describe('GIFT_EVOLUTIONS', () => {
-  it('contains expected gift evolutions', () => {
-    expect(GIFT_EVOLUTIONS.has('vg')).toBe(true);
-    expect(GIFT_EVOLUTIONS.has('us')).toBe(true);
-    expect(GIFT_EVOLUTIONS.has('gm')).toBe(true);
-    expect(GIFT_EVOLUTIONS.has('rp')).toBe(true);
-    expect(GIFT_EVOLUTIONS.has('be')).toBe(true);
-    expect(GIFT_EVOLUTIONS.has('pm')).toBe(true);
+describe('type field', () => {
+  it('base weapons have type base', () => {
+    expect(WEAPONS.cs.type).toBe('base');
+    expect(WEAPONS.ta.type).toBe('base');
+    expect(WEAPONS.fg.type).toBe('base');
+    expect(WEAPONS.cy.type).toBe('base');
+    expect(WEAPONS.sw.type).toBe('base');
+    expect(WEAPONS.no.type).toBe('base');
+    expect(WEAPONS.d6.type).toBe('base');
   });
 
-  it('does not contain regular evolutions', () => {
-    expect(GIFT_EVOLUTIONS.has('ec')).toBe(false);
-    expect(GIFT_EVOLUTIONS.has('mg')).toBe(false);
+  it('grant base weapons have type grant_base', () => {
+    expect(WEAPONS.at.type).toBe('grant_base');
+    expect(WEAPONS.ex.type).toBe('grant_base');
+  });
+
+  it('regular evolved weapons have type evol', () => {
+    expect(WEAPONS.ec.type).toBe('evol');
+    expect(WEAPONS.wa.type).toBe('evol');
+    expect(WEAPONS.me.type).toBe('evol');
+    expect(WEAPONS.sd.type).toBe('evol');
+  });
+
+  it('gift evolved weapons have type gift', () => {
+    expect(WEAPONS.rp.type).toBe('gift');
+    expect(WEAPONS.be.type).toBe('gift');
+    expect(WEAPONS.pm.type).toBe('gift');
+    expect(WEAPONS.vg.type).toBe('gift');
+    expect(WEAPONS.us.type).toBe('gift');
+    expect(WEAPONS.gm.type).toBe('gift');
+    expect(WEAPONS.th.type).toBe('gift');
+    expect(WEAPONS.gr.type).toBe('gift');
+  });
+
+  it('grant evolved weapons have type grant_evol', () => {
+    expect(WEAPONS.rl.type).toBe('grant_evol');
+    expect(WEAPONS.ap.type).toBe('grant_evol');
+  });
+});
+
+describe('baneOf field', () => {
+  it('WEAPONS table has baneOf on the 6 bane weapons', () => {
+    expect(WEAPONS.wm.baneOf).toBe('guo');
+    expect(WEAPONS.gu.baneOf).toBe('norn');
+    expect(WEAPONS.be.baneOf).toBe('ghaz');
+    expect(WEAPONS.af.baneOf).toBe('vizz');
+    expect(WEAPONS.zt.baneOf).toBe('trug');
+    expect(WEAPONS.us.baneOf).toBe('skar');
+  });
+
+  it('non-bane weapons have no baneOf', () => {
+    expect(WEAPONS.cs.baneOf).toBeUndefined();
+    expect(WEAPONS.pm.baneOf).toBeUndefined();
+    expect(WEAPONS.ec.baneOf).toBeUndefined();
+  });
+
+  it('baneOf values are valid BOSS_IDS keys', () => {
+    for (const w of Object.values(WEAPONS)) {
+      if (w.baneOf) {
+        expect(BOSS_IDS).toHaveProperty(w.baneOf);
+      }
+    }
+  });
+
+  it('hydrated weaponLookup propagates baneOf for evolved weapons', () => {
+    expect(DATA['40k'].weaponLookup.get('wm').baneOf).toBe('guo');
+    expect(DATA['40k'].weaponLookup.get('gu').baneOf).toBe('norn');
+    expect(DATA['40k'].weaponLookup.get('be').baneOf).toBe('ghaz');
+    expect(DATA['aos'].weaponLookup.get('af').baneOf).toBe('vizz');
+    expect(DATA['aos'].weaponLookup.get('zt').baneOf).toBe('trug');
+    expect(DATA['aos'].weaponLookup.get('us').baneOf).toBe('skar');
+  });
+
+  it('non-bane evolved weapons have null baneOf in weaponLookup', () => {
+    expect(DATA['40k'].weaponLookup.get('ec').baneOf).toBeNull();
+    expect(DATA['40k'].weaponLookup.get('pm').baneOf).toBeNull();
+    expect(DATA['aos'].weaponLookup.get('vg').baneOf).toBeNull();
   });
 });

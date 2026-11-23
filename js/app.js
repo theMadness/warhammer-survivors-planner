@@ -7,7 +7,7 @@
 
 const {
     CONFIG,
-    WEAPON_IDS,
+    WEAPONS,
     PASSIVE_IDS,
     Utils,
     DATA,
@@ -46,7 +46,7 @@ const svg = (name, size = 14, sw = 2) =>
 
 const spriteHtml = (id) => {
     const fullName = Utils.resolveName(id);
-    const hasIcon = WEAPON_IDS[id] || PASSIVE_IDS[id];
+    const hasIcon = WEAPONS[id] || PASSIVE_IDS[id];
     if (hasIcon) {
         return `<span role="img" aria-label="${Utils.esc(fullName)}" class="sprite-icon icon-${id}"></span>`;
     }
@@ -425,6 +425,8 @@ function render() {
         ? `<div class="callout" data-tone="stage">` +
             (stageIcons.length ? `<div class="row-wrap">${stageIcons.join("")}</div>` : "") +
             (stageObj.note ? `<p class="meta meta-tight">${esc(stageObj.note)}</p>` : "") +
+            (stageObj.enemies ? `<p class="meta meta-tight">Enemies: ${esc(stageObj.enemies === "rand" ? "Random" : Utils.resolveName(stageObj.enemies))}</p>` : "") +
+            (stageObj.endboss ? `<p class="meta meta-tight">Endboss: ${esc(Utils.resolveName(stageObj.endboss))}</p>` : "") +
             `</div>`
         : "";
 

@@ -41,51 +41,102 @@ export const CONFIG = {
 };
 
 /* ==========================================================================
-   1a. SHORT ID DICTIONARIES
+   1a. UNIFIED WEAPON LOOKUP TABLE
+   All weapon data in a single structured object keyed by short ID.
+   Each entry: { name, description, type, passive, evolution?, universe, baneOf? }
    ========================================================================== */
-export const WEAPON_IDS = {
-    // 40K base weapons
-    cs: "Chainsword", ec: "Eviscerator Chainsword",
-    lg: "Lasgun", mg: "Meltagun",
-    bg: "Boltgun", hb: "Heavy Bolter",
-    sf: "Shield of Faith", ew: "Emperor's Wrath",
-    fl: "Flamer", hf: "Heavy Flamer",
-    cg: "Combat Shotgun", es: "Executioner shotgun",
-    wb: "Whirlwind Battery", ob: "Orbital Bombardment",
-    fg: "Frag Grenade", rp: "Ripper Pistol",
-    mb: "Mechanical Bite", rd: "Remote Detonation",
-    pk: "Power Klaw", be: "Bale Eye",
-    ab: "Ardent Blade", wm: "Weapon of the Matriarch",
-    pf: "Power Fist", gu: "Gauntlets Of Ultramar",
-    sb: "Storm Bolter", ac: "Assault Cannon",
-    bc: "Battle Cannon", ss: "Side Sponsons",
-    sp: "Spear of the Faithful", tr: "Thorn of the White Rose",
-    cr: "Crozius Arcanum", bf: "Benediction of Fury",
-    sm: "Smite", fa: "Fury of the Ancients",
-    fi: "Fidelis", pm: "Purgator Mirabilis",
-    se: "Storm Eagle Rocket", dm: "Deathstrike Missile",
-    // AOS base weapons
-    ta: "Tempest Axes", wa: "Whirlwind Axes",
-    bp: "Brace of Pistols", dp: "Duelling Pistols",
-    nf: "Nebulous Sea-Fog", ai: "Aquatic Illusions",
-    fc: "Fusil-Cannon", lf: "Long-Fusil",
-    bs: "Boltstorm Pistol", tc: "Typhoon Crossbow",
-    gb: "Grandblade", cg2: "Celestial Greatsword",
-    cy: "Cyclone Sword", vg: "Voice of the God-King",
-    fp: "Flintlock Pistols", af: "Aqshian Firestakes",
-    fg2: "Fyrestorm Greataxe", mr: "Master of Runes", zt: "Zangrom-Thaz",
-    sw: "Stormcharged Warhammer", us: "Uskavar the Sunderer", gm: "Ghal Maraz",
-    bz: "Brazier Staff", tt: "Twin-Tailed Cat", eg: "Enchanted Glove",
-    bh: "Blade of the High Heavens", th: "Thengavar",
-    pk2: "Poisoned Throwing Knives", bv: "Bladed Vortex",
-    rg: "Rope & Grapnel", gr: "Ghost of Rhea",
-    mw: "Mystical Ward", wl: "Warding Lantern",
-    // Generic / hobby weapons
-    no: "Nuln Oil", me: "Mordant Earth",
-    d6: "D6 Dice", sd: "Sustained Fire Dice",
-    // Special grants
-    at: "Archeotech", rl: "Reliquary", ex: "Exotic Weaponry", ap: "Artefacts of Power"
+export const WEAPONS = {
+    // ── 40K Base Weapons ──
+    cs: { name: "Chainsword", description: "Horizontal slash attack, hacks through enemies.", type: "base", passive: "tm", evolution: "ec", universe: "40k" },
+    lg: { name: "Lasgun", description: "Shoots a las bolt at the nearest enemy. Damage decreases over distance.", type: "base", passive: "gn", evolution: "mg", universe: "40k" },
+    bg: { name: "Boltgun", description: "Fires exploding bolts in the faced direction.", type: "base", passive: "dc", evolution: "hb", universe: "40k" },
+    sf: { name: "Shield of Faith", description: "Pulses a holy aura outwards, damaging and knocking back enemies.", type: "base", passive: "bt", evolution: "ew", universe: "40k" },
+    fl: { name: "Flamer", description: "Shoots arcs of fire at random enemies. Does heavy damage.", type: "base", passive: "gl", evolution: "hf", universe: "40k" },
+    cg: { name: "Combat Shotgun", description: "Fires in a wide spread at short range.", type: "base", passive: "mt", evolution: "es", universe: "40k" },
+    wb: { name: "Whirlwind Battery", description: "Rains missiles down on random enemies.", type: "base", passive: "lgs", evolution: "ob", universe: "40k" },
+    fg: { name: "Frag Grenade", description: "Throws a grenade at a random enemy.", type: "base", passive: "bd", evolution: "rp", universe: "40k" },
+    mb: { name: "Mechanical Bite", description: "Chomps enemies in a circling zone.", type: "base", passive: "sa", evolution: "rd", universe: "40k" },
+    pk: { name: "Power Klaw", description: "Powerful slashes that attack faster when health is low.", type: "base", passive: "dls", evolution: "be", universe: "40k" },
+    ab: { name: "Ardent Blade", description: "Fires a large blade blossoming with roses in the player facing direction.", type: "base", passive: "tk", evolution: "wm", universe: "40k" },
+    pf: { name: "Power Fist", description: "Arcing punching attack, knocks back enemies.", type: "base", passive: "ca", evolution: "gu", universe: "40k" },
+    sb: { name: "Storm Bolter", description: "Bursts of diagonal bolter fire.", type: "base", passive: "lb", evolution: "ac", universe: "40k" },
+    bc: { name: "Battle Cannon", description: "A high explosive shell that detonates on contact with an enemy or terrain.", type: "base", passive: "rc", evolution: "ss", universe: "40k" },
+    sp: { name: "Spear of the Faithful", description: "Execute multiple thrusting attacks by changing vertical direction.", type: "base", passive: "co", evolution: "tr", universe: "40k" },
+    cr: { name: "Crozius Arcanum", description: "Attacks and Stuns nearby enemies. Deals retaliatory damage.", type: "base", passive: "lb", evolution: "bf", universe: "40k" },
+    sm: { name: "Smite", description: "Lightning that strikes the toughest nearby enemy.", type: "base", passive: "av", evolution: "fa", universe: "40k" },
+    fi: { name: "Fidelis", description: "Underslung Heavy Bolter. Chance to trigger a miracle, increasing Attacks.", type: "base", passive: "gd", evolution: "pm", universe: "40k" },
+    se: { name: "Storm Eagle Rocket", description: "Potent weapon of mass destruction.", type: "base", passive: "wd", evolution: "dm", universe: "40k" },
+    // ── 40K Evolved Weapons ──
+    ec: { name: "Eviscerator Chainsword", description: "Evolved Chainsword. Brutal horizontal slash attack that inflicts Bleeding.", type: "evol", universe: "40k" },
+    mg: { name: "Meltagun", description: "Evolved Lasgun. Extremely powerful, short-ranged beam. Deals bonus damage to bosses and close enemies.", type: "evol", universe: "40k" },
+    hb: { name: "Heavy Bolter", description: "Evolved Boltgun. Lays down a constant barrage of suppressing fire.", type: "evol", universe: "40k" },
+    ew: { name: "Emperor's Wrath", description: "Evolved Shield of Faith. A blazing aura that scorches nearby foes and heals the bearer.", type: "evol", universe: "40k" },
+    hf: { name: "Heavy Flamer", description: "Evolved Flamer. Fires twin-jets of burning promethium, spreading fire to nearby foes.", type: "evol", universe: "40k" },
+    es: { name: "Executioner shotgun", description: "Evolved Combat Shotgun. Executioner rounds seek out their target.", type: "evol", universe: "40k" },
+    ob: { name: "Orbital Bombardment", description: "Evolved Whirlwind Battery. Obliterates enemies leaving nothing but scorched ruin in its wake.", type: "evol", universe: "40k" },
+    rp: { name: "Ripper Pistol", description: "Gift of Frag Grenade. Fires a burst of bullets. Poisons enemies.", type: "gift", universe: "40k" },
+    rd: { name: "Remote Detonation", description: "Evolved Mechanical Bite. Adds an electrical explosion to the target area, Stuns enemies.", type: "evol", universe: "40k" },
+    be: { name: "Bale Eye", description: "Gift of Power Klaw. An 'evil eye' implant firing a short ranged laser, Battle-Shocks Orks. Bane of Ghazghkull Thraka.", type: "gift", universe: "40k", baneOf: "ghaz" },
+    wm: { name: "Weapon of the Matriarch", description: "Evolved Ardent Blade. Unleashes a burning horizontal strike. Bane of the Great Unclean One.", type: "evol", universe: "40k", baneOf: "guo" },
+    gu: { name: "Gauntlets Of Ultramar", description: "Evolved Power Fist. Two fists that smash enemies and spray projectiles. Bane of the Norn Emissary.", type: "evol", universe: "40k", baneOf: "norn" },
+    ac: { name: "Assault Cannon", description: "Evolved Storm Bolter. Rapid-firing cannon that unleashes a storm of bolts.", type: "evol", universe: "40k" },
+    ss: { name: "Side Sponsons", description: "Evolved Battle Cannon. Fires twin explosive shells from side-mounted sponsons.", type: "evol", universe: "40k" },
+    tr: { name: "Thorn of the White Rose", description: "Evolved Spear of the Faithful. A holy lance that pierces through enemies, leaving a trail of fire.", type: "evol", universe: "40k" },
+    bf: { name: "Benediction of Fury", description: "Evolved Crozius Arcanum. Channels lightning through the crozius, Shocking and Stunning nearby enemies.", type: "evol", universe: "40k" },
+    fa: { name: "Fury of the Ancients", description: "Evolved Smite. Calls down a pillar of warp energy that devastates the toughest enemy.", type: "evol", universe: "40k" },
+    pm: { name: "Purgator Mirabilis", description: "Gift of Fidelis. Righteous missile salvos. Collecting coins increases next volley.", type: "gift", universe: "40k" },
+    dm: { name: "Deathstrike Missile", description: "Evolved Storm Eagle Rocket. Annihilates enemies, accumulates bonus XP.", type: "evol", universe: "40k" },
+    // ── 40K Special Grants ──
+    at: { name: "Archeotech", description: "Ancient technology. Grants a free evolved weapon slot.", type: "grant_base", passive: null, evolution: "rl", universe: "40k" },
+    rl: { name: "Reliquary", description: "Evolved Archeotech. A powerful relic weapon chosen from available evolutions.", type: "grant_evol", universe: "40k" },
+    // ── AoS Base Weapons ──
+    ta: { name: "Tempest Axes", description: "Makes a series of horizontal slashes at increasing distance.", type: "base", passive: "sa", evolution: "wa", universe: "aos" },
+    bp: { name: "Brace of Pistols", description: "Shoots dual bursts of smoky bullets at the nearest enemy.", type: "base", passive: "bd", evolution: "dp", universe: "aos" },
+    nf: { name: "Nebulous Sea-Fog", description: "A constant, shimmering fog radiates out, damaging and slowing nearby enemies.", type: "base", passive: "bt", evolution: "ai", universe: "aos" },
+    fc: { name: "Fusil-Cannon", description: "Shoots bullets in the faced direction, and bashes enemies with a shield.", type: "base", passive: null, evolution: "lf", universe: "aos" },
+    bs: { name: "Boltstorm Pistol", description: "Shoots at the nearest enemy.", type: "base", passive: "dc", evolution: "tc", universe: "aos" },
+    gb: { name: "Grandblade", description: "Slow but powerful, cuts through swathes of enemies.", type: "base", passive: "tm", evolution: "cg2", universe: "aos" },
+    cy: { name: "Cyclone Sword", description: "A sword swept along by a powerful gust of wind, targeting enemies before returning to the wielder.", type: "base", passive: "mt", evolution: "vg", universe: "aos" },
+    fp: { name: "Flintlock Pistols", description: "Trick shots that ricochet off enemies.", type: "base", passive: "av", evolution: "af", universe: "aos" },
+    fg2: { name: "Fyrestorm Greataxe", description: "An axe that swings based on movement. Damage affects duration.", type: "base", passive: "kmr", evolution: "zt", universe: "aos" },
+    sw: { name: "Stormcharged Warhammer", description: "Hammer strikes that target nearby groups of enemies.", type: "base", passive: "tk", evolution: "us", universe: "aos" },
+    bz: { name: "Brazier Staff", description: "Arcing magma projectiles.", type: "base", passive: "lgs", evolution: "mr", universe: "aos" },
+    tt: { name: "Twin-Tailed Cat", description: "Summons 'Little Watchers' that attack enemies and might fetch pickup.", type: "base", passive: "gd", evolution: "eg", universe: "aos" },
+    bh: { name: "Blade of the High Heavens", description: "Powerful slashes in front and behind. Grants Blessed upon defeating many enemies.", type: "base", passive: "rc", evolution: "th", universe: "aos" },
+    pk2: { name: "Poisoned Throwing Knives", description: "Throws a blade projectile that might bounce off enemies and inflict Poisoned.", type: "base", passive: "gn", evolution: "bv", universe: "aos" },
+    rg: { name: "Rope & Grapnel", description: "Shoots a hook that restrains enemies, may instantly kill weaker foes.", type: "base", passive: "wd", evolution: "gr", universe: "aos" },
+    mw: { name: "Mystical Ward", description: "Blocks damage with a mystical ward that deals retaliatory damage when struck.", type: "base", passive: "gl", evolution: "wl", universe: "aos" },
+    // ── AoS Evolved Weapons ──
+    wa: { name: "Whirlwind Axes", description: "Evolved Tempest Axes. Swirling horizontal axes infused with lightning.", type: "evol", universe: "aos" },
+    dp: { name: "Duelling Pistols", description: "Evolved Brace of Pistols. Rapid-firing dual pistols with increased accuracy.", type: "evol", universe: "aos" },
+    ai: { name: "Aquatic Illusions", description: "Evolved Nebulous Sea-Fog. A swirling tidal wave that drowns nearby enemies.", type: "evol", universe: "aos" },
+    lf: { name: "Long-Fusil", description: "Evolved Fusil-Cannon. Targeted sniper shot, Ogor uses its shield.", type: "evol", universe: "aos" },
+    tc: { name: "Typhoon Crossbow", description: "Evolved Boltstorm Pistol. Shoots powerful bolts of thunderous lightning at the foes of Sigmar.", type: "evol", universe: "aos" },
+    cg2: { name: "Celestial Greatsword", description: "Evolved Grandblade. Strikes with additional slashes and makes multiple large sweep attacks.", type: "evol", universe: "aos" },
+    vg: { name: "Voice of the God-King", description: "Gift of Cyclone Sword which can recharge this weapon, triggering a divine lightning strike.", type: "gift", universe: "aos" },
+    af: { name: "Aqshian Firestakes", description: "Evolved Flintlock Pistol. Endlessly ricochets, does extra damage to magic users. Bane of Vizzik Skour.", type: "evol", universe: "aos", baneOf: "vizz" },
+    zt: { name: "Zangrom-Thaz", description: "Evolved Fyrestorm Greataxe. A fast swinging axe that burns enemies. Bane of Trugg.", type: "evol", universe: "aos", baneOf: "trug" },
+    us: { name: "Uskavar the Sunderer", description: "Gift of Stormcharged Warhammer. A slam of thunderous retribution that responds to nearby enemies. Bane of Skarbrand.", type: "gift", passive: "np", evolution: "gm", universe: "aos", baneOf: "skar" },
+    gm: { name: "Ghal Maraz", description: "Evolved Uskavar the Sunderer. The legendary hammer of Sigmar, delivering devastating blows.", type: "gift", universe: "aos" },
+    mr: { name: "Master of Runes", description: "Evolved Brazier Staff. Projectiles explode on the ground, inflicting Burning.", type: "evol", universe: "aos" },
+    eg: { name: "Enchanted Glove", description: "Evolved Twin-Tailed Cat. 'Little Watchers' provide positive effect from collecting items.", type: "evol", universe: "aos" },
+    th: { name: "Thengavar", description: "Evolved Blade of the High Heavens. Sweeping celestial slashes that strike with divine power.", type: "gift", universe: "aos" },
+    bv: { name: "Bladed Vortex", description: "Evolved Poisoned Throwing Knives. A vortex of poisoned blades that home in on enemies.", type: "evol", universe: "aos" },
+    gr: { name: "Ghost of Rhea", description: "Gift of Rope & Grapnel. Summons the Ghost of Rhea to charge forward and explode.", type: "gift", universe: "aos" },
+    wl: { name: "Warding Lantern", description: "Evolved Mystical Ward. When all wards are depleted, releases a radiant explosion which can spread Burning.", type: "evol", universe: "aos" },
+    // ── AoS Special Grants ──
+    ex: { name: "Exotic Weaponry", description: "Exotic weaponry. Choose any unlocked base weapon.", type: "grant_base", passive: null, evolution: "ap", universe: "aos" },
+    ap: { name: "Artefacts of Power", description: "Evolved Exotic Weaponry. A powerful artefact weapon chosen from available evolutions.", type: "grant_evol", universe: "aos" },
+    // ── Shared / Hobby Weapons ──
+    no: { name: "Nuln Oil", description: "Paint pots that splash enemies with corrosive liquid.", type: "base", passive: "hg", evolution: "me", universe: "shared" },
+    me: { name: "Mordant Earth", description: "Evolved Nuln Oil. Paint pots that create a damaging puddle on the ground.", type: "evol", universe: "shared" },
+    d6: { name: "D6 Dice", description: "Bouncing dice that explode on impact. Damage depends on the rolled face.", type: "base", passive: "sc", evolution: "sd", universe: "shared" },
+    sd: { name: "Sustained Fire Dice", description: "Evolved D6 Dice. Bouncing dice with increased damage and sustained fire effect.", type: "evol", universe: "shared" }
 };
+
+/* ==========================================================================
+   1b. DERIVED LOOKUPS
+   ========================================================================== */
 
 export const PASSIVE_IDS = {
     // Shared passives
@@ -100,6 +151,34 @@ export const PASSIVE_IDS = {
     dls: "Da Lucky Stikk", ca:"Codex Astartes",
 };
 
+export const BOSS_IDS = {
+    // 40K bosses
+    norn: "Norn Emissary",
+    guo: "Great Unclean One",
+    ghaz: "Ghazghkull Mag Uruk Thraka",
+    mort: "Mortarion, Daemon Primarch of Nurgle",
+    // AoS bosses
+    vizz: "Vizzik Skour, Prophet of the Horned Rat",
+    trug: "Trugg the Troggoth King",
+    skar: "Skarbrand",
+    nag: "Nagash, Supreme Lord of the Undead",
+    // Special
+    random: "Random",
+};
+
+export const ENEMY_IDS = {
+    // 40K factions
+    tyr: "Tyranids",
+    dgd: "Death Guard",
+    ork: "Orks",
+    // AoS factions
+    ska: "Skaven",
+    gob: "Gloomspite Gitz",
+    krn: "Blades of Khorne",
+    // Special
+    gho: "Nagash + Ghosts",
+};
+
 /* ==========================================================================
    3. DEDUPLICATED DATA & HYDRATION
    ========================================================================== */
@@ -109,12 +188,6 @@ export const SHARED_PASSIVES = [
     "sc", "gd", "co", "rc", "av", "tk"
 ];
 
-export const GIFT_EVOLUTIONS = new Set(["vg", "us", "gm", "gr", "rp", "be", "rl", "pm", "th"]);
-
-export const SHARED_WEAPONS = [
-    {name: "no", passive: "hg", evolution: "me"},
-    {name: "d6", passive: "sc", evolution: "sd"}
-];
 
 export const RAW_GAME_DATA = {
     "40k": {
@@ -146,37 +219,14 @@ export const RAW_GAME_DATA = {
             {name: "High Abbess Morvenn Vahl", weapons: ["fi"], passive: "All stats improve for every Adepta Sororitas follower."}
         ],
         stages: [
-            {name: "Imperial Bastion", weapons: ["no"], passives: ["hg", "mt"]},
-            {name: "Gallowdark", weapons: ["d6"], passives: ["dc", "gl", "sa", "sc"]},
-            {name: "Ork Stronghold", weapons: ["no"], passives: ["bt", "hg", "lb", "lgs"], note: "Finding Makari with Auspex unlocks Da Lucky Stikk."},
-            {name: "Imperial Shipyard", weapons: [], passives: ["co", "lgs", "sa", "tk"]},
-            {name: "Death World Invasion", weapons: ["se"], passives: ["ca", "fc", "wd"]},
-            {name: "Desert Wasteland", weapons: ["se"], passives: [...SHARED_PASSIVES].sort(), note: "Storm Eagle Rocket (50% × Chance)."},
-            {name: "Hobby Table (40K)", weapons: ["d6"], passives: ["av", "dc", "gd", "sc", "tm"]},
-            {name: "Perils of the Warp", weapons: [], passives: []}
-        ],
-        weapons: [
-            {name: "cs", passive: "tm", evolution: "ec"},
-            {name: "lg", passive: "gn", evolution: "mg"},
-            {name: "bg", passive: "dc", evolution: "hb"},
-            {name: "sf", passive: "bt", evolution: "ew"},
-            {name: "fl", passive: "gl", evolution: "hf"},
-            {name: "cg", passive: "mt", evolution: "es"},
-            {name: "wb", passive: "lgs", evolution: "ob"},
-            {name: "fg", passive: "bd", evolution: "rp"},
-            {name: "mb", passive: "sa", evolution: "rd"},
-            {name: "pk", passive: "dls", evolution: "be"},
-            {name: "ab", passive: "tk", evolution: "wm"},
-            {name: "pf", passive: "ca", evolution: "gu"},
-            {name: "sb", passive: "lb", evolution: "ac"},
-            {name: "bc", passive: "rc", evolution: "ss"},
-            {name: "sp", passive: "co", evolution: "tr"},
-            {name: "cr", passive: "lb", evolution: "bf"},
-            {name: "sm", passive: "av", evolution: "fa"},
-            {name: "at", passive: null, evolution: "rl", option: CONFIG.FLAG_TYPES.GRANT},
-            {name: "fi", passive: "gd", evolution: "pm"},
-            {name: "se", passive: "wd", evolution: "dm"},
-            ...SHARED_WEAPONS
+            {name: "Imperial Bastion", weapons: ["no"], passives: ["hg", "mt"], enemies: "tyr", endboss: "norn"},
+            {name: "Gallowdark", weapons: ["d6"], passives: ["dc", "gl", "sa", "sc"], enemies: "dgd", endboss: "guo"},
+            {name: "Ork Stronghold", weapons: ["no"], passives: ["bt", "hg", "lb", "lgs"], note: "Finding Makari with Auspex unlocks Da Lucky Stikk.", enemies: "ork", endboss: "ghaz"},
+            {name: "Imperial Shipyard", weapons: [], passives: ["co", "lgs", "sa", "tk"], enemies: "dgd", endboss: "guo"},
+            {name: "Death World Invasion", weapons: ["se"], passives: ["ca", "fc", "wd"], enemies: "tyr", endboss: "norn"},
+            {name: "Desert Wasteland", weapons: ["se"], passives: [...SHARED_PASSIVES].sort(), note: "Storm Eagle Rocket (50% × Chance).", enemies: "tyr", endboss: "norn"},
+            {name: "Hobby Table (40K)", weapons: ["d6"], passives: ["av", "dc", "gd", "sc", "tm"], enemies: "rand", endboss: "random"},
+            {name: "Perils of the Warp", weapons: [], passives: [], enemies: "dgd", endboss: "mort"}
         ],
         passives: ["dls", "ca", ...SHARED_PASSIVES]
     },
@@ -210,34 +260,14 @@ export const RAW_GAME_DATA = {
             {name: "Celestant-Prime, Hammer of Sigmar", weapons: ["gm"], passive: "All stats increase for every 1000 enemies defeated."}
         ],
         stages: [
-            {name: "The Great Parch", weapons: ["no"], passives: ["av", "bd", "bt", "hg", "sa", "tm"]},
-            {name: "Skrappa Spill", weapons: ["d6"], passives: ["dc", "gn", "kmr", "sc", "tm"]},
-            {name: "Bloodwind Spoil", weapons: ["no"], passives: ["bt", "co", "hg", "tk"]},
-            {name: "Under-Empire", weapons: [], passives: ["lb", "lgs", "sa"]},
-            {name: "The Twin-Tailed City", weapons: [], passives: ["co", "rc", "gl", "gd", "sc"]},
-            {name: "Gnarlwood", weapons: [], passives: [...SHARED_PASSIVES].sort()},
-            {name: "Hobby Table (AoS)", weapons: ["d6"], passives: ["gl", "gd", "sc", "wd"]},
-            {name: "Necropolis", weapons: [], passives: ["np"], note: "Null Pendant spawns on the ground (with Auspex)."}
-        ],
-        weapons: [
-            {name: "ta", passive: "sa", evolution: "wa"},
-            {name: "bp", passive: "bd", evolution: "dp"},
-            {name: "nf", passive: "bt", evolution: "ai"},
-            {name: "fc", passive: null, evolution: "lf"},
-            {name: "bs", passive: "dc", evolution: "tc"},
-            {name: "gb", passive: "tm", evolution: "cg2"},
-            {name: "cy", passive: "mt", evolution: "vg"},
-            {name: "fp", passive: "av", evolution: "af"},
-            {name: "fg2", passive: "kmr", evolution: "zt"},
-            {name: "sw", passive: "tk", evolution: "us", option: ["gm", "np"]},
-            {name: "bz", passive: "lgs", evolution: "mr"},
-            {name: "tt", passive: "gd", evolution: "eg"},
-            {name: "bh", passive: "rc", evolution: "th"},
-            {name: "pk2", passive: "gn", evolution: "bv"},
-            {name: "rg", passive: "wd", evolution: "gr"},
-            {name: "mw", passive: "gl", evolution: "wl"},
-            {name: "ex", passive: null, evolution: "ap", option: CONFIG.FLAG_TYPES.GRANT},
-            ...SHARED_WEAPONS
+            {name: "The Great Parch", weapons: ["no"], passives: ["av", "bd", "bt", "hg", "sa", "tm"], enemies: "ska", endboss: "vizz"},
+            {name: "Skrappa Spill", weapons: ["d6"], passives: ["dc", "gn", "kmr", "sc", "tm"], enemies: "gob", endboss: "trug"},
+            {name: "Bloodwind Spoil", weapons: ["no"], passives: ["bt", "co", "hg", "tk"], enemies: "krn", endboss: "skar"},
+            {name: "Under-Empire", weapons: [], passives: ["lb", "lgs", "sa"], enemies: "ska", endboss: "vizz"},
+            {name: "The Twin-Tailed City", weapons: [], passives: ["co", "rc", "gl", "gd", "sc"], enemies: "krn", endboss: "skar"},
+            {name: "Gnarlwood", weapons: [], passives: [...SHARED_PASSIVES].sort(), enemies: "gob", endboss: "trug"},
+            {name: "Hobby Table (AoS)", weapons: ["d6"], passives: ["gl", "gd", "sc", "wd"], enemies: "rand", endboss: "random"},
+            {name: "Necropolis", weapons: [], passives: ["np"], note: "Null Pendant spawns on the ground (with Auspex).", enemies: "gho", endboss: "nag"}
         ],
         passives: ["kmr", "np", ...SHARED_PASSIVES]
     }

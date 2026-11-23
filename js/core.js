@@ -7,21 +7,21 @@
 
 import {
     CONFIG,
-    WEAPON_IDS,
+    WEAPONS,
     PASSIVE_IDS,
+    BOSS_IDS,
+    ENEMY_IDS,
     SHARED_PASSIVES,
-    GIFT_EVOLUTIONS,
-    SHARED_WEAPONS,
     RAW_GAME_DATA
 } from './data.js';
 
 export {
     CONFIG,
-    WEAPON_IDS,
+    WEAPONS,
     PASSIVE_IDS,
+    BOSS_IDS,
+    ENEMY_IDS,
     SHARED_PASSIVES,
-    GIFT_EVOLUTIONS,
-    SHARED_WEAPONS,
     RAW_GAME_DATA
 };
 
@@ -32,8 +32,8 @@ export const Utils = {
     /** Escapes HTML special characters */
     esc: (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
 
-    /** Resolves a short ID to its full display name (weapon or passive) */
-    resolveName: (id) => WEAPON_IDS[id] || PASSIVE_IDS[id] || id,
+    /** Resolves a short ID to its full display name (weapon, passive, boss, or enemy) */
+    resolveName: (id) => WEAPONS[id]?.name || PASSIVE_IDS[id] || BOSS_IDS[id] || ENEMY_IDS[id] || id,
 };
 
 /**
@@ -50,15 +50,24 @@ export function hydrateGameData() {
             isAlt: flag === CONFIG.FLAG_TYPES.ALT,
             grantType: flag && flag !== CONFIG.FLAG_TYPES.ALT ? flag : null
         }));
-        const stages = raw.stages.map(({name, weapons, passives, note}) => ({ name, weapons, passives, note }));
-        const weapons = raw.weapons.map(({name, passive, evolution, option}) => ({
-            name,
-            passive,
-            evolution,
-            hasEvoTile: option !== CONFIG.FLAG_TYPES.GRANT,
-            isSlotFreeGrant: option === CONFIG.FLAG_TYPES.GRANT,
-            secondEvolution: Array.isArray(option) ? { name: option[0], passive: option[1] } : null
-        }));
+        const stages = raw.stages.map(({name, weapons, passives, note, enemies, endboss}) => ({ name, weapons, passives, note, enemies, endboss }));
+        const weapons = Object.entries(WEAPONS)
+            .filter(([, w]) => w.universe === uKey || w.universe === "shared")
+            .filter(([, w]) => w.type === "base" || w.type === "grant_base")
+            .map(([id, w]) => {
+            const evoData = w.evolution ? (WEAPONS[w.evolution] ?? {}) : {};
+            const secondEvo = evoData.evolution ? { name: evoData.evolution, passive: evoData.passive ?? null } : null;
+            return {
+                name: id,
+                passive: w.passive ?? null,
+                evolution: w.evolution ?? null,
+                type: w.type,
+                description: w.description ?? null,
+                hasEvoTile: w.type !== "grant_base",
+                isSlotFreeGrant: w.type === "grant_base",
+                secondEvolution: secondEvo
+            };
+        });
 
         const weaponLookup = new Map();
         const allEvos = [];
@@ -66,26 +75,34 @@ export function hydrateGameData() {
             weaponLookup.set(w.name, w);
             if (w.evolution && w.evolution !== "rl" && w.evolution !== "ap") {
                 if (!allEvos.includes(w.evolution)) allEvos.push(w.evolution);
-                const isGift = GIFT_EVOLUTIONS.has(w.evolution);
+                const evoData = WEAPONS[w.evolution] ?? {};
+                const evoType = evoData.type ?? "evol";
                 weaponLookup.set(w.evolution, {
                     name: w.evolution,
                     passive: w.secondEvolution ? w.secondEvolution.passive : null,
                     evolution: w.secondEvolution ? w.secondEvolution.name : null,
+                    type: evoType,
+                    description: evoData.description ?? null,
+                    baneOf: evoData.baneOf ?? null,
                     isEvolvedStart: true,
-                    isGift: isGift,
-                    isEvolved: !isGift
+                    isGift: evoType === "gift",
+                    isEvolved: evoType !== "gift"
                 });
             }
             if (w.secondEvolution) {
                 if (!allEvos.includes(w.secondEvolution.name)) allEvos.push(w.secondEvolution.name);
-                const secondIsGift = GIFT_EVOLUTIONS.has(w.secondEvolution.name);
+                const secondData = WEAPONS[w.secondEvolution.name] ?? {};
+                const secondType = secondData.type ?? "evol";
                 weaponLookup.set(w.secondEvolution.name, {
                     name: w.secondEvolution.name,
                     passive: null,
                     evolution: null,
+                    type: secondType,
+                    description: secondData.description ?? null,
+                    baneOf: secondData.baneOf ?? null,
                     isEvolvedStart: true,
-                    isGift: secondIsGift,
-                    isEvolved: !secondIsGift
+                    isGift: secondType === "gift",
+                    isEvolved: secondType !== "gift"
                 });
             }
         }
