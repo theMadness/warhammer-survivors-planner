@@ -2091,6 +2091,15 @@ div.tile {
     border: none;
     box-shadow: none;
     background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.char-passive-desc {
+    margin: 0;
+    min-width: 0;
 }
 
 [data-universe="40k"] .char-callout {
@@ -2101,9 +2110,8 @@ div.tile {
 
 .char-locked-icons {
     display: flex;
-    justify-content: flex-end;
     gap: 0.5rem;
-    margin-top: 0.5rem;
+    flex-shrink: 0;
 }
 
 .grant-label { color: #5eead4; }
@@ -2115,6 +2123,8 @@ div.tile {
 .section-label-fuchsia { color: #e879f9; }
 
 .stage-free-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #7dd3fc; margin-right: 0.25rem; }
+
+.callout[data-tone="stage"] > .row-wrap { margin-top: 0.35rem; }
 
 .matrix-ready-count { font-size: 11px; color: #34d399; }
 

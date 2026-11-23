@@ -195,14 +195,14 @@ const RAW_GAME_DATA = {
             {name: "High Abbess Morvenn Vahl", weapons: ["fi"], passive: "All stats improve for every Adepta Sororitas follower."}
         ],
         stages: [
-            {name: "Imperial Bastion", weapons: ["no"], passives: ["hg", "mt"], note: "Free Nuln Oil + Hourglass on ground (instant Mordant Earth evolution)."},
-            {name: "Gallowdark", weapons: ["d6"], passives: ["dc", "gl", "sa", "sc"], note: "Free D6 Dice + Scatter Die on ground (instant Sustained Fire Dice)."},
-            {name: "Ork Stronghold", weapons: ["no"], passives: ["bt", "hg", "lb", "lgs"], note: "Free Nuln Oil + Hourglass. Finding Makari with Auspex unlocks Da Lucky Stikk."},
-            {name: "Imperial Shipyard", weapons: [], passives: ["co", "lgs", "sa", "tk"], note: "4 free ground passives including Tactical Rock for Saint Celestine."},
-            {name: "Death World Invasion", weapons: ["se"], passives: ["ca", "fc", "wd"], note: "Free Storm Eagle Rocket + White Dwarf (Deathstrike Missile) & Codex Astartes."},
-            {name: "Desert Wasteland", weapons: ["se"], passives: [...SHARED_PASSIVES].sort(), note: "All 18 standard passives spawn on the ground plus Storm Eagle Rocket (50% × Chance)."},
-            {name: "Hobby Table (40K)", weapons: ["d6"], passives: ["av", "dc", "gd", "sc", "tm"], note: "Free D6 Dice + Scatter Die & Golden Demon on the hobby table."},
-            {name: "Perils of the Warp", weapons: [], passives: [], note: "30-minute survival gauntlet vs. Mortarion — no fixed ground weapons or passives."}
+            {name: "Imperial Bastion", weapons: ["no"], passives: ["hg", "mt"]},
+            {name: "Gallowdark", weapons: ["d6"], passives: ["dc", "gl", "sa", "sc"]},
+            {name: "Ork Stronghold", weapons: ["no"], passives: ["bt", "hg", "lb", "lgs"], note: "Finding Makari with Auspex unlocks Da Lucky Stikk."},
+            {name: "Imperial Shipyard", weapons: [], passives: ["co", "lgs", "sa", "tk"]},
+            {name: "Death World Invasion", weapons: ["se"], passives: ["ca", "fc", "wd"]},
+            {name: "Desert Wasteland", weapons: ["se"], passives: [...SHARED_PASSIVES].sort(), note: "Storm Eagle Rocket (50% × Chance)."},
+            {name: "Hobby Table (40K)", weapons: ["d6"], passives: ["av", "dc", "gd", "sc", "tm"]},
+            {name: "Perils of the Warp", weapons: [], passives: []}
         ],
         weapons: [
             {name: "cs", passive: "tm", evolution: "ec"},
@@ -255,18 +255,18 @@ const RAW_GAME_DATA = {
             {name: "Lyssa Revenya", weapons: ["rg"], passive: "Gains a bonus to Chance and Move when lots of enemies are in sight."},
             {name: "Valius, the Keeper Aqshian", weapons: ["mw"], passive: "Gains +5% Strength, Reload, Range and Move every 10 Levels. Corruption scales with all stats."},
             {name: "Lord-Magnate Brokk Grungsson", weapons: [], passive: "Ignores terrain. Gains +2% Tithe every time a Reroll, Skip or Banish is used. Starts with Exotic Weaponry (free weapon of choice, 0 slots used).", flag: CONFIG.FLAG_TYPES.EXOTIC},
-            {name: "Drekki Flynt", weapons: [], passive: "Chance of collectathon increases with enemies killed. Starts with Exotic Weaponry (free weapon of choice, 0 slots used).", flag: CONFIG.FLAG_TYPES.EXOTIC},
+            {name: "Drekki Flynt", weapons: [], passive: "Chance of collectathon increases with enemies killed. Starts with Reliquary (free evolved weapon bypassing prerequisites).", flag: CONFIG.FLAG_TYPES.RELIQUARY},
             {name: "Celestant-Prime, Hammer of Sigmar", weapons: ["gm"], passive: "All stats increase for every 1000 enemies defeated."}
         ],
         stages: [
-            {name: "The Great Parch", weapons: ["no"], passives: ["av", "bd", "bt", "hg", "sa", "tm"], note: "Free Nuln Oil + Hourglass & 5 other ground passives."},
-            {name: "Skrappa Spill", weapons: ["d6"], passives: ["dc", "gn", "kmr", "sc", "tm"], note: "Free D6 Dice + Scatter Die & Kragg Blackhammer's Master Rune for Gotrek."},
-            {name: "Bloodwind Spoil", weapons: ["no"], passives: ["bt", "co", "hg", "tk"], note: "Free Nuln Oil + Hourglass, Tactical Rock & Chaos Sigil."},
-            {name: "Under-Empire", weapons: [], passives: ["lb", "lgs", "sa"], note: "3 free ground passives in the Skaven tunnels."},
-            {name: "The Twin-Tailed City", weapons: [], passives: ["co", "rc", "gl", "gd", "sc"], note: "5 free ground passives across Sigmar's metropolis."},
-            {name: "Gnarlwood", weapons: [], passives: [...SHARED_PASSIVES].sort(), note: "All 18 standard passives spawn on the ground across the Gnarlwood."},
-            {name: "Hobby Table (AoS)", weapons: ["d6"], passives: ["gl", "gd", "sc", "wd"], note: "Free D6 Dice + Scatter Die & Golden Demon on the AoS hobby table."},
-            {name: "Necropolis", weapons: [], passives: ["np"], note: "Final showdown vs. Nagash — Null Pendant spawns on the ground (with Auspex)."}
+            {name: "The Great Parch", weapons: ["no"], passives: ["av", "bd", "bt", "hg", "sa", "tm"]},
+            {name: "Skrappa Spill", weapons: ["d6"], passives: ["dc", "gn", "kmr", "sc", "tm"]},
+            {name: "Bloodwind Spoil", weapons: ["no"], passives: ["bt", "co", "hg", "tk"]},
+            {name: "Under-Empire", weapons: [], passives: ["lb", "lgs", "sa"]},
+            {name: "The Twin-Tailed City", weapons: [], passives: ["co", "rc", "gl", "gd", "sc"]},
+            {name: "Gnarlwood", weapons: [], passives: [...SHARED_PASSIVES].sort()},
+            {name: "Hobby Table (AoS)", weapons: ["d6"], passives: ["gl", "gd", "sc", "wd"]},
+            {name: "Necropolis", weapons: [], passives: ["np"], note: "Null Pendant spawns on the ground (with Auspex)."}
         ],
         weapons: [
             {name: "ta", passive: "sa", evolution: "wa"},
@@ -748,7 +748,7 @@ function computeDerived() {
 
     const grantType = charObj ? charObj.grantType : null;
     const hasArcheotech = u === "40k" && (grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.freeGrantUnsealed);
-    const hasReliquary = u === "40k" && (grantType === CONFIG.FLAG_TYPES.RELIQUARY || hasArcheotech);
+    const hasReliquary = grantType === CONFIG.FLAG_TYPES.RELIQUARY || (u === "40k" && hasArcheotech);
     const hasExotic = u === "aos" && (grantType === CONFIG.FLAG_TYPES.EXOTIC || build.freeGrantUnsealed);
     const grantBaseObj = (hasArcheotech || hasExotic) && build.grantBaseWeapon ? uData.weaponLookup.get(build.grantBaseWeapon) : null;
 
@@ -849,7 +849,7 @@ function selectCharacter(charName) {
     if (kept.length > maxExtra) kept = kept.slice(0, maxExtra);
 
     const willHaveGrant = nextChar.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || nextChar.grantType === CONFIG.FLAG_TYPES.EXOTIC || build.freeGrantUnsealed;
-    const willHaveRel = nextChar.grantType === CONFIG.FLAG_TYPES.RELIQUARY || nextChar.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || (state.universe === "40k" && build.freeGrantUnsealed);
+    const willHaveRel = nextChar.grantType === CONFIG.FLAG_TYPES.RELIQUARY || nextChar.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.freeGrantUnsealed;
 
     updateBuild({
         character: nextChar.name,
@@ -1055,10 +1055,22 @@ function render() {
     }
 
     const charCallout = document.getElementById("char-callout");
+    const calloutIcons = [];
+    if (charObj && charObj.weapons && charObj.weapons.length) {
+        calloutIcons.push(...charObj.weapons.map((wId) => Utils.spriteHtml(wId)));
+    }
+    const hasGrantBase = (d.hasArcheotech || d.hasExotic) && build.grantBaseWeapon;
+    const hasReliquaryEvo = d.hasReliquary && build.reliquaryEvoWeapon;
+    if (hasGrantBase) {
+        calloutIcons.push(Utils.spriteHtml(build.grantBaseWeapon));
+    }
+    if (hasReliquaryEvo) {
+        calloutIcons.push(Utils.spriteHtml(build.reliquaryEvoWeapon));
+    }
     charCallout.innerHTML = charObj ? `<div class="callout char-callout" data-tone="char">` +
         (charObj.passive ? `<div class="char-passive-desc">${esc(charObj.passive)}</div>` : "") +
-        (charObj && charObj.weapons && charObj.weapons.length
-            ? `<div class="row-wrap char-locked-icons">${charObj.weapons.map((wId) => Utils.spriteHtml(wId)).join("")}</div>`
+        (calloutIcons.length
+            ? `<div class="row-wrap char-locked-icons">${calloutIcons.join("")}</div>`
             : "") +
         `</div>` : "";
 
@@ -1091,11 +1103,17 @@ function render() {
     }
     stageSel.value = build.map || "";
 
-    document.getElementById("stage-callout").innerHTML = stageObj ? `<div class="callout" data-tone="stage">` +
-        (stageObj.weapons.length ? `<div class="row-wrap"><span class="stage-free-label">Free Weapons:</span>${stageObj.weapons.map((w) => `<span class="pill" data-tone="stage">${esc(Utils.resolveName(w))}</span>`).join("")}</div>` : "") +
-        (stageObj.passives.length ? `<div class="row-wrap"><span class="stage-free-label">Free Passives:</span>${stageObj.passives.map((p) => `<span class="pill" data-tone="stage">${esc(Utils.resolveName(p))}</span>`).join("")}</div>` : "") +
-        (stageObj.note ? `<p class="meta meta-tight">${esc(stageObj.note)}</p>` : "") +
-        `</div>` : "";
+    const stageIcons = [];
+    if (stageObj) {
+        stageObj.weapons.forEach((w) => stageIcons.push(Utils.spriteHtml(w)));
+        stageObj.passives.forEach((p) => stageIcons.push(Utils.spriteHtml(p)));
+    }
+    document.getElementById("stage-callout").innerHTML = stageObj
+        ? `<div class="callout" data-tone="stage">` +
+            (stageIcons.length ? `<div class="row-wrap">${stageIcons.join("")}</div>` : "") +
+            (stageObj.note ? `<p class="meta meta-tight">${esc(stageObj.note)}</p>` : "") +
+            `</div>`
+        : "";
 
     document.getElementById("matrix").innerHTML =
         `<div class="panel-head"><h2 class="heading">${svg("sparkles", 16)}<span>Synergy Matrix</span></h2><span class="mono matrix-ready-count">${d.ready.length} Ready</span></div>` +
