@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 /* ==========================================================================
    0. CONFIGURATION
@@ -113,7 +113,7 @@ const ICONS = {
     x: `<path d="M18 6 6 18"/><path d="m6 6 12 12"/>`
 };
 
-const WAX_SEAL_SVG = `<img src="waxseal.png" alt="" class="ws-wax-seal" aria-hidden="true">`;
+const WAX_SEAL_SVG = `<img src="waxseal.png" alt="" class="wax-seal" aria-hidden="true">`;
 
 /* ==========================================================================
    1b. UTILITY NAMESPACE
@@ -135,10 +135,10 @@ const Utils = {
         const hasIcon = WEAPON_IDS[id] || PASSIVE_IDS[id];
         const noIcon = id === "ap";
         if (hasIcon && !noIcon) {
-            return `<span role="img" aria-label="${Utils.esc(fullName)}" class="ws-sprite-icon icon-ws-${id}"></span>`;
+            return `<span role="img" aria-label="${Utils.esc(fullName)}" class="sprite-icon icon-${id}"></span>`;
         }
         const ini = fullName.split(/[\s&-]+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
-        return `<span class="ws-mono" style="font-size:11px;font-weight:900">${Utils.esc(ini)}</span>`;
+        return `<span class="mono" style="font-size:11px;font-weight:900">${Utils.esc(ini)}</span>`;
     },
 
     /** Inline wax seal SVG overlay for sealed tiles */
@@ -186,7 +186,7 @@ const RAW_GAME_DATA = {
             {name: "Saint Celestine", weapons: ["ab"], passive: "Grows in Chance and Strength every level. Redeploys stronger."},
             {name: "Sergeant Furan", weapons: ["sb"], passive: "Gains +1% Skill per level if above 50% Wounds. Gains +1% Strength per level if below 50% Wounds."},
             {name: "Knight-Commander Pask", weapons: ["bc"], passive: "Gains +0.1 Toughness every level. Crushes enemies while moving."},
-            {name: "Celestian Sacresant Aveline AboyÃ©", weapons: ["sp"], passive: "Gains +5% Range and Move on defeating a boss. Increased damage against Daemons."},
+            {name: "Celestian Sacresant Aveline Aboyé", weapons: ["sp"], passive: "Gains +5% Range and Move on defeating a boss. Increased damage against Daemons."},
             {name: "Chaplain Fo'Baran", weapons: ["cr"], passive: "Gains +5% Range and +0.05 Toughness for each Follower. Finds more Hellfire Ammo."},
             {name: "Black Templars Castellan", weapons: ["bg"], passive: "Gains +10% Skill for each follower."},
             {name: "Chief Librarian Mephiston", weapons: ["sm"], passive: "Grows stronger every level. Triggers the Red Thirst at significant numbers of defeated enemies."},
@@ -201,7 +201,7 @@ const RAW_GAME_DATA = {
             {name: "Ork Stronghold", weapons: ["no"], passives: ["bt", "hg", "lb", "lgs"], note: "Free Nuln Oil + Hourglass. Finding Makari with Auspex unlocks Da Lucky Stikk."},
             {name: "Imperial Shipyard", weapons: [], passives: ["co", "lgs", "sa", "tk"], note: "4 free ground passives including Tactical Rock for Saint Celestine."},
             {name: "Death World Invasion", weapons: ["se"], passives: ["ca", "fc", "wd"], note: "Free Storm Eagle Rocket + White Dwarf (Deathstrike Missile) & Codex Astartes."},
-            {name: "Desert Wasteland", weapons: ["se"], passives: [...SHARED_PASSIVES].sort(), note: "All 18 standard passives spawn on the ground plus Storm Eagle Rocket (50% Ã— Chance)."},
+            {name: "Desert Wasteland", weapons: ["se"], passives: [...SHARED_PASSIVES].sort(), note: "All 18 standard passives spawn on the ground plus Storm Eagle Rocket (50% × Chance)."},
             {name: "Hobby Table (40K)", weapons: ["d6"], passives: ["av", "dc", "gd", "sc", "tm"], note: "Free D6 Dice + Scatter Die & Golden Demon on the hobby table."},
             {name: "Perils of the Warp", weapons: [], passives: [], note: "30-minute survival gauntlet vs. Mortarion — no fixed ground weapons or passives."}
         ],
@@ -599,7 +599,7 @@ function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEv
         tiles.push({
             kind: "base", id: `w:${w.name}`, name: w.name,
             state: isSynergized ? CONFIG.TILE_STATES.SYNERGY : status, status,
-            tag: isSynergized ? "â˜…" : status === CONFIG.TILE_STATES.AUTO ? "CHAR" : status === CONFIG.TILE_STATES.GRANT ? "FREE" : status === CONFIG.TILE_STATES.STAGE ? "STAGE" : status === CONFIG.TILE_STATES.SELECTED ? "âœ“" : "",
+            tag: isSynergized ? "★" : status === CONFIG.TILE_STATES.AUTO ? "CHAR" : status === CONFIG.TILE_STATES.GRANT ? "FREE" : status === CONFIG.TILE_STATES.STAGE ? "STAGE" : status === CONFIG.TILE_STATES.SELECTED ? "✓" : "",
             tagShape: (isSynergized || status === CONFIG.TILE_STATES.SELECTED) ? "square" : "",
             waxSeal: isSealed, brackets: status !== CONFIG.TILE_STATES.STAGE,
             evoReady: isEvoReady, needsUpgrade: isNeedsUpgrade, synergized: isSynergized, full: isFull,
@@ -630,7 +630,7 @@ function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEv
                 tiles.push({
                     kind: "evolution", id: `e:${w.evolution}`, name: w.evolution,
                     state: evoState, evoState, passiveName: w.passive,
-                    tag: evoState === CONFIG.TILE_STATES.JOB_DONE ? "DONE â˜…" : evoState === CONFIG.TILE_STATES.UPGRADE_ME ? "! UPGRADE" : "",
+                    tag: evoState === CONFIG.TILE_STATES.JOB_DONE ? "DONE ★" : evoState === CONFIG.TILE_STATES.UPGRADE_ME ? "! UPGRADE" : "",
                     tagPos: "top", evoLock: evoState === CONFIG.TILE_STATES.DISABLED, brackets: evoState !== CONFIG.TILE_STATES.DISABLED,
                     evoReady: evoState === CONFIG.TILE_STATES.JOB_DONE, needsUpgrade: evoState === CONFIG.TILE_STATES.UPGRADE_ME,
                     isGift: evoLookup?.isGift, isEvolved: evoLookup?.isEvolved,
@@ -665,7 +665,7 @@ function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, fullyEv
                     tiles.push({
                         kind: "evolution", id: `e:${secondEvoName}`, name: secondEvoName,
                         state: secondEvoState, evoState: secondEvoState, passiveName: w.secondEvolution.passive,
-                        tag: secondEvoState === CONFIG.TILE_STATES.JOB_DONE ? "DONE â˜…" : secondEvoState === CONFIG.TILE_STATES.UPGRADE_ME ? "! UPGRADE" : "",
+                        tag: secondEvoState === CONFIG.TILE_STATES.JOB_DONE ? "DONE ★" : secondEvoState === CONFIG.TILE_STATES.UPGRADE_ME ? "! UPGRADE" : "",
                         tagPos: "top", evoLock: secondEvoState === CONFIG.TILE_STATES.DISABLED, brackets: secondEvoState !== CONFIG.TILE_STATES.DISABLED,
                         evoReady: secondEvoState === CONFIG.TILE_STATES.JOB_DONE, needsUpgrade: secondEvoState === CONFIG.TILE_STATES.UPGRADE_ME,
                         isGift: secondEvoLookup?.isGift, isEvolved: secondEvoLookup?.isEvolved,
@@ -711,7 +711,7 @@ function buildPassiveTiles(uData, build, bonusP, neededPassives, readyWeapons, f
         return {
             kind: "passive", id: `p:${pName}`, name: pName,
             state: isSynergized ? CONFIG.TILE_STATES.SYNERGY : status, status,
-            tag: isSynergized ? "â˜…" : status === CONFIG.TILE_STATES.STAGE ? "STAGE" : status === CONFIG.TILE_STATES.SELECTED ? "âœ“" : "",
+            tag: isSynergized ? "★" : status === CONFIG.TILE_STATES.STAGE ? "STAGE" : status === CONFIG.TILE_STATES.SELECTED ? "✓" : "",
             tagShape: (isSynergized || status === CONFIG.TILE_STATES.SELECTED) ? "square" : "",
             waxSeal: isSealed, brackets: status !== CONFIG.TILE_STATES.STAGE,
             evoReady: pairedReady, synergized: isSynergized, full: isFull,
@@ -953,25 +953,25 @@ function renderTile(t) {
     const tagEl = isEvo ? "div" : "button";
     const actionAttr = isEvo ? `aria-disabled="true"` : `type="button" data-action="${t.kind === "passive" ? "toggle-passive" : "toggle-weapon"}" data-name="${esc(t.name)}"`;
     const tagHtml = t.tag
-        ? `<span class="ws-tile-tag"${t.tagPos ? ` data-pos="${t.tagPos}"` : ""}${t.tagShape ? ` data-shape="${t.tagShape}"` : ""}>${t.tag === "âœ“" ? svg("check", 10, 3.5) : esc(t.tag)}</span>`
+        ? `<span class="tile-tag"${t.tagPos ? ` data-pos="${t.tagPos}"` : ""}${t.tagShape ? ` data-shape="${t.tagShape}"` : ""}>${t.tag === "✓" ? svg("check", 10, 3.5) : esc(t.tag)}</span>`
         : "";
-    const giftClass = t.isGift ? " ws-tile-gift" : t.isEvolved ? " ws-tile-evolved" : "";
+    const giftClass = t.isGift ? " tile-gift" : t.isEvolved ? " tile-evolved" : "";
 
-    return `<${tagEl} class="ws-tile${giftClass}" data-tile-id="${esc(t.id)}" data-state="${t.state}" data-brackets="${t.brackets ? "true" : "false"}"${t.evoReady ? ` data-evo-ready="true"` : ""}${t.full ? ` data-full="true"` : ""} ${actionAttr} title="${esc(`${Utils.resolveName(t.name)} (R${t.row}:C${t.col}) — ${t.detail}`)}">` +
+    return `<${tagEl} class="tile${giftClass}" data-tile-id="${esc(t.id)}" data-state="${t.state}" data-brackets="${t.brackets ? "true" : "false"}"${t.evoReady ? ` data-evo-ready="true"` : ""}${t.full ? ` data-full="true"` : ""} ${actionAttr} title="${esc(`${Utils.resolveName(t.name)} (R${t.row}:C${t.col}) — ${t.detail}`)}">` +
         (t.waxSeal ? WAX_SEAL_SVG : "") +
-        `<div class="ws-tile-sprite">${spriteHtml(t.name)}</div>` +
-        (t.evoLock ? `<span class="ws-evo-lock">${svg("lock", 10)}</span>` : "") +
+        `<div class="tile-sprite">${spriteHtml(t.name)}</div>` +
+        (t.evoLock ? `<span class="evo-lock">${svg("lock", 10)}</span>` : "") +
         tagHtml +
         `</${tagEl}>`;
 }
 
 function renderInspector(item) {
     if (!item) {
-        return `<p class="ws-meta" style="margin:0">Click base weapons &amp; passives to toggle your <strong style="color:#34d399">${CONFIG.SLOTS.MAX_WEAPONS}+${CONFIG.SLOTS.MAX_PASSIVES} slots</strong>. <strong style="color:#5eead4">Archeotech</strong>, <strong style="color:#fde047">Reliquary</strong> &amp; <strong style="color:#5eead4">Exotic Weaponry</strong> use <strong style="color:var(--zinc-200)">0 slots</strong>.</p>`;
+        return `<p class="meta" style="margin:0">Click base weapons &amp; passives to toggle your <strong style="color:#34d399">${CONFIG.SLOTS.MAX_WEAPONS}+${CONFIG.SLOTS.MAX_PASSIVES} slots</strong>. <strong style="color:#5eead4">Archeotech</strong>, <strong style="color:#fde047">Reliquary</strong> &amp; <strong style="color:#5eead4">Exotic Weaponry</strong> use <strong style="color:var(--zinc-200)">0 slots</strong>.</p>`;
     }
     const statusBadge = item.kind === "evolution"
         ? ({
-            [CONFIG.TILE_STATES.AUTO_RELIQUARY]: ["done", "Reliquary (0 Slots â€¢ Bypasses Req)"],
+            [CONFIG.TILE_STATES.AUTO_RELIQUARY]: ["done", "Reliquary (0 Slots • Bypasses Req)"],
             [CONFIG.TILE_STATES.JOB_DONE]: ["done", "Job Done — Evolution Ready"],
             [CONFIG.TILE_STATES.UPGRADE_ME]: ["upgrade", `Upgrade Me — Equip ${Utils.resolveName(item.passiveName) || "Passive"}`],
             [CONFIG.TILE_STATES.DISABLED]: ["muted", "Disabled (Base Sealed)"]
@@ -984,24 +984,24 @@ function renderInspector(item) {
             [CONFIG.TILE_STATES.SEALED]: ["sealed", "Sealed in Game"]
         }[item.status] || ["muted", "Available"]);
 
-    return `<div class="ws-row ws-min-0" style="gap:0.75rem">` +
-        `<div class="ws-inspector-thumb">${spriteHtml(item.name)}</div>` +
-        `<div class="ws-min-0">` +
-        `<div class="ws-row"><span class="ws-truncate" style="font-size:12px;font-weight:700;color:var(--zinc-100)">${esc(Utils.resolveName(item.name))}</span><span class="ws-mono" style="font-size:10px;color:var(--zinc-500)">R${item.row}:C${item.col}</span></div>` +
-        `<div class="ws-truncate ws-meta">${esc(item.detail)}</div>` +
+    return `<div class="row min-0" style="gap:0.75rem">` +
+        `<div class="inspector-thumb">${spriteHtml(item.name)}</div>` +
+        `<div class="min-0">` +
+        `<div class="row"><span class="truncate" style="font-size:12px;font-weight:700;color:var(--zinc-100)">${esc(Utils.resolveName(item.name))}</span><span class="mono" style="font-size:10px;color:var(--zinc-500)">R${item.row}:C${item.col}</span></div>` +
+        `<div class="truncate meta">${esc(item.detail)}</div>` +
         `</div>` +
         `</div>` +
-        `<div class="ws-row-sm ws-shrink-0">` +
-        (item.kind !== "evolution" && item.evoReady ? `<span class="ws-pill" data-tone="done">Job Done â˜…</span>` : "") +
-        (item.kind !== "evolution" && item.needsUpgrade ? `<span class="ws-pill" data-tone="upgrade">Upgrade Me</span>` : "") +
-        (item.synergized ? `<span class="ws-pill" data-tone="synergy">â˜… Synergy Pick</span>` : "") +
-        `<span class="ws-pill" data-tone="${statusBadge[0]}">${esc(statusBadge[1])}</span>` +
+        `<div class="row-sm shrink-0">` +
+        (item.kind !== "evolution" && item.evoReady ? `<span class="pill" data-tone="done">Job Done ★</span>` : "") +
+        (item.kind !== "evolution" && item.needsUpgrade ? `<span class="pill" data-tone="upgrade">Upgrade Me</span>` : "") +
+        (item.synergized ? `<span class="pill" data-tone="synergy">★ Synergy Pick</span>` : "") +
+        `<span class="pill" data-tone="${statusBadge[0]}">${esc(statusBadge[1])}</span>` +
         `</div>`;
 }
 
 function renderSlotBar(count, max, extras) {
     const pct = Math.round((count / max) * 100);
-    return `<span class="ws-slot-bar"><div class="ws-slot-bar-track"></div><div class="ws-slot-bar-fill" style="width:${pct}%"></div><span class="ws-slot-bar-label">${count}/${max}</span></span>` + extras;
+    return `<span class="slot-bar"><div class="slot-bar-track"></div><div class="slot-bar-fill" style="width:${pct}%"></div><span class="slot-bar-label">${count}/${max}</span></span>` + extras;
 }
 
 function render() {
@@ -1010,7 +1010,7 @@ function render() {
 
     appEl.dataset.universe = state.universe;
     appEl.style.setProperty("--grid-cols", CONFIG.GRID.COLUMNS);
-    document.getElementById("ws-universe-label").textContent = uData.label;
+    document.getElementById("universe-label").textContent = uData.label;
 
     appEl.querySelectorAll('[data-action="switch-universe"]').forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.dataset.val === state.universe));
@@ -1021,38 +1021,38 @@ function render() {
         try { history.replaceState(null, "", `#${hash}`); } catch {}
     }
 
-    const charInput = document.getElementById("ws-char-input");
+    const charInput = document.getElementById("char-input");
     if (document.activeElement !== charInput) charInput.value = state.charQuery;
-    document.getElementById("ws-char-clear").hidden = !(state.charQuery || build.character);
+    document.getElementById("char-clear").hidden = !(state.charQuery || build.character);
 
-    const ddEl = document.getElementById("ws-char-dropdown");
+    const ddEl = document.getElementById("char-dropdown");
     ddEl.hidden = !state.charOpen;
     if (state.charOpen) {
         const list = getFilteredChars();
         ddEl.innerHTML = list.length === 0
-            ? `<div class="ws-meta" style="padding:0.625rem 0.75rem;font-style:italic">No survivors match "${esc(state.charQuery)}"</div>`
+            ? `<div class="meta" style="padding:0.625rem 0.75rem;font-style:italic">No survivors match "${esc(state.charQuery)}"</div>`
             : list.map((c, idx) => {
                 const rightTag = (c.weapons && c.weapons.length)
                     ? `${svg("lock", 10)}${esc(c.weapons.map((wId) => Utils.resolveName(wId)).join(" + "))}`
                     : `<span style="color:${c.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "#fde047" : "#5eead4"}">${c.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH ? "Archeotech (Free Choice)" : c.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "Reliquary (Free Evo)" : "Exotic Weaponry (Free Choice)"}</span>`;
-                return `<button type="button" class="ws-dd-item" data-action="select-char" data-name="${esc(c.name)}" data-idx="${idx}" data-selected="${c.name === build.character}" data-active="${idx === state.charHighlight}">` +
-                    `<div class="ws-between"><div class="ws-row-sm ws-min-0"><span class="ws-truncate" style="font-weight:${c.name === build.character ? 700 : 600}">${esc(c.name)}</span>${c.isAlt ? `<span class="ws-pill" data-tone="alt">Alt Skin</span>` : ""}</div><span class="ws-mono ws-row-sm ws-shrink-0" style="font-size:11px;color:#fbbf24">${rightTag}</span></div>` +
-                    (c.passive ? `<p class="ws-meta" style="margin:0;line-height:1.35">${esc(c.passive)}</p>` : "") +
+                return `<button type="button" class="dd-item" data-action="select-char" data-name="${esc(c.name)}" data-idx="${idx}" data-selected="${c.name === build.character}" data-active="${idx === state.charHighlight}">` +
+                    `<div class="between"><div class="row-sm min-0"><span class="truncate" style="font-weight:${c.name === build.character ? 700 : 600}">${esc(c.name)}</span>${c.isAlt ? `<span class="pill" data-tone="alt">Alt Skin</span>` : ""}</div><span class="mono row-sm shrink-0" style="font-size:11px;color:#fbbf24">${rightTag}</span></div>` +
+                    (c.passive ? `<p class="meta" style="margin:0;line-height:1.35">${esc(c.passive)}</p>` : "") +
                     `</button>`;
             }).join("");
     }
 
-    const charCallout = document.getElementById("ws-char-callout");
-    charCallout.innerHTML = charObj ? `<div class="ws-callout" data-tone="char">` +
-        `<div class="ws-between" style="flex-wrap:wrap;gap:0.5rem">` +
+    const charCallout = document.getElementById("char-callout");
+    charCallout.innerHTML = charObj ? `<div class="callout" data-tone="char">` +
+        `<div class="between" style="flex-wrap:wrap;gap:0.5rem">` +
         (charObj && charObj.weapons && charObj.weapons.length
-            ? `<span class="ws-row-sm" style="color:rgba(253,230,138,0.9)">${svg("lock", 14)}<span>Locked ${charObj.weapons.length > 1 ? "Weapons" : "Weapon"}:</span></span><div class="ws-row-wrap">${charObj.weapons.map((wId) => `<span class="ws-pill" data-tone="char">${esc(Utils.resolveName(wId))}</span>`).join("")}</div>`
-            : `<span class="ws-row-sm" style="color:#5eead4">${svg("wand", 14)}<span>${charObj.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH ? "Starts with Archeotech + Reliquary (0 Weapon Slots Used)" : charObj.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "Starts with Reliquary (Free Evolved Weapon â€¢ 0 Slots Used)" : "Starts with Exotic Weaponry (Free Weapon Choice â€¢ 0 Slots Used)"}</span></span>`) +
+            ? `<span class="row-sm" style="color:rgba(253,230,138,0.9)">${svg("lock", 14)}<span>Locked ${charObj.weapons.length > 1 ? "Weapons" : "Weapon"}:</span></span><div class="row-wrap">${charObj.weapons.map((wId) => `<span class="pill" data-tone="char">${esc(Utils.resolveName(wId))}</span>`).join("")}</div>`
+            : `<span class="row-sm" style="color:#5eead4">${svg("wand", 14)}<span>${charObj.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH ? "Starts with Archeotech + Reliquary (0 Weapon Slots Used)" : charObj.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "Starts with Reliquary (Free Evolved Weapon • 0 Slots Used)" : "Starts with Exotic Weaponry (Free Weapon Choice • 0 Slots Used)"}</span></span>`) +
         `</div>` +
-        (charObj.passive ? `<div class="ws-trait-box"><strong style="text-transform:uppercase;font-size:10px;letter-spacing:0.05em;color:#fbbf24;margin-right:0.375rem">Trait:</strong>${esc(charObj.passive)}</div>` : "") +
+        (charObj.passive ? `<div class="trait-box"><strong style="text-transform:uppercase;font-size:10px;letter-spacing:0.05em;color:#fbbf24;margin-right:0.375rem">Trait:</strong>${esc(charObj.passive)}</div>` : "") +
         `</div>` : "";
 
-    const grantsBox = document.getElementById("ws-grants-box");
+    const grantsBox = document.getElementById("grants-box");
     const hasAnyGrant = d.hasArcheotech || d.hasExotic || d.hasReliquary;
     grantsBox.hidden = !hasAnyGrant;
     if (hasAnyGrant) {
@@ -1064,17 +1064,17 @@ function render() {
         ).join("");
 
         grantsBox.innerHTML =
-            ((d.hasArcheotech || d.hasExotic) ? `<div class="ws-callout" data-tone="grant">` +
-                `<div class="ws-between"><span class="ws-section-label" style="color:#5eead4">${svg("wand", 14)}<span>${d.hasArcheotech ? "Archeotech — Weapon of Choice (Free Slot)" : "Exotic Weaponry — Weapon of Choice (Free Slot)"}</span></span><span class="ws-pill" data-tone="grant">0 / 6 Slots</span></div>` +
-                `<select id="ws-grant-base" class="ws-select"><option value="">-- Choose Any Starting Base Weapon --</option>${baseOpts}</select>` +
+            ((d.hasArcheotech || d.hasExotic) ? `<div class="callout" data-tone="grant">` +
+                `<div class="between"><span class="section-label" style="color:#5eead4">${svg("wand", 14)}<span>${d.hasArcheotech ? "Archeotech — Weapon of Choice (Free Slot)" : "Exotic Weaponry — Weapon of Choice (Free Slot)"}</span></span><span class="pill" data-tone="grant">0 / 6 Slots</span></div>` +
+                `<select id="grant-base" class="select"><option value="">-- Choose Any Starting Base Weapon --</option>${baseOpts}</select>` +
                 `</div>` : "") +
-            (d.hasReliquary ? `<div class="ws-callout" data-tone="done">` +
-                `<div class="ws-between"><span class="ws-section-label" style="color:#fde047">${svg("key", 14)}<span>Reliquary — Evolved Weapon (Bypasses Req)</span></span><span class="ws-pill" data-tone="done">Free Evo</span></div>` +
-                `<select id="ws-reliquary-evo" class="ws-select"><option value="">-- Choose Any Evolved Weapon Directly --</option>${evoOpts}</select>` +
+            (d.hasReliquary ? `<div class="callout" data-tone="done">` +
+                `<div class="between"><span class="section-label" style="color:#fde047">${svg("key", 14)}<span>Reliquary � Evolved Weapon (Bypasses Req)</span></span><span class="pill" data-tone="done">Free Evo</span></div>` +
+                `<select id="reliquary-evo" class="select"><option value="">-- Choose Any Evolved Weapon Directly --</option>${evoOpts}</select>` +
                 `</div>` : "");
     }
 
-    const stageSel = document.getElementById("ws-stage-select");
+    const stageSel = document.getElementById("stage-select");
     if (lastUniverseRendered !== state.universe) {
         stageSel.innerHTML = `<option value="">-- Select Stage (Optional) --</option>` + uData.stages.map((s) =>
             `<option value="${esc(s.name)}">${esc(s.name + (s.weapons.length || s.passives.length ? ` (+${s.weapons.length}W / +${s.passives.length}P)` : " (No Ground Items)"))}</option>`
@@ -1083,32 +1083,32 @@ function render() {
     }
     stageSel.value = build.map || "";
 
-    document.getElementById("ws-stage-callout").innerHTML = stageObj ? `<div class="ws-callout" data-tone="stage">` +
-        (stageObj.weapons.length ? `<div class="ws-row-wrap"><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#7dd3fc;margin-right:0.25rem">Free Weapons:</span>${stageObj.weapons.map((w) => `<span class="ws-pill" data-tone="stage">${esc(Utils.resolveName(w))}</span>`).join("")}</div>` : "") +
-        (stageObj.passives.length ? `<div class="ws-row-wrap"><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#7dd3fc;margin-right:0.25rem">Free Passives:</span>${stageObj.passives.map((p) => `<span class="ws-pill" data-tone="stage">${esc(Utils.resolveName(p))}</span>`).join("")}</div>` : "") +
-        (stageObj.note ? `<p class="ws-meta" style="margin:0;line-height:1.35">${esc(stageObj.note)}</p>` : "") +
+    document.getElementById("stage-callout").innerHTML = stageObj ? `<div class="callout" data-tone="stage">` +
+        (stageObj.weapons.length ? `<div class="row-wrap"><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#7dd3fc;margin-right:0.25rem">Free Weapons:</span>${stageObj.weapons.map((w) => `<span class="pill" data-tone="stage">${esc(Utils.resolveName(w))}</span>`).join("")}</div>` : "") +
+        (stageObj.passives.length ? `<div class="row-wrap"><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#7dd3fc;margin-right:0.25rem">Free Passives:</span>${stageObj.passives.map((p) => `<span class="pill" data-tone="stage">${esc(Utils.resolveName(p))}</span>`).join("")}</div>` : "") +
+        (stageObj.note ? `<p class="meta" style="margin:0;line-height:1.35">${esc(stageObj.note)}</p>` : "") +
         `</div>` : "";
 
-    document.getElementById("ws-matrix").innerHTML =
-        `<div class="ws-panel-head"><h2 class="ws-heading">${svg("sparkles", 16)}<span>Synergy Matrix</span></h2><span class="ws-mono" style="font-size:11px;color:#34d399">${d.ready.length} Ready</span></div>` +
-        `<div class="ws-stack-sm">` +
-        `<div class="ws-section-label" style="color:#34d399">${svg("award", 14)}<span>Complete Evolution Pairs (${d.ready.length})</span></div>` +
+    document.getElementById("matrix").innerHTML =
+        `<div class="panel-head"><h2 class="heading">${svg("sparkles", 16)}<span>Synergy Matrix</span></h2><span class="mono" style="font-size:11px;color:#34d399">${d.ready.length} Ready</span></div>` +
+        `<div class="stack-sm">` +
+        `<div class="section-label" style="color:#34d399">${svg("award", 14)}<span>Complete Evolution Pairs (${d.ready.length})</span></div>` +
         (d.ready.length === 0
-            ? `<p class="ws-empty">No completed evolution pairs yet. Equip matching weapons and passives on the Bit Box grid.</p>`
-            : `<div class="ws-stack-xs">${d.ready.map((r) => `<div class="ws-matrix-card" data-state="${r.isBypass ? "reliquary" : "ready"}"><div class="ws-min-0"><div class="ws-truncate" style="font-weight:700;color:${r.isBypass ? "#fde047" : "#6ee7b7"}">${esc(Utils.resolveName(r.evolution))}</div><div class="ws-truncate ws-meta">${esc(`${Utils.resolveName(r.weapon)} + ${Utils.resolveName(r.passive)}`)}</div></div><span class="ws-pill" data-tone="${r.isBypass ? "done" : "selected"}">${r.isBypass ? "RELIQUARY" : "READY"}</span></div>`).join("")}</div>`) +
+            ? `<p class="empty">No completed evolution pairs yet. Equip matching weapons and passives on the Bit Box grid.</p>`
+            : `<div class="stack-xs">${d.ready.map((r) => `<div class="matrix-card" data-state="${r.isBypass ? "reliquary" : "ready"}"><div class="min-0"><div class="truncate" style="font-weight:700;color:${r.isBypass ? "#fde047" : "#6ee7b7"}">${esc(Utils.resolveName(r.evolution))}</div><div class="truncate meta">${esc(`${Utils.resolveName(r.weapon)} + ${Utils.resolveName(r.passive)}`)}</div></div><span class="pill" data-tone="${r.isBypass ? "done" : "selected"}">${r.isBypass ? "RELIQUARY" : "READY"}</span></div>`).join("")}</div>`) +
         `</div>` +
-        (d.missingPassive.length ? `<div class="ws-divider-top ws-stack-sm">` +
-            `<div class="ws-section-label" style="color:#fbbf24">${svg("flame", 14)}<span>Missing Passives for Selected Weapons (${d.missingPassive.length})</span></div>` +
-            `<div class="ws-stack-xs">${d.missingPassive.map((m) => `<button type="button" class="ws-matrix-card" data-action="toggle-passive" data-name="${esc(m.passive)}"${(build.passives || []).length >= CONFIG.SLOTS.MAX_PASSIVES ? " disabled" : ""}><div class="ws-min-0"><div class="ws-truncate" style="font-weight:600">Need <strong style="color:#e879f9">${esc(Utils.resolveName(m.passive))}</strong></div><div class="ws-truncate ws-meta">${esc(`${Utils.resolveName(m.weapon)} → ${Utils.resolveName(m.evolution)}`)}</div></div><span class="ws-pill" data-tone="synergy">+ Equip</span></button>`).join("")}</div>` +
+        (d.missingPassive.length ? `<div class="divider-top stack-sm">` +
+            `<div class="section-label" style="color:#fbbf24">${svg("flame", 14)}<span>Missing Passives for Selected Weapons (${d.missingPassive.length})</span></div>` +
+            `<div class="stack-xs">${d.missingPassive.map((m) => `<button type="button" class="matrix-card" data-action="toggle-passive" data-name="${esc(m.passive)}"${(build.passives || []).length >= CONFIG.SLOTS.MAX_PASSIVES ? " disabled" : ""}><div class="min-0"><div class="truncate" style="font-weight:600">Need <strong style="color:#e879f9">${esc(Utils.resolveName(m.passive))}</strong></div><div class="truncate meta">${esc(`${Utils.resolveName(m.weapon)} ? ${Utils.resolveName(m.evolution)}`)}</div></div><span class="pill" data-tone="synergy">+ Equip</span></button>`).join("")}</div>` +
             `</div>` : "") +
-        (d.missingWeapon.length ? `<div class="ws-divider-top ws-stack-sm">` +
-            `<div class="ws-section-label" style="color:#e879f9"><span>Synergistic Weapons for Selected Passives (${d.missingWeapon.length})</span></div>` +
-            `<div class="ws-stack-xs">${d.missingWeapon.map((m) => `<button type="button" class="ws-matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${(build.weapons || []).length >= CONFIG.SLOTS.MAX_WEAPONS ? " disabled" : ""}><div class="ws-min-0"><div class="ws-truncate" style="font-weight:600">Unseal <strong style="color:#e879f9">${esc(Utils.resolveName(m.weapon))}</strong></div><div class="ws-truncate ws-meta">${esc(`Pairs with ${Utils.resolveName(m.passive)} → ${Utils.resolveName(m.evolution)}`)}</div></div><span class="ws-pill" data-tone="synergy">+ Equip</span></button>`).join("")}</div>` +
+        (d.missingWeapon.length ? `<div class="divider-top stack-sm">` +
+            `<div class="section-label" style="color:#e879f9"><span>Synergistic Weapons for Selected Passives (${d.missingWeapon.length})</span></div>` +
+            `<div class="stack-xs">${d.missingWeapon.map((m) => `<button type="button" class="matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${(build.weapons || []).length >= CONFIG.SLOTS.MAX_WEAPONS ? " disabled" : ""}><div class="min-0"><div class="truncate" style="font-weight:600">Unseal <strong style="color:#e879f9">${esc(Utils.resolveName(m.weapon))}</strong></div><div class="truncate meta">${esc(`Pairs with ${Utils.resolveName(m.passive)} ? ${Utils.resolveName(m.evolution)}`)}</div></div><span class="pill" data-tone="synergy">+ Equip</span></button>`).join("")}</div>` +
             `</div>` : "");
 
-    const searchInput = document.getElementById("ws-grid-search");
+    const searchInput = document.getElementById("grid-search");
     if (document.activeElement !== searchInput) searchInput.value = state.gridSearch;
-    document.getElementById("ws-search-clear").hidden = !state.gridSearch;
+    document.getElementById("search-clear").hidden = !state.gridSearch;
 
     const tabs = [
         { id: "all", label: "All" },
@@ -1116,41 +1116,41 @@ function render() {
         { id: "unsealed", label: "Unsealed" },
         { id: "sealed", label: "Sealed" }
     ];
-    document.getElementById("ws-filter-tabs").innerHTML = tabs.map((t) =>
-        `<button type="button" class="ws-seg-btn" data-action="set-filter" data-val="${t.id}" data-variant="${t.id}" aria-pressed="${state.gridFilter === t.id}"><span>${t.label}</span>${t.count > 0 ? `<span class="ws-seg-count">${t.count}</span>` : ""}</button>`
+    document.getElementById("filter-tabs").innerHTML = tabs.map((t) =>
+        `<button type="button" class="seg-btn" data-action="set-filter" data-val="${t.id}" data-variant="${t.id}" aria-pressed="${state.gridFilter === t.id}"><span>${t.label}</span>${t.count > 0 ? `<span class="seg-count">${t.count}</span>` : ""}</button>`
     ).join("");
 
     tileIndex = new Map([...d.weaponTiles, ...d.passiveTiles].map((t) => [t.id, t]));
     if (state.inspected) state.inspected = tileIndex.get(state.inspected.id) || null;
-    document.getElementById("ws-inspector").innerHTML = renderInspector(state.inspected);
+    document.getElementById("inspector").innerHTML = renderInspector(state.inspected);
 
     const anyGrantActive = d.hasArcheotech || d.hasReliquary || d.hasExotic;
-    const wExtras = (anyGrantActive ? `<span class="ws-pill" data-tone="grant">+Free Choice</span>` : "") +
-        (d.bonusW.length ? `<span class="ws-pill" data-tone="stage">+${d.bonusW.length} Stage</span>` : "");
-    document.getElementById("ws-weapons-meta").innerHTML = renderSlotBar((build.weapons || []).length, CONFIG.SLOTS.MAX_WEAPONS, wExtras);
+    const wExtras = (anyGrantActive ? `<span class="pill" data-tone="grant">+Free Choice</span>` : "") +
+        (d.bonusW.length ? `<span class="pill" data-tone="stage">+${d.bonusW.length} Stage</span>` : "");
+    document.getElementById("weapons-meta").innerHTML = renderSlotBar((build.weapons || []).length, CONFIG.SLOTS.MAX_WEAPONS, wExtras);
 
-    document.getElementById("ws-weapons-grid").innerHTML = d.weaponTiles.length
-        ? `<div class="ws-grid">${d.weaponTiles.map(renderTile).join("")}</div>`
-        : `<div class="ws-grid-empty">No weapon or evolution tiles match the current filter.</div>`;
+    document.getElementById("weapons-grid").innerHTML = d.weaponTiles.length
+        ? `<div class="grid">${d.weaponTiles.map(renderTile).join("")}</div>`
+        : `<div class="grid-empty">No weapon or evolution tiles match the current filter.</div>`;
 
-    const pExtras = d.bonusP.length ? `<span class="ws-pill" data-tone="stage">+${d.bonusP.length} Stage</span>` : "";
-    document.getElementById("ws-passives-meta").innerHTML = renderSlotBar((build.passives || []).length, CONFIG.SLOTS.MAX_PASSIVES, pExtras);
+    const pExtras = d.bonusP.length ? `<span class="pill" data-tone="stage">+${d.bonusP.length} Stage</span>` : "";
+    document.getElementById("passives-meta").innerHTML = renderSlotBar((build.passives || []).length, CONFIG.SLOTS.MAX_PASSIVES, pExtras);
 
-    document.getElementById("ws-passives-grid").innerHTML = d.passiveTiles.length
-        ? `<div class="ws-grid">${d.passiveTiles.map(renderTile).join("")}</div>`
-        : `<div class="ws-grid-empty">No passives match the current filter.</div>`;
+    document.getElementById("passives-grid").innerHTML = d.passiveTiles.length
+        ? `<div class="grid">${d.passiveTiles.map(renderTile).join("")}</div>`
+        : `<div class="grid-empty">No passives match the current filter.</div>`;
 
-    const modalEl = document.getElementById("ws-modal");
+    const modalEl = document.getElementById("modal");
     modalEl.hidden = !state.shareOpen;
     if (state.shareOpen) {
         const cleanBase = (state.publicSiteUrl || CONFIG.URLS.DEFAULT_SITES).split("#")[0].trim();
         const fullUrl = hash ? `${cleanBase}#${hash}` : cleanBase;
-        modalEl.innerHTML = `<div class="ws-modal">` +
-            `<div class="ws-panel-head"><h3 class="ws-heading">${svg("share", 16)}<span>Share or Load Run Build</span></h3><button type="button" data-action="close-share" style="color:var(--zinc-400)">${svg("x", 16)}</button></div>` +
-            (isGoogleSites ? `<div class="ws-callout" data-tone="char" style="margin-top:0;font-size:11px;color:rgba(253,230,138,0.9)">Google Sites embed detected: links automatically target your public Google Sites page URL instead of the internal iframe host.</div>` : "") +
-            `<div><label class="ws-label ws-label-sm" for="ws-site-url">Hosted Page URL</label><input id="ws-site-url" type="text" class="ws-input ws-mono" style="color:var(--zinc-300)" value="${esc(state.publicSiteUrl)}" /></div>` +
-            `<div><label class="ws-label ws-label-sm" for="ws-share-url">Shareable Build Link</label><div class="ws-row"><input id="ws-share-url" type="text" readonly class="ws-input ws-mono" style="color:#6ee7b7" value="${esc(fullUrl)}" /><button type="button" class="ws-btn" data-variant="primary" data-action="copy-share">${svg("copy", 14)}<span>${state.copied ? "Copied!" : "Copy"}</span></button></div></div>` +
-            `<div class="ws-divider-top ws-stack-sm"><label class="ws-label ws-label-sm" style="margin:0" for="ws-import-input">Load Shared Build (Paste URL or #build=... Hash)</label><div class="ws-row"><input id="ws-import-input" type="text" class="ws-input ws-mono" placeholder="https://sites.google.com/...#build=..." value="${esc(state.importText)}" /><button type="button" class="ws-btn" data-variant="amber" data-action="load-share">${svg("upload", 14)}<span>Load</span></button></div>${state.importError ? `<p style="margin:0;font-size:11px;color:#f87171">${esc(state.importError)}</p>` : ""}</div>` +
+        modalEl.innerHTML = `<div class="modal">` +
+            `<div class="panel-head"><h3 class="heading">${svg("share", 16)}<span>Share or Load Run Build</span></h3><button type="button" data-action="close-share" style="color:var(--zinc-400)">${svg("x", 16)}</button></div>` +
+            (isGoogleSites ? `<div class="callout" data-tone="char" style="margin-top:0;font-size:11px;color:rgba(253,230,138,0.9)">Google Sites embed detected: links automatically target your public Google Sites page URL instead of the internal iframe host.</div>` : "") +
+            `<div><label class="label label-sm" for="site-url">Hosted Page URL</label><input id="site-url" type="text" class="input mono" style="color:var(--zinc-300)" value="${esc(state.publicSiteUrl)}" /></div>` +
+            `<div><label class="label label-sm" for="share-url">Shareable Build Link</label><div class="row"><input id="share-url" type="text" readonly class="input mono" style="color:#6ee7b7" value="${esc(fullUrl)}" /><button type="button" class="btn" data-variant="primary" data-action="copy-share">${svg("copy", 14)}<span>${state.copied ? "Copied!" : "Copy"}</span></button></div></div>` +
+            `<div class="divider-top stack-sm"><label class="label label-sm" style="margin:0" for="import-input">Load Shared Build (Paste URL or #build=... Hash)</label><div class="row"><input id="import-input" type="text" class="input mono" placeholder="https://sites.google.com/...#build=..." value="${esc(state.importText)}" /><button type="button" class="btn" data-variant="amber" data-action="load-share">${svg("upload", 14)}<span>Load</span></button></div>${state.importError ? `<p style="margin:0;font-size:11px;color:#f87171">${esc(state.importError)}</p>` : ""}</div>` +
             `</div>`;
     }
 }
@@ -1200,7 +1200,7 @@ appEl.addEventListener("click", async (e) => {
         state.importError = "";
         state.shareOpen = true;
         render();
-        const shareInput = document.getElementById("ws-share-url");
+        const shareInput = document.getElementById("share-url");
         if (shareInput && await copyShareUrl(shareInput.value)) {
             state.copied = true;
             render();
@@ -1210,7 +1210,7 @@ appEl.addEventListener("click", async (e) => {
         state.shareOpen = false;
         render();
     } else if (action === "copy-share") {
-        const shareInput = document.getElementById("ws-share-url");
+        const shareInput = document.getElementById("share-url");
         if (shareInput && await copyShareUrl(shareInput.value)) {
             state.copied = true;
             render();
@@ -1235,22 +1235,22 @@ appEl.addEventListener("click", async (e) => {
 
 appEl.addEventListener("input", (e) => {
     const id = e.target.id;
-    if (id === "ws-char-input") {
+    if (id === "char-input") {
         state.charQuery = e.target.value;
         state.charOpen = true;
         state.charHighlight = 0;
         render();
-    } else if (id === "ws-grid-search") {
+    } else if (id === "grid-search") {
         state.gridSearch = e.target.value;
         render();
-    } else if (id === "ws-site-url") {
+    } else if (id === "site-url") {
         state.publicSiteUrl = e.target.value;
         try { localStorage.setItem("ws_planner_site_url", e.target.value); } catch {}
         const hash = encodeBuildHash(state.universe, currentBuild());
         const cleanBase = (state.publicSiteUrl || CONFIG.URLS.DEFAULT_SITES).split("#")[0].trim();
-        const shareInput = document.getElementById("ws-share-url");
+        const shareInput = document.getElementById("share-url");
         if (shareInput) shareInput.value = hash ? `${cleanBase}#${hash}` : cleanBase;
-    } else if (id === "ws-import-input") {
+    } else if (id === "import-input") {
         state.importText = e.target.value;
         state.importError = "";
     }
@@ -1258,29 +1258,29 @@ appEl.addEventListener("input", (e) => {
 
 appEl.addEventListener("change", (e) => {
     const id = e.target.id;
-    if (id === "ws-stage-select") {
+    if (id === "stage-select") {
         selectMap(e.target.value);
         render();
-    } else if (id === "ws-grant-base") {
+    } else if (id === "grant-base") {
         updateBuild({ grantBaseWeapon: e.target.value });
         render();
-    } else if (id === "ws-reliquary-evo") {
+    } else if (id === "reliquary-evo") {
         updateBuild({ reliquaryEvoWeapon: e.target.value });
         render();
     }
 });
 
 appEl.addEventListener("focusin", (e) => {
-    if (e.target.id === "ws-char-input") {
+    if (e.target.id === "char-input") {
         state.charOpen = true;
         render();
-    } else if (e.target.id === "ws-share-url") {
+    } else if (e.target.id === "share-url") {
         e.target.select();
     }
 });
 
 appEl.addEventListener("keydown", (e) => {
-    if (e.target.id !== "ws-char-input") return;
+    if (e.target.id !== "char-input") return;
     if (!state.charOpen && (e.key === "ArrowDown" || e.key === "Enter")) {
         state.charOpen = true;
         render();
@@ -1314,7 +1314,7 @@ appEl.addEventListener("mouseover", (e) => {
         const item = tileIndex.get(tileEl.dataset.tileId);
         if (item && state.inspected?.id !== item.id) {
             state.inspected = item;
-            document.getElementById("ws-inspector").innerHTML = renderInspector(item);
+            document.getElementById("inspector").innerHTML = renderInspector(item);
         }
         return;
     }
@@ -1323,7 +1323,7 @@ appEl.addEventListener("mouseover", (e) => {
         const idx = Number(ddItem.dataset.idx);
         if (idx !== state.charHighlight) {
             state.charHighlight = idx;
-            appEl.querySelectorAll(".ws-dd-item").forEach((el, i) => {
+            appEl.querySelectorAll(".dd-item").forEach((el, i) => {
                 el.dataset.active = String(i === idx);
             });
         }
@@ -1331,7 +1331,7 @@ appEl.addEventListener("mouseover", (e) => {
 });
 
 document.addEventListener("mousedown", (e) => {
-    if (state.charOpen && !e.target.closest("#ws-char-box")) {
+    if (state.charOpen && !e.target.closest("#char-box")) {
         state.charOpen = false;
         render();
     }
