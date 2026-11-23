@@ -179,10 +179,10 @@ function computeDerived() {
     const bonusP = stageObj ? stageObj.passives : [];
 
     const grantType = charObj ? charObj.grantType : null;
-    const hasArcheotech = u === "40k" && (grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.freeGrantUnsealed);
-    const hasExotic = u === "aos" && (grantType === CONFIG.FLAG_TYPES.EXOTIC || build.freeGrantUnsealed);
+    const hasArcheotech = u === "40k" && (grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.grantUnlocked);
+    const hasExotic = u === "aos" && (grantType === CONFIG.FLAG_TYPES.EXOTIC || build.grantUnlocked);
     const hasReliquary = grantType === CONFIG.FLAG_TYPES.RELIQUARY;
-    const grantBaseObj = (hasArcheotech || hasExotic) && build.grantBaseWeapon ? uData.weaponLookup.get(build.grantBaseWeapon) : null;
+    const grantBaseObj = (hasArcheotech || hasExotic) && build.grantBase ? uData.weaponLookup.get(build.grantBase) : null;
 
     const activeWeapons = [...(build.weapons || [])];
     if (grantBaseObj && !activeWeapons.some((w) => w.name === grantBaseObj.name)) activeWeapons.push(grantBaseObj);
@@ -369,13 +369,13 @@ function render() {
     if (charObj && charObj.weapons && charObj.weapons.length) {
         calloutIcons.push(...charObj.weapons.map((wId) => spriteHtml(wId)));
     }
-    const hasGrantBase = (d.hasArcheotech || d.hasExotic) && build.grantBaseWeapon;
-    const hasReliquaryEvo = d.hasReliquary && build.reliquaryEvoWeapon;
+    const hasGrantBase = (d.hasArcheotech || d.hasExotic) && build.grantBase;
+    const hasGrantEvo = d.hasReliquary && build.grantEvo;
     if (hasGrantBase) {
-        calloutIcons.push(spriteHtml(build.grantBaseWeapon));
+        calloutIcons.push(spriteHtml(build.grantBase));
     }
-    if (hasReliquaryEvo) {
-        calloutIcons.push(spriteHtml(build.reliquaryEvoWeapon));
+    if (hasGrantEvo) {
+        calloutIcons.push(spriteHtml(build.grantEvo));
     }
     charCallout.innerHTML = charObj ? `<div class="callout char-callout" data-tone="char">` +
         (charObj.passive ? `<div class="char-passive-desc">${esc(charObj.passive)}</div>` : "") +
@@ -388,14 +388,14 @@ function render() {
     const hasAnyGrant = d.hasArcheotech || d.hasExotic || d.hasReliquary;
     grantsBox.hidden = !hasAnyGrant;
     if (hasAnyGrant) {
-        const baseOpts = uData.weapons.filter((w) => !w.isSlotFreeGrant).map((w) =>
-            `<option value="${esc(w.name)}"${build.grantBaseWeapon === w.name ? " selected" : ""}>${esc(Utils.resolveName(w.name))}</option>`
+        const baseOpts = uData.weapons.filter((w) => !w.isGrantBase).map((w) =>
+            `<option value="${esc(w.name)}"${build.grantBase === w.name ? " selected" : ""}>${esc(Utils.resolveName(w.name))}</option>`
         ).join("");
         const evoOpts = uData.allEvos.filter((e) => {
             const lookup = uData.weaponLookup.get(e);
             return lookup && lookup.isEvolved;
         }).map((e) =>
-            `<option value="${esc(e)}"${build.reliquaryEvoWeapon === e ? " selected" : ""}>${esc(Utils.resolveName(e))}</option>`
+            `<option value="${esc(e)}"${build.grantEvo === e ? " selected" : ""}>${esc(Utils.resolveName(e))}</option>`
         ).join("");
 
         grantsBox.innerHTML =
@@ -468,7 +468,7 @@ function render() {
     const anyGrantActive = d.hasArcheotech || d.hasReliquary || d.hasExotic;
     const wExtras = (anyGrantActive ? `<span class="pill" data-tone="grant">+Free Choice</span>` : "") +
         (d.bonusW.length ? `<span class="pill" data-tone="stage">+${d.bonusW.length} Stage</span>` : "");
-    const wCount = (build.weapons || []).length + ((d.hasArcheotech || d.hasExotic) && build.grantBaseWeapon ? 1 : 0) + (d.hasReliquary && build.reliquaryEvoWeapon ? 1 : 0);
+    const wCount = (build.weapons || []).length + ((d.hasArcheotech || d.hasExotic) && build.grantBase ? 1 : 0) + (d.hasReliquary && build.grantEvo ? 1 : 0);
     document.getElementById("weapons-meta").innerHTML = renderSlotBar(wCount, CONFIG.SLOTS.MAX_WEAPONS, wExtras);
 
     document.getElementById("weapons-grid").innerHTML = d.weaponTiles.length
@@ -604,10 +604,10 @@ appEl.addEventListener("change", (e) => {
         selectMap(e.target.value);
         render();
     } else if (id === "grant-base") {
-        updateBuild({ grantBaseWeapon: e.target.value });
+        updateBuild({ grantBase: e.target.value });
         render();
     } else if (id === "reliquary-evo") {
-        updateBuild({ reliquaryEvoWeapon: e.target.value });
+        updateBuild({ grantEvo: e.target.value });
         render();
     }
 });

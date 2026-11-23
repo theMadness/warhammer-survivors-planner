@@ -87,8 +87,8 @@ export const WEAPONS = {
     pm: { name: "Purgator Mirabilis", description: "Gift of Fidelis. Righteous missile salvos. Collecting coins increases next volley.", type: "gift", universe: "40k" },
     dm: { name: "Deathstrike Missile", description: "Evolved Storm Eagle Rocket. Annihilates enemies, accumulates bonus XP.", type: "evol", universe: "40k" },
     // ── 40K Special Grants ──
-    at: { name: "Archeotech", description: "Ancient technology. Grants a free evolved weapon slot.", type: "grant_base", passive: null, evolution: "rl", universe: "40k" },
-    rl: { name: "Reliquary", description: "Evolved Archeotech. A powerful relic weapon chosen from available evolutions.", type: "grant_evol", universe: "40k" },
+    at: { name: "Archeotech", description: "Ancient technology. Grants a free evolved weapon slot.", type: "grant", passive: null, evolution: "rl", universe: "40k" },
+    rl: { name: "Reliquary", description: "Evolved Archeotech. A powerful relic weapon chosen from available evolutions.", type: "grant_evolved", universe: "40k" },
     // ── AoS Base Weapons ──
     ta: { name: "Tempest Axes", description: "Makes a series of horizontal slashes at increasing distance.", type: "base", passive: "sa", evolution: "wa", universe: "aos" },
     bp: { name: "Brace of Pistols", description: "Shoots dual bursts of smoky bullets at the nearest enemy.", type: "base", passive: "bd", evolution: "dp", universe: "aos" },
@@ -125,8 +125,8 @@ export const WEAPONS = {
     gr: { name: "Ghost of Rhea", description: "Gift of Rope & Grapnel. Summons the Ghost of Rhea to charge forward and explode.", type: "gift", universe: "aos" },
     wl: { name: "Warding Lantern", description: "Evolved Mystical Ward. When all wards are depleted, releases a radiant explosion which can spread Burning.", type: "evol", universe: "aos" },
     // ── AoS Special Grants ──
-    ex: { name: "Exotic Weaponry", description: "Exotic weaponry. Choose any unlocked base weapon.", type: "grant_base", passive: null, evolution: "ap", universe: "aos" },
-    ap: { name: "Artefacts of Power", description: "Evolved Exotic Weaponry. A powerful artefact weapon chosen from available evolutions.", type: "grant_evol", universe: "aos" },
+    ex: { name: "Exotic Weaponry", description: "Exotic weaponry. Choose any unlocked base weapon.", type: "grant", passive: null, evolution: "ap", universe: "aos" },
+    ap: { name: "Artefacts of Power", description: "Evolved Exotic Weaponry. A powerful artefact weapon chosen from available evolutions.", type: "grant_evolved", universe: "aos" },
     // ── Shared / Hobby Weapons ──
     no: { name: "Nuln Oil", description: "Paint pots that splash enemies with corrosive liquid.", type: "base", passive: "hg", evolution: "me", universe: "shared" },
     me: { name: "Mordant Earth", description: "Evolved Nuln Oil. Paint pots that create a damaging puddle on the ground.", type: "evol", universe: "shared" },

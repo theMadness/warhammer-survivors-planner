@@ -53,7 +53,7 @@ export function hydrateGameData() {
         const stages = raw.stages.map(({name, weapons, passives, note, enemies, endboss}) => ({ name, weapons, passives, note, enemies, endboss }));
         const weapons = Object.entries(WEAPONS)
             .filter(([, w]) => w.universe === uKey || w.universe === "shared")
-            .filter(([, w]) => w.type === "base" || w.type === "grant_base")
+            .filter(([, w]) => w.type === "base" || w.type === "grant")
             .map(([id, w]) => {
             const evoData = w.evolution ? (WEAPONS[w.evolution] ?? {}) : {};
             const secondEvo = evoData.evolution ? { name: evoData.evolution, passive: evoData.passive ?? null } : null;
@@ -63,8 +63,8 @@ export function hydrateGameData() {
                 evolution: w.evolution ?? null,
                 type: w.type,
                 description: w.description ?? null,
-                hasEvoTile: w.type !== "grant_base",
-                isSlotFreeGrant: w.type === "grant_base",
+                hasEvoTile: w.type !== "grant",
+                isGrantBase: w.type === "grant",
                 secondEvolution: secondEvo
             };
         });
@@ -135,9 +135,9 @@ export const emptyBuild = () => ({
     map: null,
     weapons: [],
     passives: [],
-    freeGrantUnsealed: false,
-    grantBaseWeapon: "",
-    reliquaryEvoWeapon: ""
+    grantUnlocked: false,
+    grantBase: "",
+    grantEvo: ""
 });
 
 export function encodeBuildHash(universe, build) {
@@ -148,9 +148,9 @@ export function encodeBuildHash(universe, build) {
             m: build.map || "",
             w: (build.weapons || []).map((w) => w.name),
             p: build.passives || [],
-            fg: Boolean(build.freeGrantUnsealed),
-            gw: build.grantBaseWeapon || "",
-            rw: build.reliquaryEvoWeapon || ""
+            gu: Boolean(build.grantUnlocked),
+            gb: build.grantBase || "",
+            re: build.grantEvo || ""
         };
         const bytes = new TextEncoder().encode(JSON.stringify(payload));
         let bin = "";
@@ -189,7 +189,7 @@ export function decodeBuildInput(raw) {
             if (weapons.length >= CONFIG.SLOTS.MAX_WEAPONS || weapons.some((w) => w.name === wName)) return;
             if (checkStage && bonusW.has(wName)) return;
             const wObj = uData.weaponLookup.get(wName);
-            if (wObj && !wObj.isSlotFreeGrant) weapons.push(wObj);
+            if (wObj && !wObj.isGrantBase) weapons.push(wObj);
         };
         (charObj ? charObj.weapons : []).forEach((w) => addWeapon(w, false));
         if (Array.isArray(parsed.w)) parsed.w.forEach((w) => addWeapon(w, true));
@@ -203,8 +203,8 @@ export function decodeBuildInput(raw) {
             }
         }
 
-        const validBase = typeof parsed.gw === "string" && uData.weapons.some((w) => !w.isSlotFreeGrant && w.name === parsed.gw) ? parsed.gw : "";
-        const validEvo = typeof parsed.rw === "string" && uData.allEvos.includes(parsed.rw) && (() => { const l = uData.weaponLookup.get(parsed.rw); return l && l.isEvolved; })() ? parsed.rw : "";
+        const validBase = typeof parsed.gb === "string" && uData.weapons.some((w) => !w.isGrantBase && w.name === parsed.gb) ? parsed.gb : "";
+        const validEvo = typeof parsed.re === "string" && uData.allEvos.includes(parsed.re) && (() => { const l = uData.weaponLookup.get(parsed.re); return l && l.isEvolved; })() ? parsed.re : "";
 
         return {
             universe,
@@ -213,9 +213,9 @@ export function decodeBuildInput(raw) {
                 map: stageObj ? stageObj.name : null,
                 weapons,
                 passives,
-                freeGrantUnsealed: Boolean(parsed.fg),
-                grantBaseWeapon: validBase,
-                reliquaryEvoWeapon: validEvo
+                grantUnlocked: Boolean(parsed.gu),
+                grantBase: validBase,
+                grantEvo: validEvo
             }
         };
     } catch {
@@ -237,9 +237,9 @@ export function computeSynergyMatrix(activeWeapons, activeWeaponSet, activePassi
     const missingPassive = [];
     const missingWeapon = [];
 
-    if (hasReliquary && build.reliquaryEvoWeapon) {
+    if (hasReliquary && build.grantEvo) {
         const bypassWeapon = universe === "aos" ? "ap" : "rl";
-        ready.push({ weapon: bypassWeapon, passive: "Bypasses Prerequisites", evolution: build.reliquaryEvoWeapon, isBypass: true });
+        ready.push({ weapon: bypassWeapon, passive: "Bypasses Prerequisites", evolution: build.grantEvo, isBypass: true });
     }
 
     for (const w of activeWeapons) {
@@ -281,10 +281,10 @@ export function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, 
     const tiles = [];
 
     for (const w of uData.weapons) {
-        if (w.isSlotFreeGrant) {
+        if (w.isGrantBase) {
             const isAuto = (w.name === "at" && grantType === CONFIG.FLAG_TYPES.ARCHEOTECH) || (w.name === "ex" && grantType === CONFIG.FLAG_TYPES.EXOTIC);
-            const isActive = isAuto || build.freeGrantUnsealed;
-            const grantEffectiveCount = (build.weapons || []).length + ((hasArcheotech || hasExotic) && build.grantBaseWeapon ? 1 : 0) + (hasReliquary && build.reliquaryEvoWeapon ? 1 : 0);
+            const isActive = isAuto || build.grantUnlocked;
+            const grantEffectiveCount = (build.weapons || []).length + ((hasArcheotech || hasExotic) && build.grantBase ? 1 : 0) + (hasReliquary && build.grantEvo ? 1 : 0);
             const isFull = grantEffectiveCount >= CONFIG.SLOTS.MAX_WEAPONS;
             const status = isAuto ? CONFIG.TILE_STATES.AUTO : isActive ? CONFIG.TILE_STATES.GRANT : isFull ? CONFIG.TILE_STATES.SEALED : CONFIG.TILE_STATES.DISABLED;
             const isDisabled = status === CONFIG.TILE_STATES.DISABLED;
@@ -325,9 +325,9 @@ export function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, 
 
         const isAuto = lockedSet.has(w.name);
         const isStage = bonusW.includes(w.name);
-        const isGrant = build.grantBaseWeapon === w.name;
+        const isGrant = build.grantBase === w.name;
         const isSelected = !isAuto && ((build.weapons || []).some((bw) => bw.name === w.name) || isGrant);
-        const effectiveCount = (build.weapons || []).length + ((hasArcheotech || hasExotic) && build.grantBaseWeapon ? 1 : 0) + (hasReliquary && build.reliquaryEvoWeapon ? 1 : 0);
+        const effectiveCount = (build.weapons || []).length + ((hasArcheotech || hasExotic) && build.grantBase ? 1 : 0) + (hasReliquary && build.grantEvo ? 1 : 0);
         const isFull = effectiveCount >= CONFIG.SLOTS.MAX_WEAPONS;
         const status = isAuto ? CONFIG.TILE_STATES.AUTO : isStage ? CONFIG.TILE_STATES.STAGE : isGrant ? CONFIG.TILE_STATES.GRANT : isSelected ? CONFIG.TILE_STATES.SELECTED : isFull ? CONFIG.TILE_STATES.SEALED : "";
         const isSealed = status === CONFIG.TILE_STATES.SEALED;
@@ -352,7 +352,7 @@ export function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, 
         if (w.hasEvoTile && w.evolution) {
             const evoLookup = uData.weaponLookup.get(w.evolution);
             const evoCharLocked = lockedSet.has(w.evolution);
-            const relBypass = build.reliquaryEvoWeapon === w.evolution;
+            const relBypass = build.grantEvo === w.evolution;
             if (evoCharLocked) {
                 const evoStart = uData.weaponLookup.get(w.evolution);
                 const evoReady = !evoStart?.passive || readyWeapons.has(w.evolution);
@@ -389,7 +389,7 @@ export function buildWeaponTiles(uData, build, lockedSet, bonusW, readyWeapons, 
                 const secondEvoName = w.secondEvolution.name;
                 const secondEvoLookup = uData.weaponLookup.get(secondEvoName);
                 const secondEvoCharLocked = lockedSet.has(secondEvoName);
-                const secondRelBypass = build.reliquaryEvoWeapon === secondEvoName;
+                const secondRelBypass = build.grantEvo === secondEvoName;
                 if (secondEvoCharLocked) {
                     tiles.push({
                         kind: "base", id: `w:${secondEvoName}`, name: secondEvoName,
@@ -467,7 +467,7 @@ export function buildPassiveTiles(uData, build, bonusP, neededPassives, readyWea
 
 /**
  * Compute the new weapons array when selecting a character.
- * Returns { weapons, grantBaseWeapon, reliquaryEvoWeapon }
+ * Returns { weapons, grantBase, grantEvo }
  */
 export function computeCharacterSelection(uData, build, charName) {
     const oldChar = uData.charMap.get(build.character);
@@ -478,25 +478,25 @@ export function computeCharacterSelection(uData, build, charName) {
         return {
             character: null,
             weapons: (build.weapons || []).filter((w) => !oldLocked.has(w.name)),
-            grantBaseWeapon: build.freeGrantUnsealed ? build.grantBaseWeapon : "",
-            reliquaryEvoWeapon: build.freeGrantUnsealed ? build.reliquaryEvoWeapon : ""
+            grantBase: build.grantUnlocked ? build.grantBase : "",
+            grantEvo: build.grantUnlocked ? build.grantEvo : ""
         };
     }
 
-    const newLockedObjs = nextChar.weapons.map((w) => uData.weaponLookup.get(w)).filter((w) => w && !w.isSlotFreeGrant);
+    const newLockedObjs = nextChar.weapons.map((w) => uData.weaponLookup.get(w)).filter((w) => w && !w.isGrantBase);
     const newLockedSet = new Set(newLockedObjs.map((w) => w.name));
     let kept = (build.weapons || []).filter((w) => !oldLocked.has(w.name) && !newLockedSet.has(w.name));
     const maxExtra = Math.max(0, CONFIG.SLOTS.MAX_WEAPONS - newLockedObjs.length);
     if (kept.length > maxExtra) kept = kept.slice(0, maxExtra);
 
-    const willHaveGrant = nextChar.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || nextChar.grantType === CONFIG.FLAG_TYPES.EXOTIC || build.freeGrantUnsealed;
-    const willHaveRel = nextChar.grantType === CONFIG.FLAG_TYPES.RELIQUARY || build.freeGrantUnsealed;
+    const willHaveGrant = nextChar.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || nextChar.grantType === CONFIG.FLAG_TYPES.EXOTIC || build.grantUnlocked;
+    const willHaveRel = nextChar.grantType === CONFIG.FLAG_TYPES.RELIQUARY || build.grantUnlocked;
 
     return {
         character: nextChar.name,
         weapons: [...newLockedObjs, ...kept],
-        grantBaseWeapon: willHaveGrant ? build.grantBaseWeapon : "",
-        reliquaryEvoWeapon: willHaveRel ? build.reliquaryEvoWeapon : ""
+        grantBase: willHaveGrant ? build.grantBase : "",
+        grantEvo: willHaveRel ? build.grantEvo : ""
     };
 }
 
@@ -525,7 +525,7 @@ export function computeMapSelection(uData, build, mapName) {
 export function canToggleWeapon(uData, build, wName) {
     const wObj = uData.weaponLookup.get(wName);
     if (!wObj) return { canToggle: false, action: null };
-    if (wObj.isSlotFreeGrant) return { canToggle: false, action: null };
+    if (wObj.isGrantBase) return { canToggle: false, action: null };
 
     const charObj = uData.charMap.get(build.character);
     const stageObj = uData.stageMap.get(build.map);
@@ -557,11 +557,11 @@ export function canTogglePassive(uData, build, pName) {
 export function getEffectiveWeaponCount(uData, build) {
     const charObj = uData.charMap.get(build.character);
     const grantType = charObj ? charObj.grantType : null;
-    const hasArcheotech = grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.freeGrantUnsealed;
-    const hasExotic = grantType === CONFIG.FLAG_TYPES.EXOTIC || build.freeGrantUnsealed;
-    const hasReliquary = grantType === CONFIG.FLAG_TYPES.RELIQUARY || build.freeGrantUnsealed;
-    const hasGrant = (hasArcheotech || hasExotic) && build.grantBaseWeapon;
-    const hasRelGrant = hasReliquary && build.reliquaryEvoWeapon;
+    const hasArcheotech = grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.grantUnlocked;
+    const hasExotic = grantType === CONFIG.FLAG_TYPES.EXOTIC || build.grantUnlocked;
+    const hasReliquary = grantType === CONFIG.FLAG_TYPES.RELIQUARY || build.grantUnlocked;
+    const hasGrant = (hasArcheotech || hasExotic) && build.grantBase;
+    const hasRelGrant = hasReliquary && build.grantEvo;
     return (build.weapons || []).length + (hasGrant ? 1 : 0) + (hasRelGrant ? 1 : 0);
 }
 

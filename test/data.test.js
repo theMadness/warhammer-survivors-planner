@@ -70,16 +70,16 @@ describe('hydrateGameData', () => {
       expect(cs.passive).toBe('tm');
       expect(cs.evolution).toBe('ec');
       expect(cs.hasEvoTile).toBe(true);
-      expect(cs.isSlotFreeGrant).toBe(false);
+      expect(cs.isGrantBase).toBe(false);
     });
 
     it('marks grant weapons correctly', () => {
       const at = DATA['40k'].weaponLookup.get('at');
-      expect(at.isSlotFreeGrant).toBe(true);
+      expect(at.isGrantBase).toBe(true);
       expect(at.hasEvoTile).toBe(false);
 
       const ex = DATA['aos'].weaponLookup.get('ex');
-      expect(ex.isSlotFreeGrant).toBe(true);
+      expect(ex.isGrantBase).toBe(true);
     });
 
     it('creates evolution entries in weaponLookup', () => {
@@ -151,9 +151,9 @@ describe('type field', () => {
     expect(WEAPONS.d6.type).toBe('base');
   });
 
-  it('grant base weapons have type grant_base', () => {
-    expect(WEAPONS.at.type).toBe('grant_base');
-    expect(WEAPONS.ex.type).toBe('grant_base');
+  it('grant base weapons have type grant', () => {
+    expect(WEAPONS.at.type).toBe('grant');
+    expect(WEAPONS.ex.type).toBe('grant');
   });
 
   it('regular evolved weapons have type evol', () => {
@@ -174,9 +174,9 @@ describe('type field', () => {
     expect(WEAPONS.gr.type).toBe('gift');
   });
 
-  it('grant evolved weapons have type grant_evol', () => {
-    expect(WEAPONS.rl.type).toBe('grant_evol');
-    expect(WEAPONS.ap.type).toBe('grant_evol');
+  it('grant evolved weapons have type grant_evolved', () => {
+    expect(WEAPONS.rl.type).toBe('grant_evolved');
+    expect(WEAPONS.ap.type).toBe('grant_evolved');
   });
 });
 

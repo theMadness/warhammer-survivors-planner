@@ -8,9 +8,9 @@ describe('emptyBuild', () => {
     expect(build.map).toBeNull();
     expect(build.weapons).toEqual([]);
     expect(build.passives).toEqual([]);
-    expect(build.freeGrantUnsealed).toBe(false);
-    expect(build.grantBaseWeapon).toBe('');
-    expect(build.reliquaryEvoWeapon).toBe('');
+    expect(build.grantUnlocked).toBe(false);
+    expect(build.grantBase).toBe('');
+    expect(build.grantEvo).toBe('');
   });
 });
 
@@ -34,9 +34,9 @@ describe('encodeBuildHash / decodeBuildInput round-trip', () => {
       map: '',
       weapons: [DATA['40k'].weaponLookup.get('lg'), DATA['40k'].weaponLookup.get('bg')],
       passives: ['wd', 'gn'],
-      freeGrantUnsealed: false,
-      grantBaseWeapon: '',
-      reliquaryEvoWeapon: ''
+      grantUnlocked: false,
+      grantBase: '',
+      grantEvo: ''
     };
     const hash = encodeBuildHash('40k', build);
     const decoded = decodeBuildInput(hash);
@@ -53,9 +53,9 @@ describe('encodeBuildHash / decodeBuildInput round-trip', () => {
       map: 'The Great Parch',
       weapons: [DATA['aos'].weaponLookup.get('bp')],
       passives: ['wd'],
-      freeGrantUnsealed: false,
-      grantBaseWeapon: '',
-      reliquaryEvoWeapon: ''
+      grantUnlocked: false,
+      grantBase: '',
+      grantEvo: ''
     };
     const hash = encodeBuildHash('aos', build);
     const decoded = decodeBuildInput(hash);
@@ -71,9 +71,9 @@ describe('encodeBuildHash / decodeBuildInput round-trip', () => {
       map: '',
       weapons: [],
       passives: [],
-      freeGrantUnsealed: false,
-      grantBaseWeapon: '',
-      reliquaryEvoWeapon: ''
+      grantUnlocked: false,
+      grantBase: '',
+      grantEvo: ''
     };
     const hash = encodeBuildHash('40k', build);
     const fullUrl = `https://example.com/planner#${hash}`;
@@ -97,9 +97,9 @@ describe('encodeBuildHash / decodeBuildInput round-trip', () => {
       map: 'Imperial Bastion',
       weapons: [DATA['40k'].weaponLookup.get('no')],
       passives: [],
-      freeGrantUnsealed: false,
-      grantBaseWeapon: '',
-      reliquaryEvoWeapon: ''
+      grantUnlocked: false,
+      grantBase: '',
+      grantEvo: ''
     };
     const hash = encodeBuildHash('40k', build);
     const decoded = decodeBuildInput(hash);
@@ -116,9 +116,9 @@ describe('encodeBuildHash / decodeBuildInput round-trip', () => {
       map: 'Imperial Bastion',
       weapons: [],
       passives: ['hg', 'wd'],
-      freeGrantUnsealed: false,
-      grantBaseWeapon: '',
-      reliquaryEvoWeapon: ''
+      grantUnlocked: false,
+      grantBase: '',
+      grantEvo: ''
     };
     const hash = encodeBuildHash('40k', build);
     const decoded = decodeBuildInput(hash);
@@ -141,9 +141,9 @@ describe('encodeBuildHash / decodeBuildInput round-trip', () => {
         DATA['40k'].weaponLookup.get('wb') // 7th weapon — exceeds limit
       ],
       passives: [],
-      freeGrantUnsealed: false,
-      grantBaseWeapon: '',
-      reliquaryEvoWeapon: ''
+      grantUnlocked: false,
+      grantBase: '',
+      grantEvo: ''
     };
     const hash = encodeBuildHash('40k', build);
     const decoded = decodeBuildInput(hash);
@@ -157,9 +157,9 @@ describe('encodeBuildHash / decodeBuildInput round-trip', () => {
       map: '',
       weapons: [],
       passives: ['wd', 'gn', 'gl', 'bd', 'lgs', 'bt', 'tm'], // 7 passives — exceeds limit
-      freeGrantUnsealed: false,
-      grantBaseWeapon: '',
-      reliquaryEvoWeapon: ''
+      grantUnlocked: false,
+      grantBase: '',
+      grantEvo: ''
     };
     const hash = encodeBuildHash('40k', build);
     const decoded = decodeBuildInput(hash);
@@ -167,68 +167,68 @@ describe('encodeBuildHash / decodeBuildInput round-trip', () => {
     expect(decoded.build.passives.length).toBeLessThanOrEqual(CONFIG.SLOTS.MAX_PASSIVES);
   });
 
-  it('validates grantBaseWeapon', () => {
+  it('validates grantBase', () => {
     const build = {
       character: '',
       map: '',
       weapons: [],
       passives: [],
-      freeGrantUnsealed: true,
-      grantBaseWeapon: 'cs',
-      reliquaryEvoWeapon: ''
+      grantUnlocked: true,
+      grantBase: 'cs',
+      grantEvo: ''
     };
     const hash = encodeBuildHash('40k', build);
     const decoded = decodeBuildInput(hash);
 
-    expect(decoded.build.grantBaseWeapon).toBe('cs');
+    expect(decoded.build.grantBase).toBe('cs');
   });
 
-  it('rejects invalid grantBaseWeapon', () => {
+  it('rejects invalid grantBase', () => {
     const build = {
       character: '',
       map: '',
       weapons: [],
       passives: [],
-      freeGrantUnsealed: true,
-      grantBaseWeapon: 'nonexistent',
-      reliquaryEvoWeapon: ''
+      grantUnlocked: true,
+      grantBase: 'nonexistent',
+      grantEvo: ''
     };
     const hash = encodeBuildHash('40k', build);
     const decoded = decodeBuildInput(hash);
 
-    expect(decoded.build.grantBaseWeapon).toBe('');
+    expect(decoded.build.grantBase).toBe('');
   });
 
-  it('validates reliquaryEvoWeapon', () => {
+  it('validates grantEvo', () => {
     const build = {
       character: '',
       map: '',
       weapons: [],
       passives: [],
-      freeGrantUnsealed: true,
-      grantBaseWeapon: '',
-      reliquaryEvoWeapon: 'ec' // Eviscerator Chainsword — a valid evolved weapon
+      grantUnlocked: true,
+      grantBase: '',
+      grantEvo: 'ec' // Eviscerator Chainsword — a valid evolved weapon
     };
     const hash = encodeBuildHash('40k', build);
     const decoded = decodeBuildInput(hash);
 
-    expect(decoded.build.reliquaryEvoWeapon).toBe('ec');
+    expect(decoded.build.grantEvo).toBe('ec');
   });
 
-  it('rejects gift evolutions as reliquaryEvoWeapon', () => {
+  it('rejects gift evolutions as grantEvo', () => {
     // Gift evolutions (isGift=true, isEvolved=false) should be rejected
     const build = {
       character: '',
       map: '',
       weapons: [],
       passives: [],
-      freeGrantUnsealed: true,
-      grantBaseWeapon: '',
-      reliquaryEvoWeapon: 'vg' // Voice of the God-King — a gift evolution
+      grantUnlocked: true,
+      grantBase: '',
+      grantEvo: 'vg' // Voice of the God-King — a gift evolution
     };
     const hash = encodeBuildHash('aos', build);
     const decoded = decodeBuildInput(hash);
 
-    expect(decoded.build.reliquaryEvoWeapon).toBe('');
+    expect(decoded.build.grantEvo).toBe('');
   });
 });

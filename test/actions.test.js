@@ -136,17 +136,17 @@ describe('computeCharacterSelection', () => {
 
   it('clears grant weapons for non-grant characters', () => {
     const build = emptyBuild();
-    build.grantBaseWeapon = 'cs';
+    build.grantBase = 'cs';
     const result = computeCharacterSelection(uData40k, build, 'Malum Caedo');
-    expect(result.grantBaseWeapon).toBe('');
+    expect(result.grantBase).toBe('');
   });
 
   it('preserves grant weapons for grant characters', () => {
     const build = emptyBuild();
-    build.grantBaseWeapon = 'cs';
-    build.freeGrantUnsealed = true;
+    build.grantBase = 'cs';
+    build.grantUnlocked = true;
     const result = computeCharacterSelection(uData40k, build, 'Malum Caedo');
-    expect(result.grantBaseWeapon).toBe('cs');
+    expect(result.grantBase).toBe('cs');
   });
 
   it('handles character with multiple locked weapons', () => {
@@ -270,14 +270,14 @@ describe('getEffectiveWeaponCount', () => {
   it('returns 1 when Brokk is selected with a grant base weapon and no other weapons', () => {
     const build = emptyBuild();
     build.character = "Lord-Magnate Brokk Grungsson";
-    build.grantBaseWeapon = 'ta'; // picks Tempest Axes as grant weapon
+    build.grantBase = 'ta'; // picks Tempest Axes as grant weapon
     expect(getEffectiveWeaponCount(uDataAos, build)).toBe(1);
   });
 
   it('returns 2 when Brokk has grant weapon plus 1 regular weapon', () => {
     const build = emptyBuild();
     build.character = "Lord-Magnate Brokk Grungsson";
-    build.grantBaseWeapon = 'ta';
+    build.grantBase = 'ta';
     build.weapons = [uDataAos.weaponLookup.get('sw')];
     expect(getEffectiveWeaponCount(uDataAos, build)).toBe(2);
   });
@@ -285,42 +285,42 @@ describe('getEffectiveWeaponCount', () => {
   it('returns 0 when Brokk is selected but no grant base weapon chosen yet', () => {
     const build = emptyBuild();
     build.character = "Lord-Magnate Brokk Grungsson";
-    build.grantBaseWeapon = '';
+    build.grantBase = '';
     expect(getEffectiveWeaponCount(uDataAos, build)).toBe(0);
   });
 
   it('includes grant weapon for 40k Archeotech character', () => {
     const build = emptyBuild();
     build.character = 'Technoarcheologist Daedalosus'; // has Archeotech grant
-    build.grantBaseWeapon = 'lg';
+    build.grantBase = 'lg';
     expect(getEffectiveWeaponCount(uData40k, build)).toBe(1);
   });
 
-  it('includes grant weapon when freeGrantUnsealed is true', () => {
+  it('includes grant weapon when grantUnlocked is true', () => {
     const build = emptyBuild();
-    build.freeGrantUnsealed = true;
-    build.grantBaseWeapon = 'ta';
+    build.grantUnlocked = true;
+    build.grantBase = 'ta';
     expect(getEffectiveWeaponCount(uDataAos, build)).toBe(1);
   });
 
   it('does not count grant weapon for non-grant characters', () => {
     const build = emptyBuild();
     build.character = 'Gotrek Gurnisson'; // not a grant character
-    build.grantBaseWeapon = 'ta';
+    build.grantBase = 'ta';
     expect(getEffectiveWeaponCount(uDataAos, build)).toBe(0);
   });
 
   it('returns 1 when Drekki (AOS reliquary) selects a reliquary evolved weapon', () => {
     const build = emptyBuild();
     build.character = 'Drekki Flynt'; // has Reliquary grant
-    build.reliquaryEvoWeapon = 'ta'; // picks an evolved weapon via reliquary
+    build.grantEvo = 'ta'; // picks an evolved weapon via reliquary
     expect(getEffectiveWeaponCount(uDataAos, build)).toBe(1);
   });
 
   it('returns 2 when Drekki has reliquary weapon plus 1 regular weapon', () => {
     const build = emptyBuild();
     build.character = 'Drekki Flynt';
-    build.reliquaryEvoWeapon = 'ta';
+    build.grantEvo = 'ta';
     build.weapons = [uDataAos.weaponLookup.get('sw')];
     expect(getEffectiveWeaponCount(uDataAos, build)).toBe(2);
   });
@@ -328,36 +328,36 @@ describe('getEffectiveWeaponCount', () => {
   it('returns 0 when Drekki is selected but no reliquary weapon chosen yet', () => {
     const build = emptyBuild();
     build.character = 'Drekki Flynt';
-    build.reliquaryEvoWeapon = '';
+    build.grantEvo = '';
     expect(getEffectiveWeaponCount(uDataAos, build)).toBe(0);
   });
 
   it('returns 1 when Balphamus (40k reliquary) selects a reliquary evolved weapon', () => {
     const build = emptyBuild();
     build.character = 'Balphamus Vaulk'; // has Reliquary grant
-    build.reliquaryEvoWeapon = 'lg';
+    build.grantEvo = 'lg';
     expect(getEffectiveWeaponCount(uData40k, build)).toBe(1);
   });
 
   it('returns 2 when Balphamus has reliquary weapon plus 1 regular weapon', () => {
     const build = emptyBuild();
     build.character = 'Balphamus Vaulk';
-    build.reliquaryEvoWeapon = 'lg';
+    build.grantEvo = 'lg';
     build.weapons = [uData40k.weaponLookup.get('cs')];
     expect(getEffectiveWeaponCount(uData40k, build)).toBe(2);
   });
 
-  it('includes reliquary weapon when freeGrantUnsealed is true', () => {
+  it('includes reliquary weapon when grantUnlocked is true', () => {
     const build = emptyBuild();
-    build.freeGrantUnsealed = true;
-    build.reliquaryEvoWeapon = 'ta';
+    build.grantUnlocked = true;
+    build.grantEvo = 'ta';
     expect(getEffectiveWeaponCount(uDataAos, build)).toBe(1);
   });
 
   it('does not count reliquary weapon for non-reliquary characters', () => {
     const build = emptyBuild();
     build.character = 'Gotrek Gurnisson'; // not a reliquary character
-    build.reliquaryEvoWeapon = 'ta';
+    build.grantEvo = 'ta';
     expect(getEffectiveWeaponCount(uDataAos, build)).toBe(0);
   });
 });

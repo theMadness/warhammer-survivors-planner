@@ -11,8 +11,8 @@ describe('buildWeaponTiles', () => {
     const lockedSet = new Set(charObj ? charObj.weapons : []);
     const bonusW = stageObj ? stageObj.weapons : [];
     const grantType = charObj ? charObj.grantType : null;
-    const hasArcheotech = universe === '40k' && (grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.freeGrantUnsealed);
-    const hasExotic = universe === 'aos' && (grantType === CONFIG.FLAG_TYPES.EXOTIC || build.freeGrantUnsealed);
+    const hasArcheotech = universe === '40k' && (grantType === CONFIG.FLAG_TYPES.ARCHEOTECH || build.grantUnlocked);
+    const hasExotic = universe === 'aos' && (grantType === CONFIG.FLAG_TYPES.EXOTIC || build.grantUnlocked);
     const hasReliquary = grantType === CONFIG.FLAG_TYPES.RELIQUARY;
 
     const activeWeapons = [...(build.weapons || [])];

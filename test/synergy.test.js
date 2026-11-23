@@ -100,7 +100,7 @@ describe('computeSynergyMatrix', () => {
 
   it('handles reliquary bypass', () => {
     const build = emptyBuild();
-    build.reliquaryEvoWeapon = 'ec';
+    build.grantEvo = 'ec';
     const activeWeapons = [];
     const activeWeaponSet = new Set();
     const activePassives = new Set();
@@ -115,7 +115,7 @@ describe('computeSynergyMatrix', () => {
 
   it('handles reliquary bypass in AOS (Artefacts of Power)', () => {
     const build = emptyBuild();
-    build.reliquaryEvoWeapon = 'wa';
+    build.grantEvo = 'wa';
     const activeWeapons = [];
     const activeWeaponSet = new Set();
     const activePassives = new Set();
