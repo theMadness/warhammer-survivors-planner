@@ -1043,13 +1043,11 @@ function render() {
     }
 
     const charCallout = document.getElementById("char-callout");
-    charCallout.innerHTML = charObj ? `<div class="callout" data-tone="char">` +
-        `<div class="between char-callout-wrap">` +
+    charCallout.innerHTML = charObj ? `<div class="callout char-callout" data-tone="char">` +
+        (charObj.passive ? `<div class="char-passive-desc">${esc(charObj.passive)}</div>` : "") +
         (charObj && charObj.weapons && charObj.weapons.length
-            ? `<span class="row-sm locked-label">${svg("lock", 14)}<span>Locked ${charObj.weapons.length > 1 ? "Weapons" : "Weapon"}:</span></span><div class="row-wrap">${charObj.weapons.map((wId) => `<span class="pill" data-tone="char">${esc(Utils.resolveName(wId))}</span>`).join("")}</div>`
+            ? `<div class="row-wrap char-locked-icons">${charObj.weapons.map((wId) => Utils.spriteHtml(wId)).join("")}</div>`
             : `<span class="row-sm grant-label">${svg("wand", 14)}<span>${charObj.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH ? "Starts with Archeotech + Reliquary (0 Weapon Slots Used)" : charObj.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "Starts with Reliquary (Free Evolved Weapon • 0 Slots Used)" : "Starts with Exotic Weaponry (Free Weapon Choice • 0 Slots Used)"}</span></span>`) +
-        `</div>` +
-        (charObj.passive ? `<div class="trait-box"><strong class="trait-label">Trait:</strong>${esc(charObj.passive)}</div>` : "") +
         `</div>` : "";
 
     const grantsBox = document.getElementById("grants-box");
