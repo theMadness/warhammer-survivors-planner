@@ -33,10 +33,10 @@ export {
    1b. UTILITY NAMESPACE
    ========================================================================== */
 export const Utils = {
-    /** Escapes HTML special characters */
+    /** @param {unknown} s @returns {string} Escaped HTML text. */
     esc: (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
 
-    /** Resolves a short ID to its full display name (weapon, passive, boss, or enemy) */
+    /** @param {string} id @returns {string} Display name for a known ID, or the ID itself. */
     resolveName: (id) => WEAPONS[id]?.name || PASSIVES[id]?.name || BOSS_IDS[id] || ENEMY_IDS[id] || id
 };
 
@@ -44,17 +44,131 @@ export const Utils = {
    3. STATE & URL SERIALIZATION
    ========================================================================== */
 
+/** @typedef {"40k"|"aos"} UniverseKey */
+/** @typedef {(typeof WEAPONS)[string]} Weapon */
+/** @typedef {(typeof PASSIVES)[string]} Passive */
+/** @typedef {(typeof CHARACTERS)[string]} Character */
+/** @typedef {(typeof STAGES)[string]} Stage */
+
+/** A selected weapon stored in a build, with the fields needed by readiness logic. */
+/**
+ * @typedef {Object} WeaponSelection
+ * @property {string} name - Weapon short ID.
+ * @property {string|null} [passive] - Passive short ID required for its evolution.
+ * @property {string|null} [evolution] - Evolved weapon short ID.
+ * @property {string} type - Weapon category copied from the data table.
+ * @property {string|null} [description] - Optional display description.
+ * @property {boolean} [isGrantBase] - Whether this selection represents a grant slot.
+ * @property {boolean} [isEvolved] - Whether this selection is an evolved weapon.
+ */
+
+/** Current planner selection for one universe. */
 /**
  * @typedef {Object} Build
  * @property {string|null} character - Selected character short ID, or null.
  * @property {string|null} map - Selected stage/map short ID, or null.
- * @property {string[]} weapons - Manually selected weapons.
- * @property {string[]} passives - Selected passive names.
+ * @property {WeaponSelection[]} weapons - Manually selected weapon records.
+ * @property {string[]} passives - Manually selected passive short IDs.
  * @property {boolean} grantUnlocked - Whether grant items are unlocked.
- * @property {string} grantBase - Selected grant base weapon name.
- * @property {string} grantEvo - Selected grant evolved weapon name.
+ * @property {string} grantBase - Selected grant base weapon short ID, or an empty string.
+ * @property {string} grantEvo - Selected grant evolution short ID, or an empty string.
  */
 
+/** Fields changed by a selection action; omitted fields remain unchanged. */
+/** @typedef {Partial<Build>} BuildPatch */
+
+/** Result of decoding a share URL or build hash. */
+/**
+ * @typedef {Object} DecodedBuild
+ * @property {UniverseKey} universe - Universe encoded by the share data.
+ * @property {Build} build - Validated build restored from the share data.
+ */
+
+/** Result of checking whether an item can be toggled. */
+/**
+ * @typedef {Object} ToggleAvailability
+ * @property {boolean} canToggle - Whether the requested change is allowed.
+ * @property {"add"|"remove"|null} action - Change to apply, or null when unavailable.
+ */
+
+/** Character lookup pair returned by the character filter. */
+/** @typedef {[string, Character]} CharacterEntry */
+
+/** Item availability and evolution state for the current build. */
+/**
+ * @typedef {Object} BuildReadinessReport
+ * @property {Object} items - Grouped weapon and passive IDs by their current role.
+ * @property {string[]} items.manualActive - IDs selected directly in the planner.
+ * @property {string[]} items.charActive - IDs granted by the selected character.
+ * @property {string[]} items.stageActive - IDs provided by the selected stage.
+ * @property {string[]} items.upgradedActive - IDs represented by completed evolutions.
+ * @property {string[]} items.evolvedBases - Base weapon IDs consumed by non-gift evolutions.
+ * @property {string[]} items.available - IDs that may still be selected under slot limits.
+ * @property {string[]} upgradeableWeapons - Active weapons missing a required passive.
+ * @property {number} weaponsUsed - Number of occupied weapon slots.
+ * @property {number} passivesUsed - Number of occupied passive slots.
+ * @property {{covered: string[], missing: string[]}} bane - Bane weapon coverage for the selected stage's endbosses.
+ * @property {string[]} upgradesReadyForWeapons - Equipped passive IDs with no matching active weapon.
+ */
+
+/** A bane-weapon row for a selected stage. */
+/**
+ * @typedef {Object} BaneListEntry
+ * @property {string} weaponId - Bane weapon short ID.
+ * @property {string} bossId - Endboss short ID this weapon counters.
+ * @property {boolean} selected - Whether the weapon or its evolution is active.
+ */
+
+/** Visual status flags derived for a weapon or passive grid tile. */
+/**
+ * @typedef {Object} ItemTileData
+ * @property {"weapon"|"passive"|"evolution"} kind - Tile category used by the renderer.
+ * @property {string} state - Tile state token from CONFIG.TILE_STATES.
+ * @property {string} tag - Optional short status label.
+ * @property {string} tagPos - Optional label position.
+ * @property {string} tagShape - Optional label shape.
+ * @property {boolean} waxSeal - Whether to display the sealed-item mark.
+ * @property {boolean} evoLock - Whether the evolution is locked.
+ * @property {boolean} evoReady - Whether its evolution is ready.
+ * @property {boolean} synergized - Whether it completes or starts a synergy.
+ * @property {boolean} full - Whether the relevant selection limit is full.
+ * @property {boolean} brackets - Whether tile brackets are shown.
+ * @property {boolean} needsUpgrade - Whether an upgrade component is missing.
+ * @property {boolean} disabled - Whether the tile cannot be interacted with.
+ * @property {boolean} isGift - Whether this weapon is a gift.
+ * @property {boolean} isEvolved - Whether this weapon is an evolution.
+ */
+
+/** A weapon/passive/evolution combination rendered by the synergy matrix. */
+/**
+ * @typedef {Object} SynergyRecipe
+ * @property {string} weapon - Base weapon short ID.
+ * @property {string|null} passive - Required passive short ID, or null for a direct upgrade.
+ * @property {string} evolution - Resulting weapon short ID.
+ * @property {"paired"|"direct"} kind - Recipe component pattern.
+ * @property {string[]} composition - Ordered IDs making up the recipe.
+ * @property {string[]} missing - Missing ingredient kinds, if any.
+ * @property {{weapon: boolean, passive: boolean, evolution: boolean}} owned - Whether each recipe item is active.
+ * @property {boolean} canAdd - Whether the missing ingredient fits in its slot.
+ */
+
+/** Complete and incomplete evolution recipes. */
+/**
+ * @typedef {Object} SynergyMatrixData
+ * @property {SynergyRecipe[]} complete - Recipes whose evolution is already active.
+ * @property {SynergyRecipe[]} missingPassive - Active weapons missing their passive.
+ * @property {SynergyRecipe[]} missingWeapon - Equipped passives missing a weapon.
+ */
+
+/** Compatibility representation returned by getSynergyMatrixData. */
+/**
+ * @typedef {Object} LegacySynergyMatrixData
+ * @property {string[]} ready - Ready evolution IDs.
+ * @property {{weapon: string, passive: string|null, evolution: string}[]} missingPassive - Recipes missing a passive.
+ * @property {{weapon: string, passive: string|null, evolution: string}[]} missingWeapon - Recipes missing a weapon.
+ */
+
+/** @returns {Build} A fresh build with no selections. */
 export const emptyBuild = () => ({
     character: null,
     map: null,
@@ -65,6 +179,7 @@ export const emptyBuild = () => ({
     grantEvo: ""
 });
 
+/** @param {UniverseKey} universe @param {Build} build @returns {string} URL fragment value, or an empty string if serialization fails. */
 export const encodeBuildHash = (universe, build) => {
     try {
         const payload = {
@@ -86,6 +201,7 @@ export const encodeBuildHash = (universe, build) => {
     }
 };
 
+/** @param {unknown} raw Full URL, hash, or build fragment to decode. @returns {DecodedBuild|null} Validated build data, or null when input is invalid. */
 export const decodeBuildInput = raw => {
     try {
         if (!raw || typeof raw !== "string") return null;
@@ -201,8 +317,11 @@ export const decodeBuildInput = raw => {
    ========================================================================== */
 
 /**
- * Compute the new weapons array when selecting a character.
- * Returns { weapons, grantBase, grantEvo }
+ * Compute the build fields changed when selecting a character.
+ * @param {UniverseKey} universe Universe to select the character in.
+ * @param {Build} build Current build state.
+ * @param {string|null} charKey Character short ID, or null to clear the selection.
+ * @returns {BuildPatch} Character and weapon fields to merge into the build.
  */
 export const computeCharacterSelection = (universe, build, charKey) => {
     const oldChar = build.character ? (CHARACTERS[build.character] || null) : null;
@@ -243,8 +362,11 @@ export const computeCharacterSelection = (universe, build, charKey) => {
 };
 
 /**
- * Compute the new build when selecting a map.
- * Returns { map, weapons, passives }
+ * Compute the build fields changed when selecting a stage.
+ * @param {UniverseKey} universe Universe containing the stage.
+ * @param {Build} build Current build state.
+ * @param {string|null} mapKey Stage short ID, or null to clear the selection.
+ * @returns {BuildPatch} Stage and affected weapon/passive fields to merge into the build.
  */
 export const computeMapSelection = (universe, build, mapKey) => {
     if (!mapKey) return { map: null };
@@ -261,8 +383,12 @@ export const computeMapSelection = (universe, build, mapKey) => {
 };
 
 /**
- * Check if an item (weapon or passive) can be toggled.
- * Returns { canToggle, action: 'add' | 'remove' | null }
+ * Check whether a weapon or passive can be selected or removed.
+ * @param {"weapon"|"passive"} type Item category.
+ * @param {string} id Item short ID.
+ * @param {Build} build Current build state.
+ * @param {BuildReadinessReport} readiness Derived slot and availability state.
+ * @returns {ToggleAvailability} Whether the change is permitted and the action to apply.
  */
 export const canToggleItem = (type, id, build, readiness) => {
     // type: "weapon" or "passive"
@@ -287,7 +413,12 @@ export const canToggleItem = (type, id, build, readiness) => {
 };
 
 /**
- * Compute the build fields changed by toggling an item, or null when it cannot be toggled.
+ * Compute the partial build update for toggling an item.
+ * @param {"weapon"|"passive"} type Item category.
+ * @param {string} id Item short ID.
+ * @param {Build} build Current build state.
+ * @param {BuildReadinessReport} readiness Derived slot and availability state.
+ * @returns {BuildPatch|null} Fields to merge into the build, or null when the change is unavailable.
  */
 export const computeToggleItemPatch = (type, id, build, readiness) => {
     const { canToggle, action } = canToggleItem(type, id, build, readiness);
@@ -319,7 +450,11 @@ export const computeToggleItemPatch = (type, id, build, readiness) => {
 };
 
 /**
- * Filter characters by query string. Returns an array of [key, char] tuples.
+ * Filter characters by universe, display name, passive text, or starting weapon.
+ * @param {UniverseKey} universe Universe to search.
+ * @param {string} query User-entered search text.
+ * @param {string|null} selectedCharKey Currently selected character ID, if any.
+ * @returns {CharacterEntry[]} Matching character IDs and records.
  */
 export const getFilteredChars = (universe, query, selectedCharKey) => {
     const q = query.trim().toLowerCase();
@@ -345,34 +480,13 @@ export const getFilteredChars = (universe, query, selectedCharKey) => {
    ========================================================================== */
 
 /**
- * @typedef {Object} BuildReadinessReport
- * @property {Object} items - Classification of all weapons and passives in the universe.
- * @property {string[]} items.manualActive - Item IDs the user manually selected (weapons + passives from `build.weapons` and `build.passives`).
- * @property {string[]} items.charActive - Item IDs granted by the selected character (locked weapons, grant base, grant evolution).
- * @property {string[]} items.stageActive - Item IDs provided as stage bonuses (bonus weapons + bonus passives from the selected map).
- * @property {string[]} upgradeableWeapons - Weapon IDs that are active but missing their required passive, so the evolution is not yet ready.
- * @property {string[]} items.upgradedActive - Item IDs that are fully evolved: a weapon whose base is active and passive equipped, or a passive equipped with a matching active weapon.
- * @property {string[]} items.evolvedBases - Active base weapon IDs consumed by a non-gift evolution.
- * @property {string[]} items.available - Item IDs that are not active and can still be selected (slot limit not reached).
- * @property {number} weaponsUsed - Number of weapon slots currently used (0 to 6), counting manually selected weapons excluding grant-type items.
- * @property {number} passivesUsed - Number of passive slots currently used (0 to 6), counting manually selected passives excluding grant-type items.
- * @property {Object} bane - Bane weapon coverage for the selected stage's endboss.
- * @property {string[]} bane.covered - Bane weapon IDs that are evolution-ready (base active + passive equipped), meaning the boss weakness is covered.
- * @property {string[]} bane.missing - Bane weapon IDs that are not yet evolution-ready, meaning the boss weakness is not covered.
- * @property {string[]} upgradesReadyForWeapons - Equipped passive IDs with no matching active weapon.
- */
-
-/**
- * Computes a Build Readiness Report from the current build state.
- * Returns a structured summary of item readiness, bane coverage,
- * and untapped synergies.
- *
+ * Compute item availability, occupied slots, completed evolutions, and bane coverage.
  * @param {Build} build - The current build state (character, map, weapons, passives, etc.)
- * @param {string} universe - The universe key ("40k" or "aos")
+ * @param {UniverseKey} universe - The universe key.
  * @returns {BuildReadinessReport} Build readiness report
  */
 const computeBuildReadiness = (build, universe) => {
-    /** @var BuildReadinessReport state */
+    /** @type {BuildReadinessReport} */
     const state = {
         items: {
             manualActive: [],
@@ -484,6 +598,11 @@ const computeBuildReadiness = (build, universe) => {
 
 /**
  * Derive bane weapon rows for a stage, including manual selections and ready evolutions.
+ * @param {Build} build Current build state.
+ * @param {Stage|null} stage Selected stage, or null when no stage is selected.
+ * @param {BuildReadinessReport} readiness Derived item readiness.
+ * @param {Record<string, Weapon>} [weapons] Weapon lookup to use instead of the shared table.
+ * @returns {BaneListEntry[]} Bane weapon rows for the stage's endbosses.
  */
 export const deriveBaneListData = (build, stage, readiness, weapons = WEAPONS) => {
     if (!stage || !stage.endboss) return [];
@@ -504,7 +623,13 @@ export const deriveBaneListData = (build, stage, readiness, weapons = WEAPONS) =
 export default computeBuildReadiness
 
 /**
- * Derives display state for one grid item from the build readiness report.
+ * Derive grid display state for a weapon or passive.
+ * @param {"weapon"|"passive"} type Item category.
+ * @param {string} id Item short ID.
+ * @param {BuildReadinessReport} readiness Derived item readiness.
+ * @param {Record<string, Weapon>} [weapons] Weapon lookup to use instead of the shared table.
+ * @param {Record<string, Passive>} [passives] Passive lookup to use instead of the shared table.
+ * @returns {ItemTileData|null} Tile state, or null if the ID is unknown.
  */
 export const deriveItemTileData = (type, id, readiness, weapons = WEAPONS, passives = PASSIVES) => {
     const item = type === 'weapon' ? weapons[id] : type === 'passive' ? passives[id] : null;
@@ -628,7 +753,14 @@ export const deriveItemTileData = (type, id, readiness, weapons = WEAPONS, passi
 };
 
 /**
- * Derives complete and partial evolution recipes for the synergy matrix.
+ * Derive complete and partial evolution recipes for the synergy matrix.
+ * @param {Object} options Inputs used to derive the matrix.
+ * @param {Build} [options.build] Current build state, when available.
+ * @param {BuildReadinessReport} options.readiness Derived item readiness.
+ * @param {UniverseKey} [options.universe] Universe used to filter candidate weapons.
+ * @param {Record<string, Weapon>} [options.weapons] Weapon lookup to use instead of the shared table.
+ * @param {Record<string, Passive>} [options.passives] Passive lookup to use instead of the shared table.
+ * @returns {SynergyMatrixData} Complete recipes and suggestions for missing ingredients.
  */
 export const deriveSynergyMatrixData = ({ build, readiness, universe, weapons = WEAPONS, passives = PASSIVES }) => {
     const manualWeapons = new Set((build?.weapons || []).map((weapon) => typeof weapon === 'string' ? weapon : weapon.name));
@@ -687,7 +819,10 @@ export const deriveSynergyMatrixData = ({ build, readiness, universe, weapons = 
 };
 
 /**
- * Legacy matrix shape retained for callers that only need evolution IDs.
+ * Return the legacy synergy matrix shape for callers that only need evolution IDs.
+ * @param {BuildReadinessReport} readiness Derived item readiness.
+ * @param {UniverseKey} universe Universe used to filter candidate weapons.
+ * @returns {LegacySynergyMatrixData} Ready evolution IDs and incomplete recipe ingredients.
  */
 export const getSynergyMatrixData = (readiness, universe) => {
     const matrix = deriveSynergyMatrixData({ readiness, universe });
@@ -707,8 +842,8 @@ export const getSynergyMatrixData = (readiness, universe) => {
  * Pure function — takes readiness data and returns filtered IDs.
  *
  * @param {string[]} ids - The full list of item IDs to filter (e.g., allWeaponsOrder or passives list)
- * @param {string} filter - The active filter tab: "all", "base", "upgrades", or "sealed"
- * @param {string} searchQuery - Lowercased search query string (may be empty)
+ * @param {"all"|"base"|"upgrades"|"sealed"} filter - The active filter tab.
+ * @param {string} searchQuery - Lowercased search query string (may be empty).
  * @param {BuildReadinessReport} readiness - The build readiness report
  * @param {boolean} isWeapon - True if filtering weapons, false if filtering passives
  * @returns {string[]} Filtered list of item IDs

@@ -7,6 +7,17 @@
 /* ==========================================================================
    0. CONFIGURATION
    ========================================================================== */
+/** Application limits, UI tokens, and URL defaults. */
+/**
+ * @typedef {Object} PlannerConfig
+ * @property {{MAX_WEAPONS: number, MAX_PASSIVES: number}} SLOTS Selection limits.
+ * @property {{COLUMNS: number}} GRID Grid layout dimensions.
+ * @property {UniverseKey[]} UNIVERSES Supported universe keys.
+ * @property {Record<string, string>} TILE_STATES Tile status tokens.
+ * @property {{DEFAULT_SITES: string}} URLS Default hosted planner URLs.
+ */
+
+/** @type {PlannerConfig} */
 export const CONFIG = {
     SLOTS: {
         MAX_WEAPONS: 6,
@@ -32,6 +43,9 @@ export const CONFIG = {
     },
 };
 
+/** @typedef {"40k" | "aos"} UniverseKey */
+/** @typedef {UniverseKey | "shared"} DataUniverse */
+
 /* ==========================================================================
    1a. UNIFIED WEAPON LOOKUP TABLE
    All weapon data in a single structured object keyed by short ID.
@@ -42,10 +56,10 @@ export const CONFIG = {
  * @typedef {Object} Weapon
  * @property {string} name - Display name of the weapon.
  * @property {string} description - Flavor text describing the weapon.
- * @property {string} type - Weapon type: "base", "evol", "gift", "grant", or "grant_evolved".
+ * @property {"base" | "evol" | "gift" | "grant" | "grant_evolved"} type - Weapon category.
  * @property {string|null} [passive] - Passive ID required for evolution, or null.
  * @property {string} [evolution] - Short ID of the evolved weapon.
- * @property {string} universe - Universe key: "40k", "aos", or "shared".
+ * @property {DataUniverse} universe - Universe this weapon belongs to.
  * @property {string} [baneOf] - Boss ID this weapon is bane of.
  */
 
@@ -142,7 +156,7 @@ export const WEAPONS = {
  * @typedef {Object} Passive
  * @property {string} name - Display name of the passive.
  * @property {string} description - Flavor text describing the passive effect.
- * @property {string} universe - Universe key: "40k", "aos", or "shared".
+ * @property {DataUniverse} universe - Universe this passive belongs to.
  */
 
 /** @type {Record<string, Passive>} */
@@ -177,6 +191,7 @@ export const PASSIVES = {
 /* ==========================================================================
    1c. DERIVED LOOKUPS
    ========================================================================== */
+/** @type {Record<string, string>} Boss short IDs mapped to display names. */
 export const BOSS_IDS = {
     // 40K bosses
     norn: "Norn Emissary",
@@ -192,6 +207,7 @@ export const BOSS_IDS = {
     random: "Random",
 };
 
+/** @type {Record<string, string>} Enemy faction short IDs mapped to display names. */
 export const ENEMY_IDS = {
     // 40K factions
     tyr: "Tyranids",
@@ -214,7 +230,8 @@ export const ENEMY_IDS = {
  * @property {string} name - Character display name.
  * @property {string[]} weapons - Starting weapon short IDs.
  * @property {string} passive - Character passive ability description.
- * @property {string} universe - Universe key: "40k" or "aos".
+ * @property {UniverseKey} universe - Universe this character belongs to.
+ * @property {string} [grantType] - Grant-item category used by the character.
  * @property {boolean} [alt] - Whether this is an alternate version of a character.
  */
 
@@ -223,9 +240,9 @@ export const ENEMY_IDS = {
  * @property {string} name - Stage display name.
  * @property {string[]} weapons - Bonus weapon short IDs dropped on this stage.
  * @property {string[]} passives - Passive IDs available on this stage.
- * @property {string} enemies - Enemy faction ID for this stage.
- * @property {string} endboss - Boss ID for the stage endboss.
- * @property {string} universe - Universe key: "40k" or "aos".
+ * @property {string | (string | string[])[]} enemies - Enemy faction ID or IDs for this stage.
+ * @property {string | string[]} endboss - Boss ID or IDs for the stage endboss.
+ * @property {UniverseKey} universe - Universe this stage belongs to.
  * @property {string} [note] - Optional note about stage mechanics.
  */
 
@@ -315,7 +332,7 @@ export const STAGES = {
  * @property {string[]} passives - All passive IDs in this universe.
  */
 
-/** @type {Record<string, GameDataEntry>} */
+/** @type {Record<UniverseKey, GameDataEntry>} */
 export const GAME_DATA = {
     "40k": {
         label: "Warhammer 40,000",

@@ -24,6 +24,71 @@ import computeBuildReadiness, {
     WEAPONS
 } from './core.js';
 
+/** @typedef {"40k"|"aos"} UniverseKey */
+
+/** Build data persisted independently for each universe. */
+/**
+ * @typedef {Object} AppBuild
+ * @property {string|null} character Selected character ID, or null.
+ * @property {string|null} map Selected stage ID, or null.
+ * @property {{name: string, passive: string|null, evolution: string|null, type: string, description?: string|null, isGrantBase?: boolean, isEvolved?: boolean}[]} weapons Manually selected weapon records.
+ * @property {string[]} passives Manually selected passive IDs.
+ * @property {boolean} grantUnlocked Whether grant items are unlocked.
+ * @property {string} grantBase Selected grant base weapon ID, or an empty string.
+ * @property {string} grantEvo Selected grant evolution ID, or an empty string.
+ */
+
+/** Planner UI state, including the build for each universe. */
+/**
+ * @typedef {Object} PlannerState
+ * @property {UniverseKey} universe Currently active universe.
+ * @property {Record<UniverseKey, AppBuild>} builds Per-universe build selections.
+ * @property {string} charQuery Character search text.
+ * @property {boolean} charOpen Whether the character dropdown is open.
+ * @property {number} charHighlight Highlighted character index.
+ * @property {string} gridSearch Item-grid search text.
+ * @property {"all"|"base"|"upgrades"|"sealed"} gridFilter Active item-grid filter.
+ * @property {InspectorItem|null} inspected Currently inspected grid tile.
+ * @property {string} publicSiteUrl Hosted planner URL used when sharing.
+ * @property {boolean} shareOpen Whether the share dialog is open.
+ * @property {boolean} copied Whether the share URL was copied successfully.
+ * @property {string} importText User-provided URL or build hash.
+ * @property {string} importError Validation error for the import field.
+ */
+
+/** A tile augmented with display-only data used by the inspector and renderer. */
+/**
+ * @typedef {Object} InspectorItem
+ * @property {string} id Namespaced grid tile ID.
+ * @property {string} name Item short ID.
+ * @property {string} detail Description shown in the inspector.
+ * @property {"weapon"|"passive"|"evolution"} kind Tile category.
+ * @property {string} state Current tile state token.
+ * @property {string} tag Tile status label.
+ * @property {string} tagPos Tile status label position.
+ * @property {string} tagShape Tile status label shape.
+ * @property {string} [status] Current item status token.
+ * @property {string} [evoState] Current evolution status token.
+ * @property {string} [passiveName] Required passive display name.
+ * @property {boolean} evoReady Whether its evolution is ready.
+ * @property {boolean} needsUpgrade Whether an ingredient is missing.
+ * @property {boolean} synergized Whether it participates in a synergy.
+ * @property {boolean} disabled Whether the tile is disabled.
+ * @property {boolean} waxSeal Whether the sealed-item mark is displayed.
+ * @property {boolean} evoLock Whether the evolution is locked.
+ * @property {boolean} full Whether the relevant selection limit is full.
+ * @property {boolean} brackets Whether tile brackets are displayed.
+ */
+
+/** Recipe fields used by the synergy row renderer. */
+/**
+ * @typedef {Object} AppSynergyRecipe
+ * @property {string} weapon Base weapon short ID.
+ * @property {string|null} passive Required passive short ID, or null for a direct upgrade.
+ * @property {string} evolution Resulting weapon short ID.
+ * @property {{weapon: boolean, passive: boolean, evolution: boolean}} owned Whether each item is active.
+ */
+
 /* ==========================================================================
   1. SVG ICONS
   ========================================================================== */
@@ -40,9 +105,11 @@ const ICONS = {
 };
 
 // Extend Utils with SVG and sprite helpers (DOM-specific, not in core)
+/** @param {string} name Icon key. @param {number} [size] Icon width and height in pixels. @param {number} [sw] Stroke width. @returns {string} SVG markup for the named icon. */
 const svg = (name, size = 14, sw = 2) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">${ICONS[name] || ""}</svg>`;
 
+/** @param {string} id Weapon, passive, boss, or enemy short ID. @returns {string} Accessible sprite markup. */
 const spriteHtml = (id) => {
     const fullName = Utils.resolveName(id);
     const hasIcon = WEAPONS[id] || PASSIVES[id];
@@ -65,6 +132,7 @@ const isGoogleSites = (() => {
     return h.includes("googleusercontent.com") || h.includes("atari-embeds") || window.self !== window.top;
 })();
 
+/** @returns {string} The saved hosted URL or an appropriate default URL. */
 const resolveInitialUrl = () => {
     try {
         const saved = localStorage.getItem("ws_planner_site_url");
@@ -74,6 +142,7 @@ const resolveInitialUrl = () => {
 };
 
 const initDecoded = decodeBuildInput(location.hash);
+/** @type {PlannerState} */
 const state = {
     universe: initDecoded ? initDecoded.universe : "40k",
     builds: {
@@ -93,42 +162,46 @@ const state = {
     importError: ""
 };
 
+/** @returns {AppBuild} Build for the currently active universe. */
 const currentBuild = () => state.builds[state.universe];
+/** @param {Partial<AppBuild>} patch Fields to merge into the active build. @returns {AppBuild} The updated build. */
 const updateBuild = (patch) => Object.assign(state.builds[state.universe], patch);
 
 // Global readiness report — updated on each render via computeDerived()
+/** @type {ReturnType<typeof computeBuildReadiness>|null} */
 let readiness = null;
 
 /* ==========================================================================
   3. MUTATIONS & ACTIONS (DOM-aware wrappers around core pure functions)
   ========================================================================== */
+/** @param {string|null} charKey Character ID to select, or null to clear. @returns {void} */
 const selectCharacter = charKey => {
-    const build = currentBuild();
-    const result = computeCharacterSelection(state.universe, build, charKey);
-    updateBuild(result);
+    updateBuild(computeCharacterSelection(state.universe, currentBuild(), charKey));
     state.charQuery = charKey ? (CHARACTERS[charKey] || {}).name || "" : "";
     state.charOpen = false;
 };
 
+/** @param {string|null} mapKey Stage ID to select, or null to clear. @returns {void} */
 const selectMap = mapKey => {
     if (!mapKey) return updateBuild({ map: null });
-    const build = currentBuild();
-    const result = computeMapSelection(state.universe, build, mapKey);
-    updateBuild(result);
+    updateBuild(computeMapSelection(state.universe, currentBuild(), mapKey));
 };
 
+/** @param {string} wName Weapon short ID to toggle. @returns {void} */
 const toggleWeapon = wName => {
     const build = currentBuild();
     const patch = computeToggleItemPatch('weapon', wName, build, readiness);
     if (patch) updateBuild(patch);
 };
 
+/** @param {string} pName Passive short ID to toggle. @returns {void} */
 const togglePassive = pName => {
     const build = currentBuild();
     const patch = computeToggleItemPatch('passive', pName, build, readiness);
     if (patch) updateBuild(patch);
 };
 
+/** @param {string} url URL to copy. @returns {Promise<boolean>} Whether a copy attempt succeeded. */
 const copyShareUrl = async url => {
     try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -153,6 +226,7 @@ const copyShareUrl = async url => {
 /* ==========================================================================
   4. DERIVED STATE COMPUTATION
   ========================================================================== */
+/** Recompute the readiness model for the active build. @returns {void} */
 const computeDerived = () => {
     const u = state.universe;
     const build = currentBuild();
@@ -162,10 +236,14 @@ const computeDerived = () => {
 /* ==========================================================================
   5. UNIFIED RENDERING & DELEGATED DOM BINDING
   ========================================================================== */
+/** @type {HTMLElement|null} Root element receiving rendered markup. */
 const appEl = document.getElementById("app");
+/** @type {Map<string, InspectorItem>} Grid tile lookup used by the inspector. */
 let tileIndex = new Map();
+/** @type {UniverseKey|null} */
 let lastUniverseRendered = null;
 
+/** @param {InspectorItem} t Fully composed grid tile. @returns {string} Tile HTML. */
 const renderTile = t => {
     const isEvo = t.kind === "evolution";
     const tagEl = isEvo || t.disabled ? "div" : "button";
@@ -182,6 +260,13 @@ const renderTile = t => {
         `</${tagEl}>`;
 };
 
+/**
+ * Render a grid cell from its item ID and current readiness model.
+ * @param {"weapon"|"passive"} type Item category.
+ * @param {string} id Item short ID.
+ * @param {NonNullable<typeof readiness>} ctx Current build readiness.
+ * @returns {string|null} Cell markup, or null when the item cannot be resolved.
+ */
 const renderCell = (type, id, ctx) => {
     const item = type === "weapon" ? WEAPONS[id] : PASSIVES[id];
     const derived = deriveItemTileData(type, id, ctx);
@@ -197,6 +282,7 @@ const renderCell = (type, id, ctx) => {
     return renderTile(tile);
 };
 
+/** @param {InspectorItem|null} item Inspected item, or null for the empty state. @returns {string} Inspector HTML. */
 const renderInspector = item => {
     if (!item) {
         return `<p class="meta inspector-empty-msg">Click base weapons &amp; passives to toggle your <strong class="inspector-highlight-green">${CONFIG.SLOTS.MAX_WEAPONS}+${CONFIG.SLOTS.MAX_PASSIVES} slots</strong>. <strong class="inspector-highlight-cyan">Archeotech</strong>, <strong class="inspector-highlight-amber">Reliquary</strong> &amp; <strong class="inspector-highlight-cyan">Exotic Weaponry</strong> use <strong class="inspector-highlight-zinc">0 slots</strong>.</p>`;
@@ -229,9 +315,7 @@ const renderInspector = item => {
         `</div>`;
 };
 
-/**
- * Synergy matrix recipe row: weapon + passive = evolution, as sprites.
- */
+/** @param {AppSynergyRecipe} recipe Recipe to display. @returns {string} Recipe row HTML. */
 const renderEvoRow = recipe => {
     const slot = (id, owned) => `<span class="evo-slot"${owned ? ` data-owned="true"` : ""}>${spriteHtml(id)}</span>`;
     const formula = recipe.passive
@@ -243,13 +327,16 @@ const renderEvoRow = recipe => {
         `<span class="evo-op" aria-hidden="true">${recipe.passive ? "=" : "→"}</span>${slot(recipe.evolution, recipe.owned.evolution)}</div>`;
 };
 
+/** @param {number} count Occupied slots. @param {number} max Slot limit. @param {string} extras Additional inline markup. @returns {string} Slot meter HTML. */
 const renderSlotBar = (count, max, extras) => {
     const pct = Math.round((count / max) * 100);
     return `<span class="slot-bar"><div class="slot-bar-track"></div><div class="slot-bar-fill" style="width:${pct}%"></div><span class="slot-bar-label">${count}/${max}</span></span>` + extras;
 };
 
+/** @param {AppSynergyRecipe} recipe Completed recipe to display. @returns {string} Completed recipe card HTML. */
 const renderSuccessfulUpgrade = (recipe) => `<div class="matrix-card" data-state="ready">${renderEvoRow(recipe)}</div>`;
 
+/** Render the current build, derived models, and controls into the application root. @returns {void} */
 const render = () => {
     computeDerived();
 
