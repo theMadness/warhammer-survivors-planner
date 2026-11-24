@@ -37,10 +37,7 @@ export const Utils = {
     esc: (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
 
     /** Resolves a short ID to its full display name (weapon, passive, boss, or enemy) */
-    resolveName: (id) => WEAPONS[id]?.name || PASSIVES[id]?.name || BOSS_IDS[id] || ENEMY_IDS[id] || id,
-
-    /** Find if an item is somehow active in the readiness logic */
-    availableAnyhow: (readiness, itemId) => [readiness.items.manualActive, readiness.items.stageActive, readiness.items.charActive, readiness.items.upgradedActive].find(list => list.find(i => i === itemId)),
+    resolveName: (id) => WEAPONS[id]?.name || PASSIVES[id]?.name || BOSS_IDS[id] || ENEMY_IDS[id] || id
 };
 
 /* ==========================================================================

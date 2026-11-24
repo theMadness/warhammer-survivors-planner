@@ -125,7 +125,7 @@ const toggleWeapon = wName => {
         updateBuild({ weapons: (build.weapons || []).filter((w) => w.name !== wName) });
     } else {
         const wObj = WEAPONS[wName];
-        updateBuild({ weapons: [...(build.weapons || []), { name: wName, passive: wObj?.passive ?? null, evolution: wObj?.evolution ?? null, type: wObj?.type ?? "base", description: wObj?.description ?? null, hasEvoTile: true, isGrantBase: false }] });
+        updateBuild({ weapons: [...(build.weapons || []), { name: wName, passive: wObj?.passive ?? null, evolution: wObj?.evolution ?? null, type: wObj?.type ?? "base", description: wObj?.description ?? null }] });
     }
 };
 
@@ -207,9 +207,8 @@ const renderTile = t => {
     const tagHtml = t.tag
         ? `<span class="tile-tag"${t.tagPos ? ` data-pos="${t.tagPos}"` : ""}${t.tagShape ? ` data-shape="${t.tagShape}"` : ""}>${t.tag === "✓" ? svg("check", 10, 3.5) : esc(t.tag)}</span>`
         : "";
-    const giftClass = t.isGift ? " tile-gift" : t.isEvolved ? " tile-evolved" : "";
 
-    return `<${tagEl} class="tile${giftClass}" data-tile-id="${esc(t.id)}" data-state="${t.state}" data-brackets="${t.brackets ? "true" : "false"}"${t.evoReady ? ` data-evo-ready="true"` : ""}${t.full ? ` data-full="true"` : ""} ${actionAttr} title="${esc(`${Utils.resolveName(t.name)} — ${t.detail}`)}">` +
+    return `<${tagEl} class="tile" data-tile-id="${esc(t.id)}" data-state="${t.state}" data-brackets="${t.brackets ? "true" : "false"}"${t.evoReady ? ` data-evo-ready="true"` : ""}${t.full ? ` data-full="true"` : ""} ${actionAttr} title="${esc(`${Utils.resolveName(t.name)} — ${t.detail}`)}">` +
         (t.waxSeal ? "seal" : "") +
         `<div class="tile-sprite">${spriteHtml(t.name)}</div>` +
         (t.evoLock ? `<span class="evo-lock">${svg("lock", 10)}</span>` : "") +
@@ -265,13 +264,6 @@ const renderInspector = item => {
 };
 
 /**
- * Check if a passive ID has an associated icon/sprite.
- * @param {string} id - The passive short ID.
- * @returns {boolean} True if the passive has a sprite icon.
- */
-const hasPassiveIcon = (id) => PASSIVES[id] !== undefined;
-
-/**
  * Synergy matrix recipe row: weapon + passive = evolution, as sprites.
  */
 const renderEvoRow = recipe => {
@@ -312,8 +304,6 @@ const render = () => {
     const bonusW = selectedStage ? selectedStage.weapons : [];
     const bonusP = selectedStage ? selectedStage.passives : [];
     const baneList = computeBaneListInline(build, selectedStage, readiness);
-    console.debug(readiness);
-
     appEl.dataset.universe = state.universe;
     appEl.style.setProperty("--grid-cols", CONFIG.GRID.COLUMNS);
     document.getElementById("universe-label").textContent = raw.label;
