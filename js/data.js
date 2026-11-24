@@ -19,6 +19,7 @@ export const CONFIG = {
     TILE_STATES: {
         AUTO: "auto",
         SELECTED: "selected",
+        EVOLVED: "evolved",
         STAGE: "stage",
         SYNERGY: "synergy",
         SEALED: "sealed",

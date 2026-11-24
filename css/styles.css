@@ -1301,6 +1301,17 @@ div.tile {
     --t-filter: brightness(1.1);
 }
 
+.tile[data-state="evolved"] {
+    --t-bg: #171717;
+    --t-bd: #71717a;
+    --t-bd-hover: #a1a1aa;
+    --t-inset: #3f3f46;
+    --t-glow: 0 0 8px rgba(161, 161, 170, 0.18);
+    --t-bar: linear-gradient(to bottom, #27272a 0 25%, #3f3f46 25% 50%, #71717a 50% 75%, #a1a1aa 75% 100%);
+    --t-tag-bg: #a1a1aa;
+    --t-filter: brightness(0.7) grayscale(0.75);
+}
+
 .tile[data-state="stage"] {
     --t-bg: #101820;
     --t-bd: #38bdf8;

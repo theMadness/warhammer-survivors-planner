@@ -38,6 +38,9 @@ export const Utils = {
 
     /** Resolves a short ID to its full display name (weapon, passive, boss, or enemy) */
     resolveName: (id) => WEAPONS[id]?.name || PASSIVES[id]?.name || BOSS_IDS[id] || ENEMY_IDS[id] || id,
+
+    /** Find if an item is somehow active in the readiness logic */
+    availableAnyhow: (readiness, itemId) => [readiness.items.manualActive, readiness.items.stageActive, readiness.items.charActive, readiness.items.upgradedActive].find(list => list.find(i => i === itemId)),
 };
 
 /* ==========================================================================
@@ -320,13 +323,14 @@ export function getFilteredChars(universe, query, selectedCharKey) {
  * @property {string[]} items.stageActive - Item IDs provided as stage bonuses (bonus weapons + bonus passives from the selected map).
  * @property {string[]} upgradeableWeapons - Weapon IDs that are active but missing their required passive, so the evolution is not yet ready.
  * @property {string[]} items.upgradedActive - Item IDs that are fully evolved: a weapon whose base is active and passive equipped, or a passive equipped with a matching active weapon.
+ * @property {string[]} items.evolvedBases - Active base weapon IDs consumed by a non-gift evolution.
  * @property {string[]} items.available - Item IDs that are not active and can still be selected (slot limit not reached).
  * @property {number} weaponsUsed - Number of weapon slots currently used (0 to 6), counting manually selected weapons excluding grant-type items.
  * @property {number} passivesUsed - Number of passive slots currently used (0 to 6), counting manually selected passives excluding grant-type items.
  * @property {Object} bane - Bane weapon coverage for the selected stage's endboss.
  * @property {string[]} bane.covered - Bane weapon IDs that are evolution-ready (base active + passive equipped), meaning the boss weakness is covered.
  * @property {string[]} bane.missing - Bane weapon IDs that are not yet evolution-ready, meaning the boss weakness is not covered.
- * @property {string[]} upgradesReadyForWeapons - Passive IDs that are equipped and have a matching active weapon, meaning selecting that weapon would complete an evolution.
+ * @property {string[]} upgradesReadyForWeapons - Equipped passive IDs with no matching active weapon.
  */
 
 /**
@@ -346,6 +350,7 @@ export function computeBuildReadiness(build, universe) {
             charActive: [],
             stageActive: [],
             upgradedActive: [],
+            evolvedBases: [],
             available: []
         },
         weaponsUsed: 0,
@@ -396,9 +401,19 @@ export function computeBuildReadiness(build, universe) {
 
     for(const w of allWeapons) {
         const weapon = WEAPONS[w];
-        if (weapon.passive !== undefined) {
+        if (weapon.passive === null) {
+            if (weapon.type !== 'grant' && weapon.evolution) {
+                state.items.upgradedActive.push(weapon.evolution);
+                if (WEAPONS[weapon.evolution]?.type !== 'gift' && !state.items.evolvedBases.includes(w)) {
+                    state.items.evolvedBases.push(w);
+                }
+            }
+        } else if (weapon.passive !== undefined) {
             if (allPassives.includes(weapon.passive)) {
                 state.items.upgradedActive.push(weapon.evolution);
+                if (WEAPONS[weapon.evolution]?.type !== 'gift' && !state.items.evolvedBases.includes(w)) {
+                    state.items.evolvedBases.push(w);
+                }
                 // But what about second evolution?
                 if (WEAPONS[weapon.evolution].passive !== undefined) {
                     if (allPassives.includes(WEAPONS[weapon.evolution].passive)) {
@@ -436,6 +451,29 @@ export function computeBuildReadiness(build, universe) {
     }
 
     return state;
+}
+
+/**
+ * Prepares the synergy matrix rows from a build readiness report.
+ * @param {BuildReadinessReport} readiness - The current build readiness report.
+ * @returns {{ready: string[], missingPassive: {weapon: string, passive: string, evolution: string}[], missingWeapon: {weapon: string, passive: string, evolution: string}[]}}
+ */
+export function getSynergyMatrixData(readiness, universe) {
+    const ready = [...new Set(readiness.items.upgradedActive)];
+    const missingPassive = [...new Set(readiness.upgradeableWeapons)]
+        .map((weapon) => ({
+            weapon,
+            passive: WEAPONS[weapon]?.passive,
+            evolution: WEAPONS[weapon]?.evolution
+        }))
+        .filter(({ passive, evolution }) => passive && evolution);
+    const missingWeapon = [...new Set(readiness.upgradesReadyForWeapons || [])]
+        .flatMap((passive) => Object.entries(WEAPONS)
+            .filter(([weapon, data]) => data.passive === passive && data.evolution &&
+                (!universe || data.universe === universe || data.universe === 'shared'))
+            .map(([weapon, data]) => ({ weapon, passive, evolution: data.evolution })));
+
+    return { ready, missingPassive, missingWeapon };
 }
 
 /* ==========================================================================
