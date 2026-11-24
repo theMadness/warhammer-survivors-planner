@@ -21,6 +21,7 @@
   "homepage": "https://github.com/theMadness/warhammer-survivors-planner#readme",
   "devDependencies": {
     "jsdom": "^31.0.1",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.1",
+    "prettier": "^3.10.1"
   }
 }

@@ -1,9 +1,9 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
     globals: false,
-    environment: 'jsdom',
-    include: ['test/**/*.test.js'],
+    environment: "jsdom",
+    include: ["test/**/*.test.js"],
   },
 });
