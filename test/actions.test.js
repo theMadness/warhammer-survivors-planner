@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { canToggleItem, computeCharacterSelection, computeMapSelection, getFilteredChars, computeBuildReadiness, GAME_DATA, WEAPONS, CONFIG, emptyBuild } from '../js/core.js';
+import { canToggleItem, computeCharacterSelection, computeMapSelection, getFilteredChars, computeBuildReadiness, CHARACTERS, STAGES, WEAPONS, CONFIG, emptyBuild } from '../js/core.js';
 
 // Build weapon objects from WEAPONS directly (replaces HYDRATED_DATA weaponLookup)
 function makeWeaponObj(id) {
@@ -9,7 +9,6 @@ function makeWeaponObj(id) {
 }
 
 describe('canToggleItem', () => {
-  const uData40k = GAME_DATA['40k'];
 
   it('allows adding a weapon when slots are available', () => {
     const build = emptyBuild();
@@ -47,7 +46,7 @@ describe('canToggleItem', () => {
 
   it('blocks toggling character-locked weapons', () => {
     const build = emptyBuild();
-    build.character = 'Malum Caedo'; // locks 'cs'
+    build.character = 'mc'; // locks 'cs'
     const readiness = computeBuildReadiness(build, '40k');
     const result = canToggleItem('weapon', 'cs', build, readiness);
     expect(result.canToggle).toBe(false);
@@ -55,7 +54,7 @@ describe('canToggleItem', () => {
 
   it('blocks toggling stage-bonus weapons', () => {
     const build = emptyBuild();
-    build.map = 'Imperial Bastion'; // gives 'no' as bonus
+    build.map = 'ib'; // gives 'no' as bonus
     const readiness = computeBuildReadiness(build, '40k');
     const result = canToggleItem('weapon', 'no', build, readiness);
     expect(result.canToggle).toBe(false);
@@ -102,7 +101,7 @@ describe('canToggleItem', () => {
 
   it('blocks toggling stage-bonus passives', () => {
     const build = emptyBuild();
-    build.map = 'Imperial Bastion'; // gives 'hg' and 'mt' as bonus
+    build.map = 'ib'; // gives 'hg' and 'mt' as bonus
     const readiness = computeBuildReadiness(build, '40k');
     const result = canToggleItem('passive', 'hg', build, readiness);
     expect(result.canToggle).toBe(false);
@@ -117,22 +116,21 @@ describe('canToggleItem', () => {
 });
 
 describe('computeCharacterSelection', () => {
-  const uData40k = GAME_DATA['40k'];
 
   it('selects a character and adds their locked weapons', () => {
     const build = emptyBuild();
-    const result = computeCharacterSelection(uData40k, build, 'Malum Caedo');
-    expect(result.character).toBe('Malum Caedo');
+    const result = computeCharacterSelection('40k', build, 'mc');
+    expect(result.character).toBe('mc');
     expect(result.weapons).toHaveLength(1);
     expect(result.weapons[0].name).toBe('cs');
   });
 
   it('removes old character weapons when switching', () => {
     const build = emptyBuild();
-    build.character = 'Malum Caedo';
+    build.character = 'mc';
     build.weapons = [makeWeaponObj('cs')];
-    const result = computeCharacterSelection(uData40k, build, 'Trooper Bartosz Kozlowski');
-    expect(result.character).toBe('Trooper Bartosz Kozlowski');
+    const result = computeCharacterSelection('40k', build, 'tbk');
+    expect(result.character).toBe('tbk');
     const weaponNames = result.weapons.map(w => w.name);
     expect(weaponNames).not.toContain('cs');
     expect(weaponNames).toContain('lg');
@@ -140,9 +138,9 @@ describe('computeCharacterSelection', () => {
 
   it('clears character when name is null', () => {
     const build = emptyBuild();
-    build.character = 'Malum Caedo';
+    build.character = 'mc';
     build.weapons = [makeWeaponObj('cs'), makeWeaponObj('lg')];
-    const result = computeCharacterSelection(uData40k, build, null);
+    const result = computeCharacterSelection('40k', build, null);
     expect(result.character).toBeNull();
     const weaponNames = result.weapons.map(w => w.name);
     expect(weaponNames).not.toContain('cs');
@@ -152,7 +150,7 @@ describe('computeCharacterSelection', () => {
   it('clears grant weapons for non-grant characters', () => {
     const build = emptyBuild();
     build.grantBase = 'cs';
-    const result = computeCharacterSelection(uData40k, build, 'Malum Caedo');
+    const result = computeCharacterSelection('40k', build, 'mc');
     expect(result.grantBase).toBe('');
   });
 
@@ -160,15 +158,15 @@ describe('computeCharacterSelection', () => {
     const build = emptyBuild();
     build.grantBase = 'lg';
     build.grantUnlocked = true;
-    const result = computeCharacterSelection(uData40k, build, 'Technoarcheologist Daedalosus');
+    const result = computeCharacterSelection('40k', build, 'tda');
     expect(result.grantBase).toBe('lg');
   });
 
   it('handles character with multiple locked weapons', () => {
     const build = emptyBuild();
     build.weapons = [makeWeaponObj('lg'), makeWeaponObj('bg')];
-    const result = computeCharacterSelection(uData40k, build, 'Max Mahon & K9 Mastiff');
-    expect(result.character).toBe('Max Mahon & K9 Mastiff');
+    const result = computeCharacterSelection('40k', build, 'mmk');
+    expect(result.character).toBe('mmk');
     const weaponNames = result.weapons.map(w => w.name);
     expect(weaponNames).toContain('cg');
     expect(weaponNames).toContain('mb');
@@ -187,20 +185,19 @@ describe('computeCharacterSelection', () => {
       makeWeaponObj('wb')
     ];
     // Max Mahon & K9 Mastiff has 2 locked weapons, so only 4 extra slots
-    const result = computeCharacterSelection(uData40k, build, 'Max Mahon & K9 Mastiff');
+    const result = computeCharacterSelection('40k', build, 'mmk');
     expect(result.weapons.length).toBeLessThanOrEqual(CONFIG.SLOTS.MAX_WEAPONS);
   });
 });
 
 describe('computeMapSelection', () => {
-  const uData40k = GAME_DATA['40k'];
 
   it('selects a map and removes conflicting weapons', () => {
     const build = emptyBuild();
-    build.character = 'Malum Caedo';
+    build.character = 'mc';
     build.weapons = [makeWeaponObj('cs'), makeWeaponObj('no')];
-    const result = computeMapSelection(uData40k, build, 'Imperial Bastion');
-    expect(result.map).toBe('Imperial Bastion');
+    const result = computeMapSelection('40k', build, 'ib');
+    expect(result.map).toBe('ib');
     const weaponNames = result.weapons.map(w => w.name);
     expect(weaponNames).toContain('cs'); // character-locked, kept
     expect(weaponNames).not.toContain('no'); // stage bonus, removed
@@ -209,65 +206,65 @@ describe('computeMapSelection', () => {
   it('removes conflicting passives', () => {
     const build = emptyBuild();
     build.passives = ['hg', 'wd', 'mt'];
-    const result = computeMapSelection(uData40k, build, 'Imperial Bastion');
+    const result = computeMapSelection('40k', build, 'ib');
     expect(result.passives).toEqual(['wd']); // hg and mt are stage bonuses
   });
 
   it('returns null map for empty name', () => {
     const build = emptyBuild();
-    const result = computeMapSelection(uData40k, build, '');
+    const result = computeMapSelection('40k', build, '');
     expect(result.map).toBeNull();
   });
 });
 
 describe('getFilteredChars', () => {
-  const uData40k = GAME_DATA['40k'];
-  const uDataAos = GAME_DATA['aos'];
 
   it('returns all characters for empty query', () => {
-    const result = getFilteredChars(uData40k, '', null);
-    expect(result).toEqual(uData40k.characters);
+    const result = getFilteredChars('40k', '', null);
+    const expected = Object.entries(CHARACTERS).filter(([, c]) => c.universe === '40k');
+    expect(result).toEqual(expected);
   });
 
   it('returns all characters when query matches selected character', () => {
-    const result = getFilteredChars(uData40k, 'Malum Caedo', 'Malum Caedo');
-    expect(result).toEqual(uData40k.characters);
+    const result = getFilteredChars('40k', 'Malum Caedo', 'mc');
+    const expected = Object.entries(CHARACTERS).filter(([, c]) => c.universe === '40k');
+    expect(result).toEqual(expected);
   });
 
   it('filters by character name', () => {
-    const result = getFilteredChars(uData40k, 'malum', null);
+    const result = getFilteredChars('40k', 'malum', null);
     expect(result).toHaveLength(1);
-    expect(result[0].name).toBe('Malum Caedo');
+    expect(result[0][1].name).toBe('Malum Caedo');
   });
 
   it('filters by character name (case insensitive)', () => {
-    const result = getFilteredChars(uData40k, 'MALUM', null);
+    const result = getFilteredChars('40k', 'MALUM', null);
     expect(result).toHaveLength(1);
   });
 
   it('filters by passive description', () => {
-    const result = getFilteredChars(uData40k, 'cooldown', null);
+    const result = getFilteredChars('40k', 'cooldown', null);
     expect(result.length).toBeGreaterThan(0);
-    expect(result[0].name).toBe('Brother Luca Amasius');
+    expect(result[0][1].name).toBe('Brother Luca Amasius');
   });
 
   it('filters by weapon name', () => {
-    const result = getFilteredChars(uData40k, 'chainsword', null);
+    const result = getFilteredChars('40k', 'chainsword', null);
     expect(result.length).toBeGreaterThan(0);
     // Both Malum Caedo and Lieutenant Demetrian Titus have Chainsword
-    const names = result.map(c => c.name);
+    const names = result.map(([, c]) => c.name);
     expect(names).toContain('Malum Caedo');
   });
 
   it('returns no results for non-matching query', () => {
-    const result = getFilteredChars(uData40k, 'nonexistentcharacter123', null);
+    const result = getFilteredChars('40k', 'nonexistentcharacter123', null);
     expect(result).toHaveLength(0);
   });
 
   it('filters AOS characters', () => {
-    const result = getFilteredChars(uDataAos, 'gotrek', null);
+    const result = getFilteredChars('aos', 'gotrek', null);
     expect(result.length).toBeGreaterThan(0);
-    const names = result.map(c => c.name);
+    const names = result.map(([, c]) => c.name);
     expect(names).toContain('Gotrek Gurnisson');
   });
 });

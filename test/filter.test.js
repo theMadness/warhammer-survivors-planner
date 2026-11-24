@@ -242,7 +242,7 @@ describe('filterItemsByCategory', () => {
   describe('character-granted items', () => {
     it('excludes character locked weapon from sealed list', () => {
       const build = emptyBuild();
-      build.character = 'Malum Caedo';
+      build.character = 'mc';
       build.weapons = ['lg', 'bg', 'sf', 'fl', 'cg', 'wb'];
       const readiness = computeBuildReadiness(build, '40k');
       expect(readiness.weaponsUsed).toBe(6);
@@ -253,10 +253,11 @@ describe('filterItemsByCategory', () => {
 
     it('excludes grant weapon from sealed list', () => {
       const build = emptyBuild();
-      build.character = 'Technoarcheologist Daedalosus';
+      build.character = 'tda';
       build.grantBase = 'at';
-      build.weapons = ['lg', 'bg', 'sf', 'fl', 'cg', 'wb'];
+      build.weapons = ['lg', 'bg', 'sf', 'fl', 'cg'];
       const readiness = computeBuildReadiness(build, '40k');
+      // at (grant) counts as 1, 5 manual weapons = 6 total
       expect(readiness.weaponsUsed).toBe(6);
       const filtered = filterItemsByCategory(allWeaponsOrder40k, 'sealed', '', readiness, true);
       expect(filtered).not.toContain('at');
@@ -268,13 +269,68 @@ describe('filterItemsByCategory', () => {
   describe('stage bonus items', () => {
     it('excludes stage bonus weapon from sealed list', () => {
       const build = emptyBuild();
-      build.map = 'Imperial Bastion';
+      build.map = 'ib';
       build.weapons = ['cs', 'lg', 'bg', 'sf', 'fl', 'cg'];
       const readiness = computeBuildReadiness(build, '40k');
       expect(readiness.weaponsUsed).toBe(6);
       const filtered = filterItemsByCategory(allWeaponsOrder40k, 'sealed', '', readiness, true);
       // no is stage bonus, so it should not appear in sealed
       expect(filtered).not.toContain('no');
+    });
+  });
+
+  /* === Grant evolved weapons in filters === */
+
+  describe('grant evolved weapons in filters', () => {
+    it('includes Reliquary in upgrades filter for Balphamus Vaulk', () => {
+      const build = emptyBuild();
+      build.character = 'bva';
+      const readiness = computeBuildReadiness(build, '40k');
+      const filtered = filterItemsByCategory(allWeaponsOrder40k, 'upgrades', '', readiness, true);
+      expect(filtered).toContain('rl');
+    });
+
+    it('includes Artefacts of Power in upgrades filter for Drekki Flynt', () => {
+      const build = emptyBuild();
+      build.character = 'dfl';
+      const readiness = computeBuildReadiness(build, 'aos');
+      const filtered = filterItemsByCategory(allWeaponsOrderAos, 'upgrades', '', readiness, true);
+      expect(filtered).toContain('ap');
+    });
+
+    it('excludes character-locked grant_evolved from sealed list', () => {
+      const build = emptyBuild();
+      build.character = 'bva';
+      build.weapons = ['cs', 'lg', 'bg', 'sf', 'fl', 'cg'];
+      const readiness = computeBuildReadiness(build, '40k');
+      expect(readiness.weaponsUsed).toBe(6);
+      const filtered = filterItemsByCategory(allWeaponsOrder40k, 'sealed', '', readiness, true);
+      // rl is character-locked, so it should not appear in sealed
+      expect(filtered).not.toContain('rl');
+    });
+
+    it('includes Ghal Maraz in upgrades filter for Celestant-Prime', () => {
+      const build = emptyBuild();
+      build.character = 'cph';
+      const readiness = computeBuildReadiness(build, 'aos');
+      const filtered = filterItemsByCategory(allWeaponsOrderAos, 'upgrades', '', readiness, true);
+      expect(filtered).toContain('gm');
+    });
+
+    it('includes Uskavar in upgrades filter for Lord-Commander Bastian Carthalos', () => {
+      const build = emptyBuild();
+      build.character = 'lcb';
+      const readiness = computeBuildReadiness(build, 'aos');
+      const filtered = filterItemsByCategory(allWeaponsOrderAos, 'upgrades', '', readiness, true);
+      expect(filtered).toContain('us');
+    });
+
+    it('includes Long-Fusil in upgrades filter for Major Docheval', () => {
+      const build = emptyBuild();
+      build.character = 'mdc';
+      const readiness = computeBuildReadiness(build, 'aos');
+      const filtered = filterItemsByCategory(allWeaponsOrderAos, 'upgrades', '', readiness, true);
+      expect(filtered).toContain('lf');
     });
   });
 });

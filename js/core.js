@@ -12,6 +12,8 @@ import {
     BOSS_IDS,
     ENEMY_IDS,
     SHARED_PASSIVES,
+    CHARACTERS,
+    STAGES,
     GAME_DATA
 } from './data.js';
 
@@ -22,6 +24,8 @@ export {
     BOSS_IDS,
     ENEMY_IDS,
     SHARED_PASSIVES,
+    CHARACTERS,
+    STAGES,
     GAME_DATA
 };
 
@@ -42,8 +46,8 @@ export const Utils = {
 
 /**
  * @typedef {Object} Build
- * @property {string|null} character - Selected character name, or null.
- * @property {string|null} map - Selected stage/map name, or null.
+ * @property {string|null} character - Selected character short ID, or null.
+ * @property {string|null} map - Selected stage/map short ID, or null.
  * @property {string[]} weapons - Manually selected weapons.
  * @property {string[]} passives - Selected passive names.
  * @property {boolean} grantUnlocked - Whether grant items are unlocked.
@@ -99,9 +103,8 @@ export function decodeBuildInput(raw) {
         const parsed = JSON.parse(new TextDecoder().decode(bytes));
 
         const universe = parsed.u === "aos" ? "aos" : "40k";
-        const rawUniverse = GAME_DATA[universe];
-        const charObj = rawUniverse.characters.find(c => c.name === parsed.c) || null;
-        const stageObj = rawUniverse.stages.find(s => s.name === parsed.m) || null;
+        const charObj = parsed.c ? (CHARACTERS[parsed.c] || null) : null;
+        const stageObj = parsed.m ? (STAGES[parsed.m] || null) : null;
         const bonusW = new Set(stageObj ? stageObj.weapons : []);
         const bonusP = new Set(stageObj ? stageObj.passives : []);
 
@@ -173,14 +176,14 @@ export function decodeBuildInput(raw) {
             }
         }
 
-        const validBase = typeof parsed.gb === "string" && baseWeapons.some(([, w]) => w.type !== "grant" && w.name === parsed.gb) ? parsed.gb : "";
+        const validBase = typeof parsed.gb === "string" && baseWeapons.some(([id, w]) => w.type !== "grant" && id === parsed.gb) ? parsed.gb : "";
         const validEvo = typeof parsed.re === "string" && allEvos.includes(parsed.re) && (() => { const l = weaponLookup.get(parsed.re); return l && l.isEvolved; })() ? parsed.re : "";
 
         return {
             universe,
             build: {
-                character: charObj ? charObj.name : null,
-                map: stageObj ? stageObj.name : null,
+                character: parsed.c || null,
+                map: parsed.m || null,
                 weapons,
                 passives,
                 grantUnlocked: Boolean(parsed.gu),
@@ -201,10 +204,10 @@ export function decodeBuildInput(raw) {
  * Compute the new weapons array when selecting a character.
  * Returns { weapons, grantBase, grantEvo }
  */
-export function computeCharacterSelection(uData, build, charName) {
-    const oldChar = uData.characters.find(c => c.name === build.character);
+export function computeCharacterSelection(universe, build, charKey) {
+    const oldChar = build.character ? (CHARACTERS[build.character] || null) : null;
     const oldLocked = new Set(oldChar ? oldChar.weapons : []);
-    const nextChar = uData.characters.find(c => c.name === charName) || null;
+    const nextChar = charKey ? (CHARACTERS[charKey] || null) : null;
 
     if (!nextChar) {
         return {
@@ -232,7 +235,7 @@ export function computeCharacterSelection(uData, build, charName) {
     if (kept.length > maxExtra) kept = kept.slice(0, maxExtra);
 
     return {
-        character: nextChar.name,
+        character: charKey,
         weapons: [...newLockedObjs, ...kept],
         grantBase: nextChar.weapons.find(w => WEAPONS[w]?.type === 'grant') ? build.grantBase : "",
         grantEvo: nextChar.weapons.find(w => WEAPONS[w]?.type === 'grant_evolved') ? build.grantEvo : ""
@@ -243,15 +246,15 @@ export function computeCharacterSelection(uData, build, charName) {
  * Compute the new build when selecting a map.
  * Returns { map, weapons, passives }
  */
-export function computeMapSelection(uData, build, mapName) {
-    if (!mapName) return { map: null };
-    const charObj = uData.characters.find(c => c.name === build.character);
+export function computeMapSelection(universe, build, mapKey) {
+    if (!mapKey) return { map: null };
+    const charObj = build.character ? (CHARACTERS[build.character] || null) : null;
     const lockedSet = new Set(charObj ? charObj.weapons : []);
-    const stage = uData.stages.find(s => s.name === mapName);
+    const stage = STAGES[mapKey] || null;
     const bonusW = stage ? stage.weapons : [];
     const bonusP = stage ? stage.passives : [];
     return {
-        map: mapName,
+        map: mapKey,
         weapons: (build.weapons || []).filter((w) => lockedSet.has(w.name) || !bonusW.includes(w.name)),
         passives: (build.passives || []).filter((p) => !bonusP.includes(p))
     };
@@ -284,12 +287,14 @@ export function canToggleItem(type, id, build, readiness) {
 }
 
 /**
- * Filter characters by query string.
+ * Filter characters by query string. Returns an array of [key, char] tuples.
  */
-export function getFilteredChars(uData, query, selectedChar) {
+export function getFilteredChars(universe, query, selectedCharKey) {
     const q = query.trim().toLowerCase();
-    if (!q || (selectedChar && q === selectedChar.toLowerCase())) return uData.characters;
-    return uData.characters.filter((c) => {
+    const allChars = Object.entries(CHARACTERS).filter(([, c]) => c.universe === universe);
+    const selectedChar = selectedCharKey ? (CHARACTERS[selectedCharKey] || null) : null;
+    if (!q || (selectedChar && q === selectedChar.name.toLowerCase())) return allChars;
+    return allChars.filter(([, c]) => {
         if (c.name.toLowerCase().includes(q)) return true;
         if (c.passive && c.passive.toLowerCase().includes(q)) return true;
         if (c.grantType && c.grantType.toLowerCase().includes(q)) return true;
@@ -350,17 +355,19 @@ export function computeBuildReadiness(build, universe) {
         upgradesReadyForWeapons: []
     };
 
-    const gameData = GAME_DATA[universe];
-    const selectedCharacter = gameData.characters.find((c) => c.name === build.character) || null;
-    const selectedStage = gameData.stages.find((s) => s.name === build.map) || null;
+    const selectedCharacter = build.character ? (CHARACTERS[build.character] || null) : null;
+    const selectedStage = build.map ? (STAGES[build.map] || null) : null;
 
     state.items.stageActive = selectedStage ? selectedStage.weapons.concat(selectedStage.passives) : [];
-    state.items.charActive = selectedCharacter ? selectedCharacter.weapons : [];
+    state.items.charActive = selectedCharacter ? [...selectedCharacter.weapons] : [];
 
-    if (selectedCharacter && selectedCharacter.weapons.some((w) => WEAPONS[w]?.evolution && WEAPONS[WEAPONS[w].evolution]?.type === 'grant_evolved') && build.grantEvo) {
+    const hasGrantEvoSlot = selectedCharacter && selectedCharacter.weapons.some((w) => WEAPONS[w]?.type === 'grant_evolved' || (WEAPONS[w]?.evolution && WEAPONS[WEAPONS[w].evolution]?.type === 'grant_evolved'));
+    const hasGrantBaseSlot = selectedCharacter && selectedCharacter.weapons.some((w) => WEAPONS[w]?.type === 'grant');
+
+    if (hasGrantEvoSlot && build.grantEvo) {
         state.items.charActive.push(build.grantEvo);
     }
-    if (selectedCharacter && selectedCharacter.weapons.some((w) => (WEAPONS[w].type === 'grant')) && build.grantBase) {
+    if (hasGrantBaseSlot && build.grantBase && !state.items.charActive.includes(build.grantBase)) {
         state.items.charActive.push(build.grantBase);
     }
     // Normalize: build.weapons stores objects with .name, build.passives stores strings
@@ -379,7 +386,12 @@ export function computeBuildReadiness(build, universe) {
         (!PASSIVES[p] || PASSIVES[p].type === 'grant' || PASSIVES[p].type === 'grant_evo') ? l : l + 1
     ), 0);
 
-    state.weaponsUsed = realManualWeaponCount;
+    // grantEvo weapons (Reliquary choice, etc.) use a slot unless they are grant_evolved type
+    const grantEvoWeaponCount = (hasGrantEvoSlot && build.grantEvo && WEAPONS[build.grantEvo]?.type !== 'grant_evolved') ? 1 : 0;
+    // grantBase weapons (Archeotech/Exotic choice) use a slot only when explicitly selected
+    const grantBaseWeaponCount = (hasGrantBaseSlot && build.grantBase) ? 1 : 0;
+
+    state.weaponsUsed = realManualWeaponCount + grantEvoWeaponCount + grantBaseWeaponCount;
     state.passivesUsed = realManualPassiveCount;
 
     for(const w of allWeapons) {

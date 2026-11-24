@@ -205,7 +205,7 @@ export const ENEMY_IDS = {
 };
 
 /* ==========================================================================
-   3. DEDUPLICATED DATA & HYDRATION
+   2. CHARACTER & STAGE LOOKUP TABLES
    ========================================================================== */
 
 /**
@@ -213,6 +213,7 @@ export const ENEMY_IDS = {
  * @property {string} name - Character display name.
  * @property {string[]} weapons - Starting weapon short IDs.
  * @property {string} passive - Character passive ability description.
+ * @property {string} universe - Universe key: "40k" or "aos".
  * @property {boolean} [alt] - Whether this is an alternate version of a character.
  */
 
@@ -223,99 +224,104 @@ export const ENEMY_IDS = {
  * @property {string[]} passives - Passive IDs available on this stage.
  * @property {string} enemies - Enemy faction ID for this stage.
  * @property {string} endboss - Boss ID for the stage endboss.
+ * @property {string} universe - Universe key: "40k" or "aos".
  * @property {string} [note] - Optional note about stage mechanics.
  */
+
+/** @type {Record<string, Character>} Characters keyed by short ID. */
+export const CHARACTERS = {
+    mc: {name: "Malum Caedo", weapons: ["cs"], passive: "Gains +3% Strength for every weapon and passive equipped. +1 Save reduces incoming damage.", universe: "40k"},
+    tbk: {name: "Trooper Bartosz Kozlowski", weapons: ["lg"], passive: "Gains +1 Redeployment every 15 levels (max 2). Gains +5% Veterancy for each Follower.", universe: "40k"},
+    bla: {name: "Brother Luca Amasius", weapons: ["bg"], passive: "Weapon cooldowns reduced by 20%.", universe: "40k"},
+    san: {name: "Sister Superior Amalia Novena", weapons: ["sf"], passive: "Gains +10% Range every 10 levels (max +30%). Gains +10% Chance when below 50% health, increasing the likelihood of the Burning Status Effect being applied.", universe: "40k"},
+    cav: {name: "Canoness Aurora Veritas", weapons: ["fl"], passive: "Gains +10% Sustain every 10 levels (max +30%) increasing the duration of weapons and status effects.", universe: "40k"},
+    mm: {name: "Max Mahon", weapons: ["cg"], passive: "Gains +1% Strength every level. Gains a temporary Warded Status Effect on level up.", universe: "40k"},
+    mmk: {name: "Max Mahon & K9 Mastiff", weapons: ["cg", "mb"], passive: "Gains +1% Strength every level. Gains a temporary Warded Status Effect on level up. Starts with an additional Mechanical Bite.", alt: true, universe: "40k"},
+    ctg: {name: "Captain Tor Garadon", weapons: ["wb"], passive: "Temporary Attacks bonus on levels including the number 3.", universe: "40k"},
+    loc: {name: "The Legend of Catachan", weapons: ["fg"], passive: "Applies the Battleshocked status effect to nearby enemies at critically low Wounds. Finds more explosives.", universe: "40k"},
+    k9: {name: "K9 Mastiff", weapons: ["mb"], passive: "Retaliates when taking damage. Temporarily gains the Frenzied status effect at critically low Wounds.", universe: "40k"},
+    k9m: {name: "K9 Mastiff & Max Mahon", weapons: ["mb", "cg"], passive: "Retaliates when taking damage. Temporarily gains the Frenzied status effect at critically low Wounds. Starts with an additional Combat Shotgun.", alt: true, universe: "40k"},
+    csy: {name: "Commissar Sebastian Yarrick", weapons: ["pk"], passive: "Consuming Redeployment increases Strength, Toughness and Corruption.", universe: "40k"},
+    cmc: {name: "Chapter Master Marneus Calgar", weapons: ["pf"], passive: "Range and Strength benefit from the difference between Chance and Corruption.", universe: "40k"},
+    cel: {name: "Saint Celestine", weapons: ["ab"], passive: "Grows in Chance and Strength every level. Redeploys stronger.", universe: "40k"},
+    sfu: {name: "Sergeant Furan", weapons: ["sb"], passive: "Gains +1% Skill per level if above 50% Wounds. Gains +1% Strength per level if below 50% Wounds.", universe: "40k"},
+    kcp: {name: "Knight-Commander Pask", weapons: ["bc"], passive: "Gains +0.1 Toughness every level. Crushes enemies while moving.", universe: "40k"},
+    csa: {name: "Celestian Sacresant Aveline Aboyé", weapons: ["sp"], passive: "Gains +5% Range and Move on defeating a boss. Increased damage against Daemons.", universe: "40k"},
+    cf: {name: "Chaplain Fo'Baran", weapons: ["cr"], passive: "Gains +5% Range and +0.05 Toughness for each Follower. Finds more Hellfire Ammo.", universe: "40k"},
+    btc: {name: "Black Templars Castellan", weapons: ["bg"], passive: "Gains +10% Skill for each follower.", universe: "40k"},
+    clm: {name: "Chief Librarian Mephiston", weapons: ["sm"], passive: "Grows stronger every level. Triggers the Red Thirst at significant numbers of defeated enemies.", universe: "40k"},
+    ldt: {name: "Lieutenant Demetrian Titus", weapons: ["cs"], passive: "Corruption scales with the number of weapons. Receives an Archeotech at level 13.", universe: "40k"},
+    tda: {name: "Technoarcheologist Daedalosus", weapons: ["at"], passive: "Always gets 4 level up choices. Enemies may drop coins instead of gems. Starts with Archeotech (free slot).", universe: "40k"},
+    bva: {name: "Balphamus Vaulk", weapons: ["rl"], passive: "Gains +10% Tithe for each weapon and passive equipped. Harnesses the Motive Force. Starts with Reliquary (free evolved weapon bypassing prerequisites).", universe: "40k"},
+    hmv: {name: "High Abbess Morvenn Vahl", weapons: ["fi"], passive: "All stats improve for every Adepta Sororitas follower.", universe: "40k"},
+    nbt: {name: "Neave Blacktalon", weapons: ["ta"], passive: "Moves 20% faster. Gains +10% Range every 5 levels (max 30%).", universe: "aos"},
+    acl: {name: "Armand Callis", weapons: ["bp"], passive: "Gains +5% Reload every 10 levels (max +15%). Has +2 Attacks with exactly one follower.", universe: "aos"},
+    ach: {name: "Armand Callis & Hanniver Toll", weapons: ["bp", "fp"], passive: "Gains +5% Reload every 10 levels (max +15%). Has +2 Attacks with exactly one follower. Starts with an additional Flintlock Pistols.", alt: true, universe: "aos"},
+    lca: {name: "Lorai, Child of the Abyss", weapons: ["nf"], passive: "Gains +5% Chance every 5 levels (max +30%). Finds more endless spells.", universe: "aos"},
+    jbn: {name: "Juntar Bernskyn", weapons: ["fc"], passive: "Gains +1 Save and +10% Reload when stationary.", universe: "aos"},
+    sgb: {name: "Shakana Goldenblade", weapons: ["bs"], passive: "Gains +5% Skill every 10 levels (max 30%). Gains +5% Veterancy for every Weapon equipped.", universe: "aos"},
+    saz: {name: "Sharynn Azurwrath", weapons: ["gb"], passive: "Gains a bonus to Strength and Reload at critically low Wounds.", universe: "aos"},
+    hsw: {name: "Hendrick, The Silver Wolf", weapons: ["cy"], passive: "Gains +5% Aura every 5 levels (max +30%). Gains a temporary Warded status effect whenever a new follower joins.", universe: "aos"},
+    htl: {name: "Hanniver Toll", weapons: ["fp"], passive: "Gains +5% Sustain every 5 levels (max +30%). +10% Damage against bosses.", universe: "aos"},
+    hta: {name: "Hanniver Toll & Armand Callis", weapons: ["fp", "bp"], passive: "Gains +5% Sustain every 5 levels (max +30%). +10% Damage against bosses. Starts with an additional Brace of Pistols.", alt: true, universe: "aos"},
+    ggr: {name: "Gotrek Gurnisson", weapons: ["fg2"], passive: "Gains +1 Redeployment at certain kill thresholds. Redeploys with the Berserk Status effect.", universe: "aos"},
+    ggm: {name: "Gotrek Gurnisson & Maleneth Witchblade", weapons: ["fg2", "pk2"], passive: "Gains +1 Redeployment at certain kill thresholds. Redeploys with the Berserk Status effect. Starts with an additional Poisoned Throwing Knives.", alt: true, universe: "aos"},
+    rox: {name: "Rostus Oxenhammer", weapons: ["sw"], passive: "Gains +10 Wounds for every 1000 enemies defeated.", universe: "aos"},
+    ulg: {name: "Ulgromthier", weapons: ["bz"], passive: "Gains a random stat buff for every 100 coins collected. Finds more Ur-Gold runes.", universe: "aos"},
+    mvr: {name: "Mistress Verentia", weapons: ["tt"], passive: "Gains +5% Move, Wounds and Skill every time she levels up her starting weapon.", universe: "aos"},
+    mdc: {name: "Major Docheval", weapons: ["lf"], passive: "Strength scales with Save.", universe: "aos"},
+    lcb: {name: "Lord-Commander Bastian Carthalos", weapons: ["us"], passive: "Gains +0.1 Toughness for every 1000 enemies defeated.", universe: "aos"},
+    ycs: {name: "Yndrasta, the Celestial Spear", weapons: ["bh"], passive: "Gains +0.5% Sustain and Chance every level. Deals 50% extra damage to bosses.", universe: "aos"},
+    mwc: {name: "Maleneth Witchblade", weapons: ["pk2"], passive: "Gains +5% Move, Strength and Sustain for every boss defeated.", universe: "aos"},
+    mwg: {name: "Maleneth Witchblade & Gotrek Gurnisson", weapons: ["pk2", "fg2"], passive: "Gains +5% Move, Strength and Sustain for every boss defeated. Starts with an additional Fyrestorm Greataxe.", alt: true, universe: "aos"},
+    lrv: {name: "Lyssa Revenya", weapons: ["rg"], passive: "Gains a bonus to Chance and Move when lots of enemies are in sight.", universe: "aos"},
+    vak: {name: "Valius, the Keeper Aqshian", weapons: ["mw"], passive: "Gains +5% Strength, Reload, Range and Move every 10 Levels. Corruption scales with all stats.", universe: "aos"},
+    lmb: {name: "Lord-Magnate Brokk Grungsson", weapons: ["ex"], passive: "Ignores terrain. Gains +2% Tithe every time a Reroll, Skip or Banish is used. Starts with Exotic Weaponry (free weapon of choice, 0 slots used).", universe: "aos"},
+    dfl: {name: "Drekki Flynt", weapons: ["ap"], passive: "Chance of collectathon increases with enemies killed. Starts with Artefacts of Power (free evolved weapon bypassing prerequisites).", universe: "aos"},
+    cph: {name: "Celestant-Prime, Hammer of Sigmar", weapons: ["gm"], passive: "All stats increase for every 1000 enemies defeated.", universe: "aos"}
+};
+
+/** @type {string[]} Shared passive IDs, derived from the PASSIVES lookup. */
+export const SHARED_PASSIVES = Object.keys(PASSIVES).filter(id => PASSIVES[id].universe === "shared");
+
+/** @type {Record<string, Stage>} Stages keyed by short ID. */
+export const STAGES = {
+    ib: {name: "Imperial Bastion", weapons: ["no"], passives: ["hg", "mt"], enemies: ["tyr"], endboss: ["norn"], universe: "40k"},
+    gld: {name: "Gallowdark", weapons: ["d6"], passives: ["dc", "gl", "sa", "sc"], enemies: ["dgd"], endboss: ["guo"], universe: "40k"},
+    os: {name: "Ork Stronghold", weapons: ["no"], passives: ["bt", "hg", "lb", "lgs"], note: "Finding Makari with Auspex unlocks Da Lucky Stikk.", enemies: ["ork"], endboss: ["ghaz"], universe: "40k"},
+    isy: {name: "Imperial Shipyard", weapons: [], passives: ["co", "lgs", "sa", "tk"], enemies: ["dgd"], endboss: ["guo"], universe: "40k"},
+    dwi: {name: "Death World Invasion", weapons: ["se"], passives: ["ca", "fc", "wd"], enemies: ["tyr"], endboss: ["norn"], universe: "40k"},
+    dwt: {name: "Desert Wasteland", weapons: ["se"], passives: [...SHARED_PASSIVES].sort(), note: "Storm Eagle Rocket (50% × Chance).", enemies: ["tyr"], endboss: ["norn"], universe: "40k"},
+    ht40: {name: "Hobby Table (40K)", weapons: ["d6"], passives: ["av", "dc", "gd", "sc", "tm"], enemies: ["tyr", "dgd", "ork"], endboss: ["norn", "guo", "ghaz"], universe: "40k"},
+    ptw: {name: "Perils of the Warp", weapons: [], passives: [], enemies: ["dgd"], endboss: ["mort"], universe: "40k"},
+    tgp: {name: "The Great Parch", weapons: ["no"], passives: ["av", "bd", "bt", "hg", "sa", "tm"], enemies: ["ska"], endboss: ["vizz"], universe: "aos"},
+    ssp: {name: "Skrappa Spill", weapons: ["d6"], passives: ["dc", "gn", "kmr", "sc", "tm"], enemies: ["gob"], endboss: ["trug"], universe: "aos"},
+    bws: {name: "Bloodwind Spoil", weapons: ["no"], passives: ["bt", "co", "hg", "tk"], enemies: ["krn"], endboss: ["skar"], universe: "aos"},
+    ue: {name: "Under-Empire", weapons: [], passives: ["lb", "lgs", "sa"], enemies: ["ska"], endboss: ["vizz"], universe: "aos"},
+    ttc: {name: "The Twin-Tailed City", weapons: [], passives: ["co", "rc", "gl", "gd", "sc"], enemies: ["krn"], endboss: ["skar"], universe: "aos"},
+    gnw: {name: "Gnarlwood", weapons: [], passives: [...SHARED_PASSIVES].sort(), enemies: ["gob"], endboss: ["trug"], universe: "aos"},
+    htaos: {name: "Hobby Table (AoS)", weapons: ["d6"], passives: ["gl", "gd", "sc", "wd"], enemies: ["ska", ["gob"], "krn"], endboss: ["vizz", "trug", "skar"], universe: "aos"},
+    nec: {name: "Necropolis", weapons: [], passives: ["np"], note: "Null Pendant spawns on the ground (with Auspex).", enemies: "gho", endboss: "nag", universe: "aos"}
+};
+
+/* ==========================================================================
+   3. UNIVERSE META DATA
+   ========================================================================== */
 
 /**
  * @typedef {Object} GameDataEntry
  * @property {string} label - Universe display label.
- * @property {Character[]} characters - Characters in this universe.
- * @property {Stage[]} stages - Stages in this universe.
  * @property {string[]} passives - All passive IDs in this universe.
  */
-
-/** @type {string[]} Shared passive IDs, derived from the PASSIVES lookup. */
-export const SHARED_PASSIVES = Object.keys(PASSIVES).filter(id => PASSIVES[id].universe === "shared");
 
 /** @type {Record<string, GameDataEntry>} */
 export const GAME_DATA = {
     "40k": {
         label: "Warhammer 40,000",
-        characters: [
-            {name: "Malum Caedo", weapons: ["cs"], passive: "Gains +3% Strength for every weapon and passive equipped. +1 Save reduces incoming damage."},
-            {name: "Trooper Bartosz Kozlowski", weapons: ["lg"], passive: "Gains +1 Redeployment every 15 levels (max 2). Gains +5% Veterancy for each Follower."},
-            {name: "Brother Luca Amasius", weapons: ["bg"], passive: "Weapon cooldowns reduced by 20%."},
-            {name: "Sister Superior Amalia Novena", weapons: ["sf"], passive: "Gains +10% Range every 10 levels (max +30%). Gains +10% Chance when below 50% health, increasing the likelihood of the Burning Status Effect being applied."},
-            {name: "Canoness Aurora Veritas", weapons: ["fl"], passive: "Gains +10% Sustain every 10 levels (max +30%) increasing the duration of weapons and status effects."},
-            {name: "Max Mahon", weapons: ["cg"], passive: "Gains +1% Strength every level. Gains a temporary Warded Status Effect on level up."},
-            {name: "Max Mahon & K9 Mastiff", weapons: ["cg", "mb"], passive: "Gains +1% Strength every level. Gains a temporary Warded Status Effect on level up. Starts with an additional Mechanical Bite.", alt: true},
-            {name: "Captain Tor Garadon", weapons: ["wb"], passive: "Temporary Attacks bonus on levels including the number 3."},
-            {name: "The Legend of Catachan", weapons: ["fg"], passive: "Applies the Battleshocked status effect to nearby enemies at critically low Wounds. Finds more explosives."},
-            {name: "K9 Mastiff", weapons: ["mb"], passive: "Retaliates when taking damage. Temporarily gains the Frenzied status effect at critically low Wounds."},
-            {name: "K9 Mastiff & Max Mahon", weapons: ["mb", "cg"], passive: "Retaliates when taking damage. Temporarily gains the Frenzied status effect at critically low Wounds. Starts with an additional Combat Shotgun.", alt: true},
-            {name: "Commissar Sebastian Yarrick", weapons: ["pk"], passive: "Consuming Redeployment increases Strength, Toughness and Corruption."},
-            {name: "Chapter Master Marneus Calgar", weapons: ["pf"], passive: "Range and Strength benefit from the difference between Chance and Corruption."},
-            {name: "Saint Celestine", weapons: ["ab"], passive: "Grows in Chance and Strength every level. Redeploys stronger."},
-            {name: "Sergeant Furan", weapons: ["sb"], passive: "Gains +1% Skill per level if above 50% Wounds. Gains +1% Strength per level if below 50% Wounds."},
-            {name: "Knight-Commander Pask", weapons: ["bc"], passive: "Gains +0.1 Toughness every level. Crushes enemies while moving."},
-            {name: "Celestian Sacresant Aveline Aboyé", weapons: ["sp"], passive: "Gains +5% Range and Move on defeating a boss. Increased damage against Daemons."},
-            {name: "Chaplain Fo'Baran", weapons: ["cr"], passive: "Gains +5% Range and +0.05 Toughness for each Follower. Finds more Hellfire Ammo."},
-            {name: "Black Templars Castellan", weapons: ["bg"], passive: "Gains +10% Skill for each follower."},
-            {name: "Chief Librarian Mephiston", weapons: ["sm"], passive: "Grows stronger every level. Triggers the Red Thirst at significant numbers of defeated enemies."},
-            {name: "Lieutenant Demetrian Titus", weapons: ["cs"], passive: "Corruption scales with the number of weapons. Receives an Archeotech at level 13."},
-            {name: "Technoarcheologist Daedalosus", weapons: ["at"], passive: "Always gets 4 level up choices. Enemies may drop coins instead of gems. Starts with Archeotech (free slot)."},
-            {name: "Balphamus Vaulk", weapons: ["rl"], passive: "Gains +10% Tithe for each weapon and passive equipped. Harnesses the Motive Force. Starts with Reliquary (free evolved weapon bypassing prerequisites)."},
-            {name: "High Abbess Morvenn Vahl", weapons: ["fi"], passive: "All stats improve for every Adepta Sororitas follower."}
-        ],
-        stages: [
-            {name: "Imperial Bastion", weapons: ["no"], passives: ["hg", "mt"], enemies: ["tyr"], endboss: ["norn"]},
-            {name: "Gallowdark", weapons: ["d6"], passives: ["dc", "gl", "sa", "sc"], enemies: ["dgd"], endboss: ["guo"]},
-            {name: "Ork Stronghold", weapons: ["no"], passives: ["bt", "hg", "lb", "lgs"], note: "Finding Makari with Auspex unlocks Da Lucky Stikk.", enemies: ["ork"], endboss: ["ghaz"]},
-            {name: "Imperial Shipyard", weapons: [], passives: ["co", "lgs", "sa", "tk"], enemies: ["dgd"], endboss: ["guo"]},
-            {name: "Death World Invasion", weapons: ["se"], passives: ["ca", "fc", "wd"], enemies: ["tyr"], endboss: ["norn"]},
-            {name: "Desert Wasteland", weapons: ["se"], passives: [...SHARED_PASSIVES].sort(), note: "Storm Eagle Rocket (50% × Chance).", enemies: ["tyr"], endboss: ["norn"]},
-            {name: "Hobby Table (40K)", weapons: ["d6"], passives: ["av", "dc", "gd", "sc", "tm"], enemies: ["tyr", "dgd", "ork"], endboss: ["norn", "guo", "ghaz"]},
-            {name: "Perils of the Warp", weapons: [], passives: [], enemies: ["dgd"], endboss: ["mort"]}
-        ],
+        passives: Object.keys(PASSIVES).filter(id => PASSIVES[id].universe === "40k" || PASSIVES[id].universe === "shared")
     },
     "aos": {
         label: "Age of Sigmar",
-        characters: [
-            {name: "Neave Blacktalon", weapons: ["ta"], passive: "Moves 20% faster. Gains +10% Range every 5 levels (max 30%)."},
-            {name: "Armand Callis", weapons: ["bp"], passive: "Gains +5% Reload every 10 levels (max +15%). Has +2 Attacks with exactly one follower."},
-            {name: "Armand Callis & Hanniver Toll", weapons: ["bp", "fp"], passive: "Gains +5% Reload every 10 levels (max +15%). Has +2 Attacks with exactly one follower. Starts with an additional Flintlock Pistols.", alt: true},
-            {name: "Lorai, Child of the Abyss", weapons: ["nf"], passive: "Gains +5% Chance every 5 levels (max +30%). Finds more endless spells."},
-            {name: "Juntar Bernskyn", weapons: ["fc"], passive: "Gains +1 Save and +10% Reload when stationary."},
-            {name: "Shakana Goldenblade", weapons: ["bs"], passive: "Gains +5% Skill every 10 levels (max 30%). Gains +5% Veterancy for every Weapon equipped."},
-            {name: "Sharynn Azurwrath", weapons: ["gb"], passive: "Gains a bonus to Strength and Reload at critically low Wounds."},
-            {name: "Hendrick, The Silver Wolf", weapons: ["cy"], passive: "Gains +5% Aura every 5 levels (max +30%). Gains a temporary Warded status effect whenever a new follower joins."},
-            {name: "Hanniver Toll", weapons: ["fp"], passive: "Gains +5% Sustain every 5 levels (max +30%). +10% Damage against bosses."},
-            {name: "Hanniver Toll & Armand Callis", weapons: ["fp", "bp"], passive: "Gains +5% Sustain every 5 levels (max +30%). +10% Damage against bosses. Starts with an additional Brace of Pistols.", alt: true},
-            {name: "Gotrek Gurnisson", weapons: ["fg2"], passive: "Gains +1 Redeployment at certain kill thresholds. Redeploys with the Berserk Status effect."},
-            {name: "Gotrek Gurnisson & Maleneth Witchblade", weapons: ["fg2", "pk2"], passive: "Gains +1 Redeployment at certain kill thresholds. Redeploys with the Berserk Status effect. Starts with an additional Poisoned Throwing Knives.", alt: true},
-            {name: "Rostus Oxenhammer", weapons: ["sw"], passive: "Gains +10 Wounds for every 1000 enemies defeated."},
-            {name: "Ulgromthier", weapons: ["bz"], passive: "Gains a random stat buff for every 100 coins collected. Finds more Ur-Gold runes."},
-            {name: "Mistress Verentia", weapons: ["tt"], passive: "Gains +5% Move, Wounds and Skill every time she levels up her starting weapon."},
-            {name: "Major Docheval", weapons: ["lf"], passive: "Strength scales with Save."},
-            {name: "Lord-Commander Bastian Carthalos", weapons: ["us"], passive: "Gains +0.1 Toughness for every 1000 enemies defeated."},
-            {name: "Yndrasta, the Celestial Spear", weapons: ["bh"], passive: "Gains +0.5% Sustain and Chance every level. Deals 50% extra damage to bosses."},
-            {name: "Maleneth Witchblade", weapons: ["pk2"], passive: "Gains +5% Move, Strength and Sustain for every boss defeated."},
-            {name: "Maleneth Witchblade & Gotrek Gurnisson", weapons: ["pk2", "fg2"], passive: "Gains +5% Move, Strength and Sustain for every boss defeated. Starts with an additional Fyrestorm Greataxe.", alt: true},
-            {name: "Lyssa Revenya", weapons: ["rg"], passive: "Gains a bonus to Chance and Move when lots of enemies are in sight."},
-            {name: "Valius, the Keeper Aqshian", weapons: ["mw"], passive: "Gains +5% Strength, Reload, Range and Move every 10 Levels. Corruption scales with all stats."},
-            {name: "Lord-Magnate Brokk Grungsson", weapons: ["ex"], passive: "Ignores terrain. Gains +2% Tithe every time a Reroll, Skip or Banish is used. Starts with Exotic Weaponry (free weapon of choice, 0 slots used)."},
-            {name: "Drekki Flynt", weapons: ["ap"], passive: "Chance of collectathon increases with enemies killed. Starts with Artefacts of Power (free evolved weapon bypassing prerequisites)."},
-            {name: "Celestant-Prime, Hammer of Sigmar", weapons: ["gm"], passive: "All stats increase for every 1000 enemies defeated."}
-        ],
-        stages: [
-            {name: "The Great Parch", weapons: ["no"], passives: ["av", "bd", "bt", "hg", "sa", "tm"], enemies: ["ska"], endboss: ["vizz"]},
-            {name: "Skrappa Spill", weapons: ["d6"], passives: ["dc", "gn", "kmr", "sc", "tm"], enemies: ["gob"], endboss: ["trug"]},
-            {name: "Bloodwind Spoil", weapons: ["no"], passives: ["bt", "co", "hg", "tk"], enemies: ["krn"], endboss: ["skar"]},
-            {name: "Under-Empire", weapons: [], passives: ["lb", "lgs", "sa"], enemies: ["ska"], endboss: ["vizz"]},
-            {name: "The Twin-Tailed City", weapons: [], passives: ["co", "rc", "gl", "gd", "sc"], enemies: ["krn"], endboss: ["skar"]},
-            {name: "Gnarlwood", weapons: [], passives: [...SHARED_PASSIVES].sort(), enemies: ["gob"], endboss: ["trug"]},
-            {name: "Hobby Table (AoS)", weapons: ["d6"], passives: ["gl", "gd", "sc", "wd"], enemies: ["ska", ["gob"], "krn"], endboss: ["vizz", "trug", "skar"]},
-            {name: "Necropolis", weapons: [], passives: ["np"], note: "Null Pendant spawns on the ground (with Auspex).", enemies: "gho", endboss: "nag"}
-        ],
+        passives: Object.keys(PASSIVES).filter(id => PASSIVES[id].universe === "aos" || PASSIVES[id].universe === "shared")
     }
 };
