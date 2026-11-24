@@ -11,12 +11,13 @@ import {
     computeMapSelection,
     CONFIG,
     decodeBuildInput,
+    deriveItemTileData,
+    deriveSynergyMatrixData,
     emptyBuild,
     encodeBuildHash,
     filterItemsByCategory,
     GAME_DATA,
     getFilteredChars,
-    getSynergyMatrixData,
     PASSIVES,
     STAGES,
     Utils,
@@ -202,8 +203,8 @@ let lastUniverseRendered = null;
 
 function renderTile(t) {
     const isEvo = t.kind === "evolution";
-    const tagEl = isEvo ? "div" : "button";
-    const actionAttr = isEvo ? `aria-disabled="true"` : `type="button" data-action="${t.kind === "passive" ? "toggle-passive" : "toggle-weapon"}" data-name="${esc(t.name)}"`;
+    const tagEl = isEvo || t.disabled ? "div" : "button";
+    const actionAttr = isEvo || t.disabled ? `aria-disabled="true"` : `type="button" data-action="${t.kind === "passive" ? "toggle-passive" : "toggle-weapon"}" data-name="${esc(t.name)}"`;
     const tagHtml = t.tag
         ? `<span class="tile-tag"${t.tagPos ? ` data-pos="${t.tagPos}"` : ""}${t.tagShape ? ` data-shape="${t.tagShape}"` : ""}>${t.tag === "✓" ? svg("check", 10, 3.5) : esc(t.tag)}</span>`
         : "";
@@ -219,155 +220,17 @@ function renderTile(t) {
 
 function renderCell(type, id, ctx) {
     const item = type === "weapon" ? WEAPONS[id] : PASSIVES[id];
-    if (!item) return null;
+    const derived = deriveItemTileData(type, id, ctx);
+    if (!item || !derived) return null;
 
-    const { manual, character, stage, upgraded, evolvedBases, upgradeable, upgradesReady, atCap } = ctx;
-
-    let tileState = "";
-    let tag = "";
-    let tagPos = "";
-    let tagShape = "";
-    let waxSeal = false;
-    let evoLock = false;
-    let evoReady = false;
-    let synergized = false;
-    let full = false;
-    let brackets = true;
-    let needsUpgrade = false;
-
-    if (type === "weapon") {
-        const w = item;
-        const isEvolved = ["evol", "gift", "grant_evolved"].includes(w.type);
-        const isGrant = w.type === "grant";
-
-        if (isEvolved) {
-            if (upgraded.includes(id)) {
-                tileState = CONFIG.TILE_STATES.JOB_DONE;
-                tag = "DONE ★";
-                tagPos = "top";
-                evoReady = true;
-            } else if (character.includes(id)) {
-                tileState = CONFIG.TILE_STATES.AUTO;
-                tag = "CHAR";
-                evoReady = true;
-            } else if (upgradeable.includes(id)) {
-                tileState = CONFIG.TILE_STATES.UPGRADE_ME;
-                tag = "! UPGRADE";
-                tagPos = "top";
-                needsUpgrade = true;
-            } else {
-                tileState = CONFIG.TILE_STATES.DISABLED;
-                evoLock = true;
-                brackets = false;
-            }
-        } else if (evolvedBases.includes(id)) {
-            tileState = CONFIG.TILE_STATES.EVOLVED;
-            tag = "✓";
-            tagShape = "square";
-            evoReady = true;
-        } else if (character.includes(id)) {
-            tileState = CONFIG.TILE_STATES.AUTO;
-            tag = "CHAR";
-        } else if (stage.includes(id)) {
-            tileState = CONFIG.TILE_STATES.STAGE;
-            tag = "STAGE";
-            brackets = false;
-        } else if (manual.includes(id)) {
-            tileState = CONFIG.TILE_STATES.SELECTED;
-            tag = "✓";
-            tagShape = "square";
-            if (w.passive) {
-                if (upgraded.includes(w.evolution)) {
-                    evoReady = true;
-                } else {
-                    needsUpgrade = true;
-                }
-            }
-        } else if (atCap) {
-            tileState = CONFIG.TILE_STATES.SEALED;
-            waxSeal = true;
-            full = true;
-        } else if (w.passive && upgradesReady.includes(w.passive)) {
-            synergized = true;
-            tileState = CONFIG.TILE_STATES.SYNERGY;
-            tag = "★";
-            tagShape = "square";
-        }
-
-        const tile = {
-            kind: ["evol", "gift", "grant_evolved"].includes(w.type) ? "evolution" : "base",
-            id: `w:${id}`,
-            name: id,
-            state: tileState,
-            tag,
-            tagPos,
-            tagShape,
-            waxSeal,
-            evoLock,
-            evoReady,
-            synergized,
-            full,
-            brackets,
-            needsUpgrade,
-            isGift: w.type === "gift",
-            isEvolved: w.type === "evol",
-            detail: w.passive
-                ? `Pairs with ${Utils.resolveName(w.passive)} → ${Utils.resolveName(w.evolution)}`
-                : w.evolution
-                    ? `Evolves into ${Utils.resolveName(w.evolution)}`
-                    : "Base weapon"
-        };
-
-        tileIndex.set(tile.id, tile);
-        return renderTile(tile);
-    } else {
-        // passive
-        if (character.includes(id)) {
-            tileState = CONFIG.TILE_STATES.AUTO;
-            tag = "CHAR";
-        } else if (stage.includes(id)) {
-            tileState = CONFIG.TILE_STATES.STAGE;
-            tag = "STAGE";
-            brackets = false;
-        } else if (manual.includes(id)) {
-            tileState = CONFIG.TILE_STATES.SELECTED;
-            tag = "✓";
-            tagShape = "square";
-            if (!upgradeable.some(w => WEAPONS[w]?.passive === id)) {
-                evoReady = true;
-            }
-        } else if (atCap) {
-            tileState = CONFIG.TILE_STATES.SEALED;
-            waxSeal = true;
-            full = true;
-        } else if (upgradeable.some(w => WEAPONS[w]?.passive === id)) {
-            synergized = true;
-            tileState = CONFIG.TILE_STATES.SYNERGY;
-            tag = "★";
-            tagShape = "square";
-        }
-
-        const tile = {
-            kind: "passive",
-            id: `p:${id}`,
-            name: id,
-            state: tileState,
-            tag,
-            tagShape,
-            waxSeal,
-            evoLock: false,
-            evoReady,
-            synergized,
-            full,
-            brackets,
-            isGift: false,
-            isEvolved: false,
-            detail: item.description || "Passive ability"
-        };
-
-        tileIndex.set(tile.id, tile);
-        return renderTile(tile);
-    }
+    const tile = {
+        ...derived,
+        id: `${type === "weapon" ? "w" : "p"}:${id}`,
+        name: id,
+        detail: item.description || (type === "weapon" ? "Weapon" : "Passive ability")
+    };
+    tileIndex.set(tile.id, tile);
+    return renderTile(tile);
 }
 
 function renderInspector(item) {
@@ -412,12 +275,15 @@ const hasPassiveIcon = (id) => PASSIVES[id] !== undefined;
 /**
  * Synergy matrix recipe row: weapon + passive = evolution, as sprites.
  */
-function renderEvoRow(weapon, passive, evolution, owned) {
-    const slot = (id) => `<span class="evo-slot"${owned && owned.includes(id) ? ` data-owned="true"` : ""}>${spriteHtml(id)}</span>`;
-    return `<div class="evo-row" title="${esc(`${Utils.resolveName(weapon)} + ${Utils.resolveName(passive)} = ${Utils.resolveName(evolution)}`)}">` +
-        slot(weapon) +
-        (PASSIVES[passive] ? `<span class="evo-op" aria-hidden="true">+</span>${slot(passive)}` : "") +
-        `<span class="evo-op" aria-hidden="true">=</span>${slot(evolution)}</div>`;
+function renderEvoRow(recipe) {
+    const slot = (id, owned) => `<span class="evo-slot"${owned ? ` data-owned="true"` : ""}>${spriteHtml(id)}</span>`;
+    const formula = recipe.passive
+        ? `${Utils.resolveName(recipe.weapon)} + ${Utils.resolveName(recipe.passive)} = ${Utils.resolveName(recipe.evolution)}`
+        : `${Utils.resolveName(recipe.weapon)} → ${Utils.resolveName(recipe.evolution)}`;
+    return `<div class="evo-row" title="${esc(formula)}">` +
+        slot(recipe.weapon, recipe.owned.weapon) +
+        (recipe.passive ? `<span class="evo-op" aria-hidden="true">+</span>${slot(recipe.passive, recipe.owned.passive)}` : "") +
+        `<span class="evo-op" aria-hidden="true">${recipe.passive ? "=" : "→"}</span>${slot(recipe.evolution, recipe.owned.evolution)}</div>`;
 }
 
 function renderSlotBar(count, max, extras) {
@@ -425,20 +291,7 @@ function renderSlotBar(count, max, extras) {
     return `<span class="slot-bar"><div class="slot-bar-track"></div><div class="slot-bar-fill" style="width:${pct}%"></div><span class="slot-bar-label">${count}/${max}</span></span>` + extras;
 }
 
-const renderSuccessfulUpgrade = (wId) => {
-    const parent = Object.entries(WEAPONS)
-        .find(([, w]) => w.evolution === wId)[0];
-    const slot = (item) => `<span class="evo-slot"${Utils.availableAnyhow(readiness, item) ? ` data-owned="true"` : ""}>${spriteHtml(item)}</span>`;
-
-    return `<div class="matrix-card" data-state="ready">` +
-        `<div class="evo-row" title="${esc(`${Utils.resolveName(parent)} + ${Utils.resolveName(WEAPONS[parent].passive)} = ${Utils.resolveName(wId)}`)}">` +
-         slot(parent) +
-        (WEAPONS[parent].passive ? `<span class="evo-op" aria-hidden="true">+</span>${slot(WEAPONS[parent].passive)}` : "") +
-        `<span class="evo-op" aria-hidden="true">=</span>` +
-        slot(wId) +
-        `</div>` +
-        `</div>`;
-};
+const renderSuccessfulUpgrade = (recipe) => `<div class="matrix-card" data-state="ready">${renderEvoRow(recipe)}</div>`;
 
 function render() {
     computeDerived();
@@ -450,7 +303,8 @@ function render() {
 
     const allWeaponsOrder = Object.entries(WEAPONS).filter(([, w]) => w.universe === state.universe || w.universe === "shared").map(([id]) => id);
     const universePassives = Object.keys(PASSIVES).filter(id => PASSIVES[id].universe === state.universe || PASSIVES[id].universe === "shared");
-    const { ready, missingPassive, missingWeapon } = getSynergyMatrixData(readiness, state.universe);
+    const matrix = deriveSynergyMatrixData({ build, readiness, universe: state.universe });
+    const { complete, missingPassive, missingWeapon } = matrix;
 
     const hasGrantBase = readiness.items.charActive.some((i) => WEAPONS[i]?.type === "grant");
     const hasGrantEvo = readiness.items.charActive.some((i) => WEAPONS[i]?.type === "grant_evolved");
@@ -573,20 +427,20 @@ function render() {
         : "";
 
     document.getElementById("matrix").innerHTML =
-        `<div class="panel-head"><h2 class="heading">${svg("sparkles", 16)}<span>Synergy Matrix</span></h2><span class="mono matrix-ready-count">${ready.length} Ready</span></div>` +
+        `<div class="panel-head"><h2 class="heading">${svg("sparkles", 16)}<span>Synergy Matrix</span></h2><span class="mono matrix-ready-count">${complete.length} Ready</span></div>` +
         `<div class="stack-sm">` +
-        `<div class="section-label section-label-emerald">${svg("award", 14)}<span>Complete Evolution Pairs (${ready.length})</span></div>` +
-        (ready.length === 0
+        `<div class="section-label section-label-emerald">${svg("award", 14)}<span>Complete Evolutions (${complete.length})</span></div>` +
+        (complete.length === 0
             ? `<p class="empty">No completed evolution pairs yet. Equip matching weapons and passives on the Bit Box grid.</p>`
-            : `<div class="matrix-grid">${ready.map(renderSuccessfulUpgrade).join("")}</div>` +
+            : `<div class="matrix-grid">${complete.map(renderSuccessfulUpgrade).join("")}</div>` +
         `</div>`) +
         (missingPassive.length ? `<div class="divider-top stack-sm">` +
             `<div class="section-label section-label-amber">${svg("flame", 14)}<span>Missing Passives for Active Weapons (${missingPassive.length})</span></div>` +
-            `<div class="stack-xs">${missingPassive.map((m) => `<button type="button" class="matrix-card" data-action="toggle-passive" data-name="${esc(m.passive)}"${readiness.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES ? " disabled" : ""}>${renderEvoRow(m.weapon, m.passive, m.evolution, [m.weapon])}</button>`).join("")}</div>` +
+            `<div class="stack-xs">${missingPassive.map((m) => `<button type="button" class="matrix-card" data-action="toggle-passive" data-name="${esc(m.passive)}"${m.canAdd ? "" : " disabled"}>${renderEvoRow(m)}</button>`).join("")}</div>` +
             `</div>` : "") +
         (missingWeapon.length ? `<div class="divider-top stack-sm">` +
             `<div class="section-label section-label-fuchsia">${svg("sparkles", 14)}<span>Weapons for Selected Passives (${missingWeapon.length})</span></div>` +
-            `<div class="stack-xs">${missingWeapon.map((m) => `<button type="button" class="matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS ? " disabled" : ""}>${renderEvoRow(m.weapon, m.passive, m.evolution, [m.passive])}</button>`).join("")}</div>` +
+            `<div class="stack-xs">${missingWeapon.map((m) => `<button type="button" class="matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${m.canAdd ? "" : " disabled"}>${renderEvoRow(m)}</button>`).join("")}</div>` +
             `</div>` : "");
 
     const searchInput = document.getElementById("grid-search");
@@ -603,31 +457,13 @@ function render() {
     const filteredWeapons = filterItemsByCategory(allWeaponsOrder, filter, q, readiness, true);
     const filteredPassives = filterItemsByCategory(universePassives, filter, q, readiness, false);
 
-    const wCtx = {
-        manual: readiness.items.manualActive.filter(x => WEAPONS[x] !== undefined),
-        character: readiness.items.charActive.filter(x => WEAPONS[x] !== undefined),
-        stage: readiness.items.stageActive.filter(x => WEAPONS[x] !== undefined),
-        upgraded: readiness.items.upgradedActive,
-        evolvedBases: readiness.items.evolvedBases,
-        upgradeable: readiness.upgradeableWeapons,
-        upgradesReady: readiness.upgradesReadyForWeapons,
-        atCap: readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
-    };
-
-    const pCtx = {
-        manual: readiness.items.manualActive.filter(x => PASSIVES[x] !== undefined),
-        character: readiness.items.charActive.filter(x => PASSIVES[x] !== undefined),
-        stage: readiness.items.stageActive.filter(x => PASSIVES[x] !== undefined),
-        upgraded: readiness.items.upgradedActive,
-        upgradeable: readiness.upgradeableWeapons,
-        upgradesReady: readiness.upgradesReadyForWeapons,
-        atCap: readiness.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES
-    };
+    const weaponsAtCap = readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS;
+    const passivesAtCap = readiness.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
 
     const passiveHtml = [];
 
     for (const pName of filteredPassives) {
-        const html = renderCell("passive", pName, pCtx);
+        const html = renderCell("passive", pName, readiness);
         if (html) {
             passiveHtml.push(html);
         }
@@ -649,17 +485,17 @@ function render() {
     const wExtras = (bonusW.length ? `<span class="pill" data-tone="stage">+${bonusW.length} Stage</span>` : "");
     document.getElementById("weapons-meta").innerHTML = renderSlotBar(readiness.weaponsUsed, CONFIG.SLOTS.MAX_WEAPONS, wExtras);
 
-    const weaponsEmpty = filter === "sealed" && !wCtx.atCap
+    const weaponsEmpty = filter === "sealed" && !weaponsAtCap
         ? `<div class="grid-empty">No sealed weapons — weapon slots are not yet full.</div>`
         : `<div class="grid-empty">No weapon or evolution tiles match the current filter.</div>`;
     document.getElementById("weapons-grid").innerHTML = filteredWeapons.length
-        ? `<div class="grid">${filteredWeapons.map(w => renderCell("weapon", w, wCtx)).join("")}</div>`
+        ? `<div class="grid">${filteredWeapons.map(w => renderCell("weapon", w, readiness)).join("")}</div>`
         : weaponsEmpty;
 
     const pExtras = bonusP.length ? `<span class="pill" data-tone="stage">+${bonusP.length} Stage</span>` : "";
     document.getElementById("passives-meta").innerHTML = renderSlotBar(readiness.passivesUsed, CONFIG.SLOTS.MAX_PASSIVES, pExtras);
 
-    const passivesEmpty = filter === "sealed" && !pCtx.atCap
+    const passivesEmpty = filter === "sealed" && !passivesAtCap
         ? `<div class="grid-empty">No sealed passives — passive slots are not yet full.</div>`
         : `<div class="grid-empty">No passives match the current filter.</div>`;
     document.getElementById("passives-grid").innerHTML = passiveHtml.length

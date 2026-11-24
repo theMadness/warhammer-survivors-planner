@@ -454,26 +454,198 @@ export function computeBuildReadiness(build, universe) {
 }
 
 /**
- * Prepares the synergy matrix rows from a build readiness report.
- * @param {BuildReadinessReport} readiness - The current build readiness report.
- * @returns {{ready: string[], missingPassive: {weapon: string, passive: string, evolution: string}[], missingWeapon: {weapon: string, passive: string, evolution: string}[]}}
+ * Derives display state for one grid item from the build readiness report.
+ */
+export function deriveItemTileData(type, id, readiness, weapons = WEAPONS, passives = PASSIVES) {
+    const item = type === 'weapon' ? weapons[id] : type === 'passive' ? passives[id] : null;
+    if (!item) return null;
+
+    const manual = new Set(readiness.items.manualActive || []);
+    const character = new Set(readiness.items.charActive || []);
+    const stage = new Set(readiness.items.stageActive || []);
+    const upgraded = new Set(readiness.items.upgradedActive || []);
+    const active = new Set([...manual, ...character, ...stage, ...upgraded]);
+    const evolvedBases = new Set(readiness.items.evolvedBases || []);
+    const upgradeable = new Set(readiness.upgradeableWeapons || []);
+    const upgradesReady = new Set(readiness.upgradesReadyForWeapons || []);
+    const atCap = type === 'weapon'
+        ? readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
+        : readiness.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
+
+    const tile = {
+        kind: type === 'weapon' && ['evol', 'gift', 'grant_evolved'].includes(item.type) ? 'evolution' : type,
+        state: '',
+        tag: '',
+        tagPos: '',
+        tagShape: '',
+        waxSeal: false,
+        evoLock: false,
+        evoReady: false,
+        synergized: false,
+        full: false,
+        brackets: true,
+        needsUpgrade: false,
+        disabled: false,
+        isGift: type === 'weapon' && item.type === 'gift',
+        isEvolved: type === 'weapon' && item.type === 'evol'
+    };
+
+    if (type === 'weapon') {
+        const isEvolved = ['evol', 'gift', 'grant_evolved'].includes(item.type);
+
+        if (isEvolved) {
+            if (upgraded.has(id)) {
+                tile.state = CONFIG.TILE_STATES.JOB_DONE;
+                tile.tag = 'DONE ★';
+                tile.tagPos = 'top';
+                tile.evoReady = true;
+            } else if (character.has(id)) {
+                tile.state = CONFIG.TILE_STATES.AUTO;
+                tile.tag = 'CHAR';
+                tile.evoReady = true;
+            } else if (upgradeable.has(id)) {
+                tile.state = CONFIG.TILE_STATES.UPGRADE_ME;
+                tile.tag = '! UPGRADE';
+                tile.tagPos = 'top';
+                tile.needsUpgrade = true;
+            } else {
+                tile.state = CONFIG.TILE_STATES.DISABLED;
+                tile.evoLock = true;
+                tile.brackets = false;
+            }
+        } else if (evolvedBases.has(id)) {
+            tile.state = CONFIG.TILE_STATES.EVOLVED;
+            tile.tag = '✓';
+            tile.tagShape = 'square';
+            tile.evoReady = true;
+            tile.disabled = true;
+        } else if (character.has(id)) {
+            tile.state = CONFIG.TILE_STATES.AUTO;
+            tile.tag = 'CHAR';
+        } else if (stage.has(id)) {
+            tile.state = CONFIG.TILE_STATES.STAGE;
+            tile.tag = 'STAGE';
+            tile.brackets = false;
+        } else if (manual.has(id)) {
+            tile.state = CONFIG.TILE_STATES.SELECTED;
+            tile.tag = '✓';
+            tile.tagShape = 'square';
+            if (item.passive) {
+                if (upgraded.has(item.evolution)) {
+                    tile.evoReady = true;
+                } else {
+                    tile.needsUpgrade = true;
+                }
+            }
+        } else if (atCap) {
+            tile.state = CONFIG.TILE_STATES.SEALED;
+            tile.waxSeal = true;
+            tile.full = true;
+        } else if (item.passive && upgradesReady.has(item.passive)) {
+            tile.synergized = true;
+            tile.state = CONFIG.TILE_STATES.SYNERGY;
+            tile.tag = '★';
+            tile.tagShape = 'square';
+        }
+    } else {
+        if (character.has(id)) {
+            tile.state = CONFIG.TILE_STATES.AUTO;
+            tile.tag = 'CHAR';
+        } else if (stage.has(id)) {
+            tile.state = CONFIG.TILE_STATES.STAGE;
+            tile.tag = 'STAGE';
+            tile.brackets = false;
+        } else if (manual.has(id)) {
+            tile.state = CONFIG.TILE_STATES.SELECTED;
+            tile.tag = '✓';
+            tile.tagShape = 'square';
+            if (![...upgradeable].some((weapon) => weapons[weapon]?.passive === id)) {
+                tile.evoReady = true;
+            }
+        } else if (atCap) {
+            tile.state = CONFIG.TILE_STATES.SEALED;
+            tile.waxSeal = true;
+            tile.full = true;
+        } else if ([...upgradeable].some((weapon) => weapons[weapon]?.passive === id && !active.has(weapons[weapon]?.evolution))) {
+            tile.synergized = true;
+            tile.state = CONFIG.TILE_STATES.SYNERGY;
+            tile.tag = '★';
+            tile.tagShape = 'square';
+        }
+    }
+
+    return tile;
+}
+
+/**
+ * Derives complete and partial evolution recipes for the synergy matrix.
+ */
+export function deriveSynergyMatrixData({ build, readiness, universe, weapons = WEAPONS, passives = PASSIVES }) {
+    const manualWeapons = new Set((build?.weapons || []).map((weapon) => typeof weapon === 'string' ? weapon : weapon.name));
+    const manualPassives = new Set(build?.passives || []);
+    const charActive = new Set(readiness.items?.charActive || []);
+    const activeItems = [
+        ...(readiness.items?.manualActive || []),
+        ...charActive,
+        ...(readiness.items?.stageActive || []),
+        ...(readiness.items?.upgradedActive || [])
+    ];
+    const active = new Set(activeItems);
+    for (const id of manualWeapons) active.add(id);
+    for (const id of manualPassives) active.add(id);
+
+    const parentsByEvolution = new Map();
+    for (const [weapon, data] of Object.entries(weapons)) {
+        if (!data.evolution || (!data.passive && data.passive !== null) || (data.passive && !passives[data.passive])) continue;
+        if (!parentsByEvolution.has(data.evolution)) parentsByEvolution.set(data.evolution, []);
+        parentsByEvolution.get(data.evolution).push({ weapon, passive: data.passive ?? null, evolution: data.evolution });
+    }
+
+    const makeRecipe = (recipe, missing = [], canAdd = true) => ({
+        ...recipe,
+        kind: recipe.passive ? 'paired' : 'direct',
+        composition: recipe.passive
+            ? [recipe.weapon, recipe.passive, recipe.evolution]
+            : [recipe.weapon, recipe.evolution],
+        missing,
+        owned: {
+            weapon: active.has(recipe.weapon) || manualWeapons.has(recipe.weapon),
+            passive: Boolean(recipe.passive && (active.has(recipe.passive) || manualPassives.has(recipe.passive))),
+            evolution: active.has(recipe.evolution)
+        },
+        canAdd
+    });
+    const completeTargets = new Set(readiness.items?.upgradedActive || []);
+    for (const id of active) {
+        if (['evol', 'gift'].includes(weapons[id]?.type) && !charActive.has(id)) completeTargets.add(id);
+    }
+    const complete = [...completeTargets].flatMap((evolution) => parentsByEvolution.get(evolution) || [])
+        .map((recipe) => makeRecipe(recipe, []));
+    const missingPassive = [...new Set(readiness.upgradeableWeapons || [])]
+        .flatMap((weapon) => {
+            const data = weapons[weapon];
+            if (!data?.passive || !passives[data.passive] || !data.evolution || active.has(data.evolution)) return [];
+            return [makeRecipe({ weapon, passive: data.passive, evolution: data.evolution }, ['passive'], readiness.passivesUsed < CONFIG.SLOTS.MAX_PASSIVES)];
+        });
+    const missingWeapon = [...new Set(readiness.upgradesReadyForWeapons || [])]
+        .flatMap((passive) => Object.entries(weapons)
+            .filter(([weapon, data]) => passives[passive] && data.passive === passive && data.evolution &&
+                (!universe || data.universe === universe || data.universe === 'shared'))
+            .map(([weapon, data]) => makeRecipe({ weapon, passive, evolution: data.evolution }, ['weapon'], readiness.weaponsUsed < CONFIG.SLOTS.MAX_WEAPONS)));
+
+    return { complete, missingPassive, missingWeapon };
+}
+
+/**
+ * Legacy matrix shape retained for callers that only need evolution IDs.
  */
 export function getSynergyMatrixData(readiness, universe) {
-    const ready = [...new Set(readiness.items.upgradedActive)];
-    const missingPassive = [...new Set(readiness.upgradeableWeapons)]
-        .map((weapon) => ({
-            weapon,
-            passive: WEAPONS[weapon]?.passive,
-            evolution: WEAPONS[weapon]?.evolution
-        }))
-        .filter(({ passive, evolution }) => passive && evolution);
-    const missingWeapon = [...new Set(readiness.upgradesReadyForWeapons || [])]
-        .flatMap((passive) => Object.entries(WEAPONS)
-            .filter(([weapon, data]) => data.passive === passive && data.evolution &&
-                (!universe || data.universe === universe || data.universe === 'shared'))
-            .map(([weapon, data]) => ({ weapon, passive, evolution: data.evolution })));
-
-    return { ready, missingPassive, missingWeapon };
+    const matrix = deriveSynergyMatrixData({ readiness, universe });
+    return {
+        ready: [...new Set(matrix.complete.map(({ evolution }) => evolution))],
+        missingPassive: matrix.missingPassive.map(({ weapon, passive, evolution }) => ({ weapon, passive, evolution })),
+        missingWeapon: matrix.missingWeapon.map(({ weapon, passive, evolution }) => ({ weapon, passive, evolution }))
+    };
 }
 
 /* ==========================================================================
