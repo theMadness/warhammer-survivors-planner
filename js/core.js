@@ -6,15 +6,15 @@
    ========================================================================== */
 
 import {
-  CONFIG,
-  WEAPONS,
-  PASSIVES,
   BOSS_IDS,
-  ENEMY_IDS,
-  SHARED_PASSIVES,
   CHARACTERS,
-  STAGES,
+  CONFIG,
+  ENEMY_IDS,
   GAME_DATA,
+  PASSIVES,
+  SHARED_PASSIVES,
+  STAGES,
+  WEAPONS,
 } from "./data.js";
 
 export {
