@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeBuildReadiness, deriveItemTileData, deriveSynergyMatrixData, emptyBuild, getSynergyMatrixData } from '../js/core.js';
+import computeBuildReadiness, { deriveItemTileData, deriveSynergyMatrixData, emptyBuild, getSynergyMatrixData } from '../js/core.js';
 
 describe('getSynergyMatrixData', () => {
   it('includes character-granted weapons that are missing their passive', () => {

@@ -68,7 +68,7 @@ export const emptyBuild = () => ({
     grantEvo: ""
 });
 
-export function encodeBuildHash(universe, build) {
+export const encodeBuildHash = (universe, build) => {
     try {
         const payload = {
             u: universe,
@@ -87,9 +87,9 @@ export function encodeBuildHash(universe, build) {
     } catch {
         return "";
     }
-}
+};
 
-export function decodeBuildInput(raw) {
+export const decodeBuildInput = raw => {
     try {
         if (!raw || typeof raw !== "string") return null;
         const trimmed = raw.trim();
@@ -197,7 +197,7 @@ export function decodeBuildInput(raw) {
     } catch {
         return null;
     }
-}
+};
 
 /* ==========================================================================
    4. MUTATIONS & ACTIONS (pure logic parts)
@@ -207,7 +207,7 @@ export function decodeBuildInput(raw) {
  * Compute the new weapons array when selecting a character.
  * Returns { weapons, grantBase, grantEvo }
  */
-export function computeCharacterSelection(universe, build, charKey) {
+export const computeCharacterSelection = (universe, build, charKey) => {
     const oldChar = build.character ? (CHARACTERS[build.character] || null) : null;
     const oldLocked = new Set(oldChar ? oldChar.weapons : []);
     const nextChar = charKey ? (CHARACTERS[charKey] || null) : null;
@@ -243,13 +243,13 @@ export function computeCharacterSelection(universe, build, charKey) {
         grantBase: nextChar.weapons.find(w => WEAPONS[w]?.type === 'grant') ? build.grantBase : "",
         grantEvo: nextChar.weapons.find(w => WEAPONS[w]?.type === 'grant_evolved') ? build.grantEvo : ""
     };
-}
+};
 
 /**
  * Compute the new build when selecting a map.
  * Returns { map, weapons, passives }
  */
-export function computeMapSelection(universe, build, mapKey) {
+export const computeMapSelection = (universe, build, mapKey) => {
     if (!mapKey) return { map: null };
     const charObj = build.character ? (CHARACTERS[build.character] || null) : null;
     const lockedSet = new Set(charObj ? charObj.weapons : []);
@@ -261,13 +261,13 @@ export function computeMapSelection(universe, build, mapKey) {
         weapons: (build.weapons || []).filter((w) => lockedSet.has(w.name) || !bonusW.includes(w.name)),
         passives: (build.passives || []).filter((p) => !bonusP.includes(p))
     };
-}
+};
 
 /**
  * Check if an item (weapon or passive) can be toggled.
  * Returns { canToggle, action: 'add' | 'remove' | null }
  */
-export function canToggleItem(type, id, build, readiness) {
+export const canToggleItem = (type, id, build, readiness) => {
     // type: "weapon" or "passive"
     // For weapons, uses WEAPONS and readiness.items/weaponsUsed
     // For passives, uses readiness.items/passivesUsed
@@ -287,12 +287,12 @@ export function canToggleItem(type, id, build, readiness) {
         if (readiness.passivesUsed < CONFIG.SLOTS.MAX_PASSIVES) return { canToggle: true, action: 'add' };
         return { canToggle: false, action: null };
     }
-}
+};
 
 /**
  * Filter characters by query string. Returns an array of [key, char] tuples.
  */
-export function getFilteredChars(universe, query, selectedCharKey) {
+export const getFilteredChars = (universe, query, selectedCharKey) => {
     const q = query.trim().toLowerCase();
     const allChars = Object.entries(CHARACTERS).filter(([, c]) => c.universe === universe);
     const selectedChar = selectedCharKey ? (CHARACTERS[selectedCharKey] || null) : null;
@@ -309,7 +309,7 @@ export function getFilteredChars(universe, query, selectedCharKey) {
         }
         return false;
     });
-}
+};
 
 /* ==========================================================================
    6. BUILD READINESS REPORT
@@ -342,7 +342,7 @@ export function getFilteredChars(universe, query, selectedCharKey) {
  * @param {string} universe - The universe key ("40k" or "aos")
  * @returns {BuildReadinessReport} Build readiness report
  */
-export function computeBuildReadiness(build, universe) {
+const computeBuildReadiness = (build, universe) => {
     /** @var BuildReadinessReport state */
     const state = {
         items: {
@@ -451,12 +451,14 @@ export function computeBuildReadiness(build, universe) {
     }
 
     return state;
-}
+};
+
+export default computeBuildReadiness
 
 /**
  * Derives display state for one grid item from the build readiness report.
  */
-export function deriveItemTileData(type, id, readiness, weapons = WEAPONS, passives = PASSIVES) {
+export const deriveItemTileData = (type, id, readiness, weapons = WEAPONS, passives = PASSIVES) => {
     const item = type === 'weapon' ? weapons[id] : type === 'passive' ? passives[id] : null;
     if (!item) return null;
 
@@ -575,12 +577,12 @@ export function deriveItemTileData(type, id, readiness, weapons = WEAPONS, passi
     }
 
     return tile;
-}
+};
 
 /**
  * Derives complete and partial evolution recipes for the synergy matrix.
  */
-export function deriveSynergyMatrixData({ build, readiness, universe, weapons = WEAPONS, passives = PASSIVES }) {
+export const deriveSynergyMatrixData = ({ build, readiness, universe, weapons = WEAPONS, passives = PASSIVES }) => {
     const manualWeapons = new Set((build?.weapons || []).map((weapon) => typeof weapon === 'string' ? weapon : weapon.name));
     const manualPassives = new Set(build?.passives || []);
     const charActive = new Set(readiness.items?.charActive || []);
@@ -634,19 +636,19 @@ export function deriveSynergyMatrixData({ build, readiness, universe, weapons = 
             .map(([weapon, data]) => makeRecipe({ weapon, passive, evolution: data.evolution }, ['weapon'], readiness.weaponsUsed < CONFIG.SLOTS.MAX_WEAPONS)));
 
     return { complete, missingPassive, missingWeapon };
-}
+};
 
 /**
  * Legacy matrix shape retained for callers that only need evolution IDs.
  */
-export function getSynergyMatrixData(readiness, universe) {
+export const getSynergyMatrixData = (readiness, universe) => {
     const matrix = deriveSynergyMatrixData({ readiness, universe });
     return {
         ready: [...new Set(matrix.complete.map(({ evolution }) => evolution))],
         missingPassive: matrix.missingPassive.map(({ weapon, passive, evolution }) => ({ weapon, passive, evolution })),
         missingWeapon: matrix.missingWeapon.map(({ weapon, passive, evolution }) => ({ weapon, passive, evolution }))
     };
-}
+};
 
 /* ==========================================================================
    7. ITEM FILTERING
@@ -663,9 +665,9 @@ export function getSynergyMatrixData(readiness, universe) {
  * @param {boolean} isWeapon - True if filtering weapons, false if filtering passives
  * @returns {string[]} Filtered list of item IDs
  */
-export function filterItemsByCategory(ids, filter, searchQuery, readiness, isWeapon) {
+export const filterItemsByCategory = (ids, filter, searchQuery, readiness, isWeapon) => {
     const allActiveItems = readiness.items.manualActive.concat(readiness.items.charActive, readiness.items.stageActive);
-    
+
     // Passives used to upgrade weapons
     const upgradePassives = new Set();
     for (const w of allActiveItems) {
@@ -679,8 +681,8 @@ export function filterItemsByCategory(ids, filter, searchQuery, readiness, isWea
         }
     }
 
-    const atCap = isWeapon 
-        ? readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS 
+    const atCap = isWeapon
+        ? readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
         : readiness.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
 
     const filtered = [];
@@ -717,4 +719,4 @@ export function filterItemsByCategory(ids, filter, searchQuery, readiness, isWea
     }
 
     return filtered;
-}
+};

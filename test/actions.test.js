@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { canToggleItem, computeCharacterSelection, computeMapSelection, getFilteredChars, computeBuildReadiness, CHARACTERS, STAGES, WEAPONS, CONFIG, emptyBuild } from '../js/core.js';
+import computeBuildReadiness, { canToggleItem, computeCharacterSelection, computeMapSelection, getFilteredChars, CHARACTERS, STAGES, WEAPONS, CONFIG, emptyBuild } from '../js/core.js';
 
 // Build weapon objects from WEAPONS directly (replaces HYDRATED_DATA weaponLookup)
-function makeWeaponObj(id) {
+const makeWeaponObj = id => {
     const w = WEAPONS[id];
     if (!w) return null;
     return { name: id, passive: w.passive ?? null, evolution: w.evolution ?? null, type: w.type };
-}
+};
 
 describe('canToggleItem', () => {
 

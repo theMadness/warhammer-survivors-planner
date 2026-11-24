@@ -3,10 +3,9 @@
    All pure logic and data are imported from core.js
    ========================================================================== */
 
-import {
+import computeBuildReadiness, {
     canToggleItem,
     CHARACTERS,
-    computeBuildReadiness,
     computeCharacterSelection,
     computeMapSelection,
     CONFIG,
@@ -102,22 +101,22 @@ let readiness = null;
 /* ==========================================================================
   3. MUTATIONS & ACTIONS (DOM-aware wrappers around core pure functions)
   ========================================================================== */
-function selectCharacter(charKey) {
+const selectCharacter = charKey => {
     const build = currentBuild();
     const result = computeCharacterSelection(state.universe, build, charKey);
     updateBuild(result);
     state.charQuery = charKey ? (CHARACTERS[charKey] || {}).name || "" : "";
     state.charOpen = false;
-}
+};
 
-function selectMap(mapKey) {
+const selectMap = mapKey => {
     if (!mapKey) return updateBuild({ map: null });
     const build = currentBuild();
     const result = computeMapSelection(state.universe, build, mapKey);
     updateBuild(result);
-}
+};
 
-function toggleWeapon(wName) {
+const toggleWeapon = wName => {
     const build = currentBuild();
     const { canToggle, action } = canToggleItem('weapon', wName, build, readiness);
     if (!canToggle) return;
@@ -128,9 +127,9 @@ function toggleWeapon(wName) {
         const wObj = WEAPONS[wName];
         updateBuild({ weapons: [...(build.weapons || []), { name: wName, passive: wObj?.passive ?? null, evolution: wObj?.evolution ?? null, type: wObj?.type ?? "base", description: wObj?.description ?? null, hasEvoTile: true, isGrantBase: false }] });
     }
-}
+};
 
-function togglePassive(pName) {
+const togglePassive = pName => {
     const build = currentBuild();
     const { canToggle, action } = canToggleItem('passive', pName, build, readiness);
     if (!canToggle) return;
@@ -140,9 +139,9 @@ function togglePassive(pName) {
     } else {
         updateBuild({ passives: [...(build.passives || []), pName] });
     }
-}
+};
 
-async function copyShareUrl(url) {
+const copyShareUrl = async url => {
     try {
         if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(url);
@@ -161,18 +160,18 @@ async function copyShareUrl(url) {
     } catch {
         return false;
     }
-}
+};
 
 /* ==========================================================================
   4. DERIVED STATE COMPUTATION
   ========================================================================== */
-function computeDerived() {
+const computeDerived = () => {
     const u = state.universe;
     const build = currentBuild();
     readiness = computeBuildReadiness(build, u);
-}
+};
 
-function computeBaneListInline(build, stageObj, readiness) {
+const computeBaneListInline = (build, stageObj, readiness) => {
     if (!stageObj || !stageObj.endboss) return [];
     const activeWeaponIds = (build.weapons || []).map(w => w.name);
     const activePassives = new Set(build.passives || []);
@@ -192,7 +191,7 @@ function computeBaneListInline(build, stageObj, readiness) {
         }
     }
     return result;
-}
+};
 
 /* ==========================================================================
   5. UNIFIED RENDERING & DELEGATED DOM BINDING
@@ -201,7 +200,7 @@ const appEl = document.getElementById("app");
 let tileIndex = new Map();
 let lastUniverseRendered = null;
 
-function renderTile(t) {
+const renderTile = t => {
     const isEvo = t.kind === "evolution";
     const tagEl = isEvo || t.disabled ? "div" : "button";
     const actionAttr = isEvo || t.disabled ? `aria-disabled="true"` : `type="button" data-action="${t.kind === "passive" ? "toggle-passive" : "toggle-weapon"}" data-name="${esc(t.name)}"`;
@@ -216,9 +215,9 @@ function renderTile(t) {
         (t.evoLock ? `<span class="evo-lock">${svg("lock", 10)}</span>` : "") +
         tagHtml +
         `</${tagEl}>`;
-}
+};
 
-function renderCell(type, id, ctx) {
+const renderCell = (type, id, ctx) => {
     const item = type === "weapon" ? WEAPONS[id] : PASSIVES[id];
     const derived = deriveItemTileData(type, id, ctx);
     if (!item || !derived) return null;
@@ -231,9 +230,9 @@ function renderCell(type, id, ctx) {
     };
     tileIndex.set(tile.id, tile);
     return renderTile(tile);
-}
+};
 
-function renderInspector(item) {
+const renderInspector = item => {
     if (!item) {
         return `<p class="meta inspector-empty-msg">Click base weapons &amp; passives to toggle your <strong class="inspector-highlight-green">${CONFIG.SLOTS.MAX_WEAPONS}+${CONFIG.SLOTS.MAX_PASSIVES} slots</strong>. <strong class="inspector-highlight-cyan">Archeotech</strong>, <strong class="inspector-highlight-amber">Reliquary</strong> &amp; <strong class="inspector-highlight-cyan">Exotic Weaponry</strong> use <strong class="inspector-highlight-zinc">0 slots</strong>.</p>`;
     }
@@ -263,7 +262,7 @@ function renderInspector(item) {
         (item.synergized ? `<span class="pill" data-tone="synergy">★ Synergy Pick</span>` : "") +
         `<span class="pill" data-tone="${statusBadge[0]}">${esc(statusBadge[1])}</span>` +
         `</div>`;
-}
+};
 
 /**
  * Check if a passive ID has an associated icon/sprite.
@@ -275,7 +274,7 @@ const hasPassiveIcon = (id) => PASSIVES[id] !== undefined;
 /**
  * Synergy matrix recipe row: weapon + passive = evolution, as sprites.
  */
-function renderEvoRow(recipe) {
+const renderEvoRow = recipe => {
     const slot = (id, owned) => `<span class="evo-slot"${owned ? ` data-owned="true"` : ""}>${spriteHtml(id)}</span>`;
     const formula = recipe.passive
         ? `${Utils.resolveName(recipe.weapon)} + ${Utils.resolveName(recipe.passive)} = ${Utils.resolveName(recipe.evolution)}`
@@ -284,16 +283,16 @@ function renderEvoRow(recipe) {
         slot(recipe.weapon, recipe.owned.weapon) +
         (recipe.passive ? `<span class="evo-op" aria-hidden="true">+</span>${slot(recipe.passive, recipe.owned.passive)}` : "") +
         `<span class="evo-op" aria-hidden="true">${recipe.passive ? "=" : "→"}</span>${slot(recipe.evolution, recipe.owned.evolution)}</div>`;
-}
+};
 
-function renderSlotBar(count, max, extras) {
+const renderSlotBar = (count, max, extras) => {
     const pct = Math.round((count / max) * 100);
     return `<span class="slot-bar"><div class="slot-bar-track"></div><div class="slot-bar-fill" style="width:${pct}%"></div><span class="slot-bar-label">${count}/${max}</span></span>` + extras;
-}
+};
 
 const renderSuccessfulUpgrade = (recipe) => `<div class="matrix-card" data-state="ready">${renderEvoRow(recipe)}</div>`;
 
-function render() {
+const render = () => {
     computeDerived();
 
     const raw = GAME_DATA[state.universe];
@@ -515,7 +514,7 @@ function render() {
             `<div class="divider-top stack-sm"><label class="label label-sm m-0" for="import-input">Load Shared Build (Paste URL or #build=... Hash)</label><div class="row"><input id="import-input" type="text" class="input mono" placeholder="https://sites.google.com/...#build=..." value="${esc(state.importText)}" /><button type="button" class="btn" data-variant="amber" data-action="load-share">${svg("upload", 14)}<span>Load</span></button></div>${state.importError ? `<p class="import-error">${esc(state.importError)}</p>` : ""}</div>` +
             `</div>`;
     }
-}
+};
 
 /* ==========================================================================
   6. DELEGATED EVENT LISTENERS

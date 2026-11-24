@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canToggleItem, computeBuildReadiness, computeCharacterSelection, deriveItemTileData, emptyBuild } from '../js/core.js';
+import computeBuildReadiness, { canToggleItem, computeCharacterSelection, deriveItemTileData, emptyBuild } from '../js/core.js';
 
 describe('weapon evolution readiness', () => {
   it('marks a normal evolution as ready while consuming its selected base', () => {

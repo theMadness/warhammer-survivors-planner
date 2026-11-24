@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { filterItemsByCategory, computeBuildReadiness, emptyBuild, WEAPONS, PASSIVES, GAME_DATA } from '../js/core.js';
+import computeBuildReadiness, { filterItemsByCategory, emptyBuild, WEAPONS, PASSIVES, GAME_DATA } from '../js/core.js';
 
 // Build weapon order from WEAPONS directly (same as hydrateGameData did)
 const allWeaponsOrder40k = Object.entries(WEAPONS)

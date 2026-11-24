@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeBuildReadiness, emptyBuild, WEAPONS, PASSIVES, CHARACTERS } from '../js/core.js';
+import computeBuildReadiness, { emptyBuild, WEAPONS, PASSIVES, CHARACTERS } from '../js/core.js';
 
 describe('computeBuildReadiness', () => {
 
