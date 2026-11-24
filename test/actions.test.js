@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import computeBuildReadiness, { canToggleItem, computeCharacterSelection, computeMapSelection, getFilteredChars, CHARACTERS, STAGES, WEAPONS, CONFIG, emptyBuild } from '../js/core.js';
+import computeBuildReadiness, { canToggleItem, computeToggleItemPatch, computeCharacterSelection, computeMapSelection, getFilteredChars, CHARACTERS, STAGES, WEAPONS, CONFIG, emptyBuild } from '../js/core.js';
 
 // Build weapon objects from WEAPONS directly (replaces HYDRATED_DATA weaponLookup)
 const makeWeaponObj = id => {
@@ -112,6 +112,58 @@ describe('canToggleItem', () => {
     const readiness = computeBuildReadiness(build, '40k');
     expect(canToggleItem('passive', null, build, readiness).canToggle).toBe(false);
     expect(canToggleItem('passive', '', build, readiness).canToggle).toBe(false);
+  });
+});
+
+describe('computeToggleItemPatch', () => {
+  it('returns a weapon addition patch without mutating the build', () => {
+    const build = emptyBuild();
+    const readiness = computeBuildReadiness(build, '40k');
+
+    const patch = computeToggleItemPatch('weapon', 'lg', build, readiness);
+
+    expect(patch.weapons).toEqual([{
+      name: 'lg',
+      passive: WEAPONS.lg.passive ?? null,
+      evolution: WEAPONS.lg.evolution ?? null,
+      type: WEAPONS.lg.type ?? 'base',
+      description: WEAPONS.lg.description ?? null
+    }]);
+    expect(build.weapons).toEqual([]);
+  });
+
+  it('returns a weapon removal patch without mutating the build', () => {
+    const build = emptyBuild();
+    build.weapons = [makeWeaponObj('lg'), makeWeaponObj('bg')];
+    const readiness = computeBuildReadiness(build, '40k');
+
+    expect(computeToggleItemPatch('weapon', 'lg', build, readiness)).toEqual({ weapons: [makeWeaponObj('bg')] });
+    expect(build.weapons).toEqual([makeWeaponObj('lg'), makeWeaponObj('bg')]);
+  });
+
+  it('returns a passive addition patch without mutating the build', () => {
+    const build = emptyBuild();
+    const readiness = computeBuildReadiness(build, '40k');
+
+    expect(computeToggleItemPatch('passive', 'wd', build, readiness)).toEqual({ passives: ['wd'] });
+    expect(build.passives).toEqual([]);
+  });
+
+  it('returns removal patches and preserves other selected items', () => {
+    const build = emptyBuild();
+    build.passives = ['wd', 'gn'];
+    const readiness = computeBuildReadiness(build, '40k');
+
+    expect(computeToggleItemPatch('passive', 'wd', build, readiness)).toEqual({ passives: ['gn'] });
+    expect(build.passives).toEqual(['wd', 'gn']);
+  });
+
+  it('returns null when the requested item cannot be toggled', () => {
+    const build = emptyBuild();
+    build.map = 'ib';
+    const readiness = computeBuildReadiness(build, '40k');
+
+    expect(computeToggleItemPatch('weapon', 'no', build, readiness)).toBeNull();
   });
 });
 

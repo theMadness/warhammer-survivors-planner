@@ -287,6 +287,38 @@ export const canToggleItem = (type, id, build, readiness) => {
 };
 
 /**
+ * Compute the build fields changed by toggling an item, or null when it cannot be toggled.
+ */
+export const computeToggleItemPatch = (type, id, build, readiness) => {
+    const { canToggle, action } = canToggleItem(type, id, build, readiness);
+    if (!canToggle) return null;
+
+    if (type === 'weapon') {
+        const weapons = build.weapons || [];
+        if (action === 'remove') {
+            return { weapons: weapons.filter((weapon) => weapon.name !== id) };
+        }
+        const weapon = WEAPONS[id];
+        return {
+            weapons: [...weapons, {
+                name: id,
+                passive: weapon?.passive ?? null,
+                evolution: weapon?.evolution ?? null,
+                type: weapon?.type ?? 'base',
+                description: weapon?.description ?? null
+            }]
+        };
+    }
+
+    const passives = build.passives || [];
+    return {
+        passives: action === 'remove'
+            ? passives.filter((passive) => passive !== id)
+            : [...passives, id]
+    };
+};
+
+/**
  * Filter characters by query string. Returns an array of [key, char] tuples.
  */
 export const getFilteredChars = (universe, query, selectedCharKey) => {
@@ -448,6 +480,25 @@ const computeBuildReadiness = (build, universe) => {
     }
 
     return state;
+};
+
+/**
+ * Derive bane weapon rows for a stage, including manual selections and ready evolutions.
+ */
+export const deriveBaneListData = (build, stage, readiness, weapons = WEAPONS) => {
+    if (!stage || !stage.endboss) return [];
+
+    const activeWeaponIds = new Set((build.weapons || []).map((weapon) => weapon.name));
+    const upgradedActive = new Set(readiness.items.upgradedActive || []);
+    const bosses = Array.isArray(stage.endboss) ? stage.endboss : [stage.endboss];
+
+    return bosses.flatMap((boss) => Object.entries(weapons)
+        .filter(([, weapon]) => weapon.baneOf === boss)
+        .map(([weaponId]) => ({
+            weaponId,
+            bossId: boss,
+            selected: upgradedActive.has(weaponId) || activeWeaponIds.has(weaponId)
+        })));
 };
 
 export default computeBuildReadiness

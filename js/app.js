@@ -4,12 +4,13 @@
    ========================================================================== */
 
 import computeBuildReadiness, {
-    canToggleItem,
     CHARACTERS,
     computeCharacterSelection,
     computeMapSelection,
+    computeToggleItemPatch,
     CONFIG,
     decodeBuildInput,
+    deriveBaneListData,
     deriveItemTileData,
     deriveSynergyMatrixData,
     emptyBuild,
@@ -118,27 +119,14 @@ const selectMap = mapKey => {
 
 const toggleWeapon = wName => {
     const build = currentBuild();
-    const { canToggle, action } = canToggleItem('weapon', wName, build, readiness);
-    if (!canToggle) return;
-
-    if (action === 'remove') {
-        updateBuild({ weapons: (build.weapons || []).filter((w) => w.name !== wName) });
-    } else {
-        const wObj = WEAPONS[wName];
-        updateBuild({ weapons: [...(build.weapons || []), { name: wName, passive: wObj?.passive ?? null, evolution: wObj?.evolution ?? null, type: wObj?.type ?? "base", description: wObj?.description ?? null }] });
-    }
+    const patch = computeToggleItemPatch('weapon', wName, build, readiness);
+    if (patch) updateBuild(patch);
 };
 
 const togglePassive = pName => {
     const build = currentBuild();
-    const { canToggle, action } = canToggleItem('passive', pName, build, readiness);
-    if (!canToggle) return;
-
-    if (action === 'remove') {
-        updateBuild({ passives: (build.passives || []).filter((p) => p !== pName) });
-    } else {
-        updateBuild({ passives: [...(build.passives || []), pName] });
-    }
+    const patch = computeToggleItemPatch('passive', pName, build, readiness);
+    if (patch) updateBuild(patch);
 };
 
 const copyShareUrl = async url => {
@@ -169,28 +157,6 @@ const computeDerived = () => {
     const u = state.universe;
     const build = currentBuild();
     readiness = computeBuildReadiness(build, u);
-};
-
-const computeBaneListInline = (build, stageObj, readiness) => {
-    if (!stageObj || !stageObj.endboss) return [];
-    const activeWeaponIds = (build.weapons || []).map(w => w.name);
-    const activePassives = new Set(build.passives || []);
-    if (stageObj) {
-        for (const pName of stageObj.passives) activePassives.add(pName);
-    }
-    const endboss = stageObj.endboss;
-    const bosses = Array.isArray(endboss) ? endboss : [endboss];
-    const result = [];
-    for (const boss of bosses) {
-        for (const [wid, w] of Object.entries(WEAPONS)) {
-            if (w.baneOf === boss) {
-                const isReady = readiness.items.upgradedActive.includes(wid);
-                const isSelected = activeWeaponIds.includes(wid);
-                result.push({ weaponId: wid, bossId: boss, selected: isReady || isSelected });
-            }
-        }
-    }
-    return result;
 };
 
 /* ==========================================================================
@@ -303,7 +269,7 @@ const render = () => {
 
     const bonusW = selectedStage ? selectedStage.weapons : [];
     const bonusP = selectedStage ? selectedStage.passives : [];
-    const baneList = computeBaneListInline(build, selectedStage, readiness);
+    const baneList = deriveBaneListData(build, selectedStage, readiness);
     appEl.dataset.universe = state.universe;
     appEl.style.setProperty("--grid-cols", CONFIG.GRID.COLUMNS);
     document.getElementById("universe-label").textContent = raw.label;

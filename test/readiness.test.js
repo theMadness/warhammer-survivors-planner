@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import computeBuildReadiness, { emptyBuild, WEAPONS, PASSIVES, CHARACTERS } from '../js/core.js';
+import computeBuildReadiness, { deriveBaneListData, emptyBuild, WEAPONS, PASSIVES, CHARACTERS } from '../js/core.js';
 
 describe('computeBuildReadiness', () => {
 
@@ -657,5 +657,29 @@ describe('computeBuildReadiness', () => {
       // at is in charActive but doesn't count (no grantBase), cs = 1
       expect(report.weaponsUsed).toBe(1);
     });
+  });
+});
+
+describe('deriveBaneListData', () => {
+  const weapons = {
+    manual: { baneOf: 'boss-a' },
+    missing: { baneOf: 'boss-a' },
+    ready: { baneOf: 'boss-b' }
+  };
+
+  it('marks bane weapons selected when manually equipped or evolution-ready', () => {
+    const build = { weapons: [{ name: 'manual' }] };
+    const stage = { endboss: ['boss-a', 'boss-b'] };
+    const readiness = { items: { upgradedActive: ['ready'] } };
+
+    expect(deriveBaneListData(build, stage, readiness, weapons)).toEqual([
+      { weaponId: 'manual', bossId: 'boss-a', selected: true },
+      { weaponId: 'missing', bossId: 'boss-a', selected: false },
+      { weaponId: 'ready', bossId: 'boss-b', selected: true }
+    ]);
+  });
+
+  it('returns an empty list when the stage has no endboss', () => {
+    expect(deriveBaneListData({ weapons: [] }, {}, { items: { upgradedActive: [] } }, weapons)).toEqual([]);
   });
 });
