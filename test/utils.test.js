@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Utils, WEAPONS, PASSIVE_IDS } from '../js/core.js';
+import { Utils, WEAPONS, PASSIVES } from '../js/core.js';
 
 describe('Utils.esc', () => {
   it('escapes ampersands', () => {
@@ -79,18 +79,18 @@ describe('WEAPONS table', () => {
   });
 });
 
-describe('PASSIVE_IDS', () => {
+describe('PASSIVES', () => {
   it('contains shared passives', () => {
-    expect(PASSIVE_IDS.wd).toBe('White Dwarf');
-    expect(PASSIVE_IDS.gn).toBe('Gauntlet');
-    expect(PASSIVE_IDS.gl).toBe('Glue');
-    expect(PASSIVE_IDS.tm).toBe('Tape Measure');
+    expect(PASSIVES.wd?.name).toBe('White Dwarf');
+    expect(PASSIVES.gn?.name).toBe('Gauntlet');
+    expect(PASSIVES.gl?.name).toBe('Glue');
+    expect(PASSIVES.tm?.name).toBe('Tape Measure');
   });
 
   it('contains universe-specific passives', () => {
-    expect(PASSIVE_IDS.kmr).toBe("Kragg Blackhammer's Master Rune");
-    expect(PASSIVE_IDS.np).toBe('Null Pendant');
-    expect(PASSIVE_IDS.dls).toBe('Da Lucky Stikk');
-    expect(PASSIVE_IDS.ca).toBe('Codex Astartes');
+    expect(PASSIVES.kmr?.name).toBe("Kragg Blackhammer's Master Rune");
+    expect(PASSIVES.np?.name).toBe('Null Pendant');
+    expect(PASSIVES.dls?.name).toBe('Da Lucky Stikk');
+    expect(PASSIVES.ca?.name).toBe('Codex Astartes');
   });
 });

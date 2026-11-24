@@ -1290,17 +1290,6 @@ div.tile {
     --t-filter: brightness(1.1);
 }
 
-.tile[data-state="grant"] {
-    --t-bg: #0c1d1c;
-    --t-bd: #2dd4bf;
-    --t-bd-hover: #5eead4;
-    --t-inset: #115e59;
-    --t-glow: 0 0 12px rgba(45, 212, 191, 0.3);
-    --t-bar: linear-gradient(to bottom, #042f2e 0 33.3%, #0f766e 33.3% 66.6%, #2dd4bf 66.6% 100%);
-    --t-tag-bg: #5eead4;
-    --t-filter: brightness(1.1);
-}
-
 .tile[data-state="selected"] {
     --t-bg: #161a16;
     --t-bd: #a3e635;

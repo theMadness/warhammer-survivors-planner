@@ -6,24 +6,17 @@
 import {
     CONFIG,
     WEAPONS,
-    PASSIVE_IDS,
+    PASSIVES,
+    GAME_DATA,
     Utils,
-    DATA,
     emptyBuild,
     encodeBuildHash,
     decodeBuildInput,
-    computeSynergyMatrix,
-    computeWeaponTile,
-    computePassiveTile,
-    buildTileCtx,
-    filterWeaponIdsByState,
-    filterPassiveIdsByState,
-    computeBaneList,
+    computeBuildReadiness,
+    filterItemsByCategory,
     computeCharacterSelection,
     computeMapSelection,
-    canToggleWeapon,
-    canTogglePassive,
-    getEffectiveWeaponCount,
+    canToggleItem,
     getFilteredChars
 } from './core.js';
 
@@ -48,7 +41,7 @@ const svg = (name, size = 14, sw = 2) =>
 
 const spriteHtml = (id) => {
     const fullName = Utils.resolveName(id);
-    const hasIcon = WEAPONS[id] || PASSIVE_IDS[id];
+    const hasIcon = WEAPONS[id] || PASSIVES[id];
     if (hasIcon) {
         return `<span role="img" aria-label="${Utils.esc(fullName)}" class="sprite-icon icon-${id}"></span>`;
     }
@@ -99,11 +92,14 @@ const state = {
 const currentBuild = () => state.builds[state.universe];
 const updateBuild = (patch) => Object.assign(state.builds[state.universe], patch);
 
+// Global readiness report — updated on each render via computeDerived()
+let readiness = null;
+
 /* ==========================================================================
   3. MUTATIONS & ACTIONS (DOM-aware wrappers around core pure functions)
   ========================================================================== */
 function selectCharacter(charName) {
-    const uData = DATA[state.universe];
+    const uData = GAME_DATA[state.universe];
     const build = currentBuild();
     const result = computeCharacterSelection(uData, build, charName);
     updateBuild(result);
@@ -113,30 +109,28 @@ function selectCharacter(charName) {
 
 function selectMap(mapName) {
     if (!mapName) return updateBuild({ map: null });
-    const uData = DATA[state.universe];
+    const uData = GAME_DATA[state.universe];
     const build = currentBuild();
     const result = computeMapSelection(uData, build, mapName);
     updateBuild(result);
 }
 
 function toggleWeapon(wName) {
-    const uData = DATA[state.universe];
     const build = currentBuild();
-    const { canToggle, action } = canToggleWeapon(uData, build, wName);
+    const { canToggle, action } = canToggleItem('weapon', wName, build, readiness);
     if (!canToggle) return;
 
     if (action === 'remove') {
         updateBuild({ weapons: (build.weapons || []).filter((w) => w.name !== wName) });
     } else {
-        const wObj = uData.weaponLookup.get(wName);
-        updateBuild({ weapons: [...(build.weapons || []), wObj] });
+        const wObj = WEAPONS[wName];
+        updateBuild({ weapons: [...(build.weapons || []), { name: wName, passive: wObj?.passive ?? null, evolution: wObj?.evolution ?? null, type: wObj?.type ?? "base", description: wObj?.description ?? null, hasEvoTile: true, isGrantBase: false }] });
     }
 }
 
 function togglePassive(pName) {
-    const uData = DATA[state.universe];
     const build = currentBuild();
-    const { canToggle, action } = canTogglePassive(uData, build, pName);
+    const { canToggle, action } = canToggleItem('passive', pName, build, readiness);
     if (!canToggle) return;
 
     if (action === 'remove') {
@@ -172,88 +166,85 @@ async function copyShareUrl(url) {
   ========================================================================== */
 function computeDerived() {
     const u = state.universe;
-    const uData = DATA[u];
+    const raw = GAME_DATA[u];
     const build = currentBuild();
-    const charObj = uData.charMap.get(build.character) || null;
-    const stageObj = uData.stageMap.get(build.map) || null;
+    const charObj = raw.characters.find((c) => c.name === build.character) || null;
+    const stageObj = raw.stages.find((s) => s.name === build.map) || null;
 
-    const tileCtx = buildTileCtx(build, u);
+    // Build universe-wide weapon and passive lists from raw data
+    const allWeaponsOrder = Object.entries(WEAPONS)
+        .filter(([, w]) => w.universe === u || w.universe === "shared")
+        .map(([id]) => id);
+    const universePassives = Object.keys(PASSIVES).filter(id => PASSIVES[id].universe === u || PASSIVES[id].universe === "shared");
 
-    // Compute bane status for the selected stage's endboss
-    const baneList = computeBaneList(build, uData, stageObj);
+    // Compute build readiness report (stored globally for access in action functions)
+    readiness = computeBuildReadiness(build, u);
 
-    // Build the baseMap lookup: evolution id -> base weapon data
-    const baseMap = new Map();
-    for (const w of uData.weapons) {
-        if (w.evolution && !w.isGrantBase) {
-            baseMap.set(w.evolution, w);
-        }
-    }
+    // Derive grant flags from character
+    const hasArcheotech = charObj && charObj.weapons.some((w) => WEAPONS[w]?.type === "grant");
+    const hasExotic = hasArcheotech; // same logic in the game
+    const hasReliquary = charObj && charObj.weapons.some((w) => WEAPONS[w]?.type === "grant_evolved");
+
+    // Stage bonuses
+    const bonusW = stageObj ? stageObj.weapons : [];
+    const bonusP = stageObj ? stageObj.passives : [];
+
+    // Bane list (inline from computeBaneList)
+    const baneList = computeBaneListInline(build, stageObj, readiness);
+
+    // Synergy matrix (inline from computeSynergyMatrix / buildTileCtx)
+    const { ready, missingPassive } = computeSynergyMatrixInline(build, u);
 
     return {
-        uData, build, charObj, stageObj, tileCtx, baseMap, baneList,
-        hasArcheotech: tileCtx.hasArcheotech,
-        hasReliquary: tileCtx.hasReliquary,
-        hasExotic: tileCtx.hasExotic,
-        ready: tileCtx.ready,
-        missingPassive: tileCtx.missingPassive,
-        bonusW: tileCtx.bonusW,
-        bonusP: tileCtx.bonusP
+        build, charObj, stageObj, readiness, baneList,
+        hasArcheotech, hasReliquary, hasExotic,
+        ready, missingPassive,
+        bonusW, bonusP,
+        missingWeapon: false,
+        allWeaponsOrder, universePassives,
+        label: raw.label,
+        stages: raw.stages
     };
 }
 
-/**
- * Filter weapon IDs based on current search/filter state.
- * Returns an array of weapon IDs (codes) that pass the filter.
- */
-function filterWeaponIds(ctx) {
-    const { uData } = ctx;
-    const filtered = [];
-    for (const id of uData.allWeaponsOrder) {
-        const t = computeWeaponTile(id, ctx);
-        if (!t) continue;
-        const q = state.gridSearch.trim().toLowerCase();
-        if (q) {
-            const keys = (t.searchKeys || []).filter(Boolean).map(k => String(k).toLowerCase());
-            if (!keys.some(k => k.includes(q))) continue;
-        }
-        if (state.gridFilter === "synergy") {
-            if (!t.synergized && !t.evoReady && !t.needsUpgrade) continue;
-        } else if (state.gridFilter === "unsealed") {
-            if (t.waxSeal || t.evoLock) continue;
-        } else if (state.gridFilter === "sealed") {
-            if (!t.waxSeal && !t.evoLock) continue;
-        }
-        filtered.push(id);
+function computeBaneListInline(build, stageObj, readiness) {
+    if (!stageObj || !stageObj.endboss) return [];
+    const activeWeaponIds = (build.weapons || []).map(w => w.name);
+    const activePassives = new Set(build.passives || []);
+    if (stageObj) {
+        for (const pName of stageObj.passives) activePassives.add(pName);
     }
-    return filtered;
+    const endboss = stageObj.endboss;
+    const bosses = Array.isArray(endboss) ? endboss : [endboss];
+    const result = [];
+    for (const boss of bosses) {
+        for (const [wid, w] of Object.entries(WEAPONS)) {
+            if (w.baneOf === boss) {
+                const isReady = readiness.items.upgradedActive.includes(wid);
+                const isSelected = activeWeaponIds.includes(wid);
+                result.push({ weaponId: wid, bossId: boss, selected: isReady || isSelected });
+            }
+        }
+    }
+    return result;
 }
 
-/**
- * Filter passive IDs based on current search/filter state.
- * Returns an array of passive IDs (codes) that pass the filter.
- */
-function filterPassiveIds(ctx) {
-    const { uData } = ctx;
-    const filtered = [];
-    for (const pName of uData.passives) {
-        const t = computePassiveTile(pName, ctx);
-        if (!t) continue;
-        const q = state.gridSearch.trim().toLowerCase();
-        if (q) {
-            const keys = (t.searchKeys || []).filter(Boolean).map(k => String(k).toLowerCase());
-            if (!keys.some(k => k.includes(q))) continue;
+function computeSynergyMatrixInline(build, universe) {
+    const activeWeapons = (build.weapons || []).map(w => w.name);
+    const activeWeaponSet = new Set(activeWeapons);
+    const activePassives = new Set(build.passives || []);
+    const ready = [];
+    const missingPassive = [];
+    for (const w of activeWeapons) {
+        const wData = WEAPONS[w];
+        if (!wData || !wData.passive) continue;
+        if (activePassives.has(wData.passive)) {
+            ready.push({ weapon: w, passive: wData.passive, evolution: wData.evolution });
+        } else {
+            missingPassive.push({ weapon: w, passive: wData.passive, evolution: wData.evolution });
         }
-        if (state.gridFilter === "synergy") {
-            if (!t.synergized && !t.evoReady) continue;
-        } else if (state.gridFilter === "unsealed") {
-            if (t.waxSeal) continue;
-        } else if (state.gridFilter === "sealed") {
-            if (!t.waxSeal) continue;
-        }
-        filtered.push(pName);
     }
-    return filtered;
+    return { ready, missingPassive };
 }
 
 /* ==========================================================================
@@ -280,20 +271,162 @@ function renderTile(t) {
         `</${tagEl}>`;
 }
 
+function renderCell(type, id, ctx) {
+    const item = type === "weapon" ? WEAPONS[id] : PASSIVES[id];
+    if (!item) return null;
+
+    const { manual, character, stage, upgraded, upgradeable, upgradesReady, atCap } = ctx;
+
+    let tileState = "";
+    let tag = "";
+    let tagPos = "";
+    let tagShape = "";
+    let waxSeal = false;
+    let evoLock = false;
+    let evoReady = false;
+    let synergized = false;
+    let full = false;
+    let brackets = true;
+    let needsUpgrade = false;
+
+    if (type === "weapon") {
+        const w = item;
+        const isEvolved = ["evol", "gift", "grant_evolved"].includes(w.type);
+        const isGrant = w.type === "grant";
+
+        if (isEvolved) {
+            if (upgraded.includes(id)) {
+                tileState = CONFIG.TILE_STATES.JOB_DONE;
+                tag = "DONE ★";
+                tagPos = "top";
+                evoReady = true;
+            } else if (upgradeable.includes(id)) {
+                tileState = CONFIG.TILE_STATES.UPGRADE_ME;
+                tag = "! UPGRADE";
+                tagPos = "top";
+                needsUpgrade = true;
+            } else {
+                tileState = CONFIG.TILE_STATES.DISABLED;
+                evoLock = true;
+                brackets = false;
+            }
+        } else if (character.includes(id)) {
+            tileState = CONFIG.TILE_STATES.AUTO;
+            tag = isGrant ? "0 SLOT" : "CHAR";
+        } else if (stage.includes(id)) {
+            tileState = CONFIG.TILE_STATES.STAGE;
+            tag = "STAGE";
+            brackets = false;
+        } else if (manual.includes(id)) {
+            tileState = CONFIG.TILE_STATES.SELECTED;
+            tag = "✓";
+            tagShape = "square";
+            if (w.passive) {
+                if (upgraded.includes(w.evolution)) {
+                    evoReady = true;
+                } else {
+                    needsUpgrade = true;
+                }
+            }
+        } else if (atCap) {
+            tileState = CONFIG.TILE_STATES.SEALED;
+            waxSeal = true;
+            full = true;
+        } else if (w.passive && upgradesReady.includes(w.passive)) {
+            synergized = true;
+            tileState = CONFIG.TILE_STATES.SYNERGY;
+            tag = "★";
+            tagShape = "square";
+        }
+
+        const tile = {
+            kind: ["evol", "gift", "grant_evolved"].includes(w.type) ? "evolution" : "base",
+            id: `w:${id}`,
+            name: id,
+            state: tileState,
+            tag,
+            tagPos,
+            tagShape,
+            waxSeal,
+            evoLock,
+            evoReady,
+            synergized,
+            full,
+            brackets,
+            needsUpgrade,
+            isGift: w.type === "gift",
+            isEvolved: w.type === "evol",
+            detail: w.passive
+                ? `Pairs with ${Utils.resolveName(w.passive)} → ${Utils.resolveName(w.evolution)}`
+                : w.evolution
+                    ? `Evolves into ${Utils.resolveName(w.evolution)}`
+                    : "Base weapon"
+        };
+
+        tileIndex.set(tile.id, tile);
+        return renderTile(tile);
+    } else {
+        // passive
+        if (character.includes(id)) {
+            tileState = CONFIG.TILE_STATES.AUTO;
+            tag = "CHAR";
+        } else if (stage.includes(id)) {
+            tileState = CONFIG.TILE_STATES.STAGE;
+            tag = "STAGE";
+            brackets = false;
+        } else if (manual.includes(id)) {
+            tileState = CONFIG.TILE_STATES.SELECTED;
+            tag = "✓";
+            tagShape = "square";
+            if (!upgradeable.some(w => WEAPONS[w]?.passive === id)) {
+                evoReady = true;
+            }
+        } else if (atCap) {
+            tileState = CONFIG.TILE_STATES.SEALED;
+            waxSeal = true;
+            full = true;
+        } else if (upgradeable.some(w => WEAPONS[w]?.passive === id)) {
+            synergized = true;
+            tileState = CONFIG.TILE_STATES.SYNERGY;
+            tag = "★";
+            tagShape = "square";
+        }
+
+        const tile = {
+            kind: "passive",
+            id: `p:${id}`,
+            name: id,
+            state: tileState,
+            tag,
+            tagShape,
+            waxSeal,
+            evoLock: false,
+            evoReady,
+            synergized,
+            full,
+            brackets,
+            isGift: false,
+            isEvolved: false,
+            detail: item.description || "Passive ability"
+        };
+
+        tileIndex.set(tile.id, tile);
+        return renderTile(tile);
+    }
+}
+
 function renderInspector(item) {
     if (!item) {
         return `<p class="meta inspector-empty-msg">Click base weapons &amp; passives to toggle your <strong class="inspector-highlight-green">${CONFIG.SLOTS.MAX_WEAPONS}+${CONFIG.SLOTS.MAX_PASSIVES} slots</strong>. <strong class="inspector-highlight-cyan">Archeotech</strong>, <strong class="inspector-highlight-amber">Reliquary</strong> &amp; <strong class="inspector-highlight-cyan">Exotic Weaponry</strong> use <strong class="inspector-highlight-zinc">0 slots</strong>.</p>`;
     }
     const statusBadge = item.kind === "evolution"
         ? ({
-            [CONFIG.TILE_STATES.AUTO_RELIQUARY]: ["done", "Reliquary (0 Slots • Bypasses Req)"],
             [CONFIG.TILE_STATES.JOB_DONE]: ["done", "Job Done — Evolution Ready"],
             [CONFIG.TILE_STATES.UPGRADE_ME]: ["upgrade", `Upgrade Me — Equip ${Utils.resolveName(item.passiveName) || "Passive"}`],
             [CONFIG.TILE_STATES.DISABLED]: ["muted", "Disabled (Base Sealed)"]
         }[item.evoState] || ["muted", "Disabled"])
         : ({
             [CONFIG.TILE_STATES.AUTO]: ["char", "Locked by Character"],
-            [CONFIG.TILE_STATES.GRANT]: ["grant", "Free Grant (0 Slots Used)"],
             [CONFIG.TILE_STATES.SELECTED]: ["selected", "Manually Selected"],
             [CONFIG.TILE_STATES.STAGE]: ["stage", "Stage Implied"],
             [CONFIG.TILE_STATES.SEALED]: ["sealed", "Sealed in Game"]
@@ -315,13 +448,20 @@ function renderInspector(item) {
 }
 
 /**
+ * Check if a passive ID has an associated icon/sprite.
+ * @param {string} id - The passive short ID.
+ * @returns {boolean} True if the passive has a sprite icon.
+ */
+const hasPassiveIcon = (id) => PASSIVES[id] !== undefined;
+
+/**
  * Synergy matrix recipe row: weapon + passive = evolution, as sprites.
  */
 function renderEvoRow(weapon, passive, evolution, owned) {
     const slot = (id) => `<span class="evo-slot"${owned && owned.includes(id) ? ` data-owned="true"` : ""}>${spriteHtml(id)}</span>`;
     return `<div class="evo-row" title="${esc(`${Utils.resolveName(weapon)} + ${Utils.resolveName(passive)} = ${Utils.resolveName(evolution)}`)}">` +
         slot(weapon) +
-        (PASSIVE_IDS[passive] ? `<span class="evo-op" aria-hidden="true">+</span>${slot(passive)}` : "") +
+        (PASSIVES[passive] ? `<span class="evo-op" aria-hidden="true">+</span>${slot(passive)}` : "") +
         `<span class="evo-op" aria-hidden="true">=</span>${slot(evolution)}</div>`;
 }
 
@@ -332,11 +472,11 @@ function renderSlotBar(count, max, extras) {
 
 function render() {
     const d = computeDerived();
-    const { uData, build, charObj, stageObj } = d;
+    const { build, charObj, stageObj } = d;
 
     appEl.dataset.universe = state.universe;
     appEl.style.setProperty("--grid-cols", CONFIG.GRID.COLUMNS);
-    document.getElementById("universe-label").textContent = uData.label;
+    document.getElementById("universe-label").textContent = d.label;
 
     appEl.querySelectorAll('[data-action="switch-universe"]').forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.dataset.val === state.universe));
@@ -354,7 +494,7 @@ function render() {
     const ddEl = document.getElementById("char-dropdown");
     ddEl.hidden = !state.charOpen;
     if (state.charOpen) {
-        const list = getFilteredChars(uData, state.charQuery, build.character);
+        const list = getFilteredChars(GAME_DATA[state.universe], state.charQuery, build.character);
         ddEl.innerHTML = list.length === 0
             ? `<div class="meta dd-empty-msg">No survivors match "${esc(state.charQuery)}"</div>`
             : list.map((c, idx) => {
@@ -392,12 +532,12 @@ function render() {
     const hasAnyGrant = d.hasArcheotech || d.hasExotic || d.hasReliquary;
     grantsBox.hidden = !hasAnyGrant;
     if (hasAnyGrant) {
-        const baseOpts = uData.weapons.filter((w) => !w.isGrantBase).map((w) =>
-            `<option value="${esc(w.name)}"${build.grantBase === w.name ? " selected" : ""}>${esc(Utils.resolveName(w.name))}</option>`
+        const baseOpts = d.allWeaponsOrder.filter((id) => WEAPONS[id]?.type === "base").map((id) =>
+            `<option value="${esc(id)}"${build.grantBase === id ? " selected" : ""}>${esc(Utils.resolveName(id))}</option>`
         ).join("");
-        const evoOpts = uData.allEvos.filter((e) => {
-            const lookup = uData.weaponLookup.get(e);
-            return lookup && lookup.isEvolved;
+        const evoOpts = d.allWeaponsOrder.filter((id) => {
+            const w = WEAPONS[id];
+            return w && (w.type === "evol" || w.type === "grant_evolved");
         }).map((e) =>
             `<option value="${esc(e)}"${build.grantEvo === e ? " selected" : ""}>${esc(Utils.resolveName(e))}</option>`
         ).join("");
@@ -413,7 +553,7 @@ function render() {
 
     const stageSel = document.getElementById("stage-select");
     if (lastUniverseRendered !== state.universe) {
-        stageSel.innerHTML = `<option value="">-- Select Stage (Optional) --</option>` + uData.stages.map((s) =>
+        stageSel.innerHTML = `<option value="">-- Select Stage (Optional) --</option>` + d.stages.map((s) =>
             `<option value="${esc(s.name)}">${esc(s.name + (s.weapons.length || s.passives.length ? ` (+${s.weapons.length}W / +${s.passives.length}P)` : " (No Ground Items)"))}</option>`
         ).join("");
         lastUniverseRendered = state.universe;
@@ -472,37 +612,50 @@ function render() {
             `</div>` : "") +
         (d.missingWeapon.length ? `<div class="divider-top stack-sm">` +
             `<div class="section-label section-label-fuchsia"><span>Synergistic Weapons for Selected Passives (${d.missingWeapon.length})</span></div>` +
-            `<div class="stack-xs">${d.missingWeapon.map((m) => `<button type="button" class="matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${getEffectiveWeaponCount(uData, build) >= CONFIG.SLOTS.MAX_WEAPONS ? " disabled" : ""}>${renderEvoRow(m.weapon, m.passive, m.evolution, [m.passive])}</button>`).join("")}</div>` +
+            `<div class="stack-xs">${d.missingWeapon.map((m) => `<button type="button" class="matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${d.readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS ? " disabled" : ""}>${renderEvoRow(m.weapon, m.passive, m.evolution, [m.passive])}</button>`).join("")}</div>` +
             `</div>` : "");
 
     const searchInput = document.getElementById("grid-search");
     if (document.activeElement !== searchInput) searchInput.value = state.gridSearch;
     document.getElementById("search-clear").hidden = !state.gridSearch;
 
-    // Filter weapon/passive IDs, then render each tile inline
-    const weaponIds = filterWeaponIds(d.tileCtx);
-    const passiveIds = filterPassiveIds(d.tileCtx);
-
-    // Build tileIndex and count synergies while rendering
+    // Render weapons and passives using the pure filter function
+    const q = state.gridSearch.trim().toLowerCase();
+    const filter = state.gridFilter;
     tileIndex = new Map();
-    let synergyPickCount = 0;
 
-    const weaponHtml = [];
-    for (const id of weaponIds) {
-        const t = computeWeaponTile(id, d.tileCtx);
-        if (!t) continue;
-        tileIndex.set(t.id, t);
-        if (t.kind === "base" && t.synergized) synergyPickCount++;
-        weaponHtml.push(renderTile(t));
-    }
+    const readiness = d.readiness;
+
+    const filteredWeapons = filterItemsByCategory(d.allWeaponsOrder, filter, q, readiness, true);
+    const filteredPassives = filterItemsByCategory(d.universePassives, filter, q, readiness, false);
+
+    const wCtx = {
+        manual: readiness.items.manualActive.filter(x => WEAPONS[x] !== undefined),
+        character: readiness.items.charActive.filter(x => WEAPONS[x] !== undefined),
+        stage: readiness.items.stageActive.filter(x => WEAPONS[x] !== undefined),
+        upgraded: readiness.items.upgradedActive,
+        upgradeable: readiness.upgradeableWeapons,
+        upgradesReady: readiness.upgradesReadyForWeapons,
+        atCap: readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
+    };
+
+    const pCtx = {
+        manual: readiness.items.manualActive.filter(x => PASSIVES[x] !== undefined),
+        character: readiness.items.charActive.filter(x => PASSIVES[x] !== undefined),
+        stage: readiness.items.stageActive.filter(x => PASSIVES[x] !== undefined),
+        upgraded: readiness.items.upgradedActive,
+        upgradeable: readiness.upgradeableWeapons,
+        upgradesReady: readiness.upgradesReadyForWeapons,
+        atCap: readiness.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES
+    };
 
     const passiveHtml = [];
-    for (const pName of passiveIds) {
-        const t = computePassiveTile(pName, d.tileCtx);
-        if (!t) continue;
-        tileIndex.set(t.id, t);
-        if (t.synergized) synergyPickCount++;
-        passiveHtml.push(renderTile(t));
+
+    for (const pName of filteredPassives) {
+        const html = renderCell("passive", pName, pCtx);
+        if (html) {
+            passiveHtml.push(html);
+        }
     }
 
     if (state.inspected) state.inspected = tileIndex.get(state.inspected.id) || null;
@@ -510,30 +663,35 @@ function render() {
 
     const tabs = [
         { id: "all", label: "All" },
-        { id: "synergy", label: "Synergy", count: synergyPickCount },
-        { id: "unsealed", label: "Unsealed" },
+        { id: "base", label: "Base" },
+        { id: "upgrades", label: "Upgrades" },
         { id: "sealed", label: "Sealed" }
     ];
     document.getElementById("filter-tabs").innerHTML = tabs.map((t) =>
-        `<button type="button" class="seg-btn" data-action="set-filter" data-val="${t.id}" data-variant="${t.id}" aria-pressed="${state.gridFilter === t.id}"><span>${t.label}</span>${t.count > 0 ? `<span class="seg-count">${t.count}</span>` : ""}</button>`
+        `<button type="button" class="seg-btn" data-action="set-filter" data-val="${t.id}" data-variant="${t.id}" aria-pressed="${state.gridFilter === t.id}"><span>${t.label}</span></button>`
     ).join("");
 
     const anyGrantActive = d.hasArcheotech || d.hasReliquary || d.hasExotic;
     const wExtras = (anyGrantActive ? `<span class="pill" data-tone="grant">+Free Choice</span>` : "") +
         (d.bonusW.length ? `<span class="pill" data-tone="stage">+${d.bonusW.length} Stage</span>` : "");
-    const wCount = (build.weapons || []).length + ((d.hasArcheotech || d.hasExotic) && build.grantBase ? 1 : 0) + (d.hasReliquary && build.grantEvo ? 1 : 0);
-    document.getElementById("weapons-meta").innerHTML = renderSlotBar(wCount, CONFIG.SLOTS.MAX_WEAPONS, wExtras);
+    document.getElementById("weapons-meta").innerHTML = renderSlotBar(d.readiness.weaponsUsed, CONFIG.SLOTS.MAX_WEAPONS, wExtras);
 
-    document.getElementById("weapons-grid").innerHTML = weaponHtml.length
-        ? `<div class="grid">${weaponHtml.join("")}</div>`
+    const weaponsEmpty = filter === "sealed" && !wCtx.atCap
+        ? `<div class="grid-empty">No sealed weapons — weapon slots are not yet full.</div>`
         : `<div class="grid-empty">No weapon or evolution tiles match the current filter.</div>`;
+    document.getElementById("weapons-grid").innerHTML = filteredWeapons.length
+        ? `<div class="grid">${filteredWeapons.map(w => renderCell("weapon", w, wCtx)).join("")}</div>`
+        : weaponsEmpty;
 
     const pExtras = d.bonusP.length ? `<span class="pill" data-tone="stage">+${d.bonusP.length} Stage</span>` : "";
-    document.getElementById("passives-meta").innerHTML = renderSlotBar((build.passives || []).length, CONFIG.SLOTS.MAX_PASSIVES, pExtras);
+    document.getElementById("passives-meta").innerHTML = renderSlotBar(d.readiness.passivesUsed, CONFIG.SLOTS.MAX_PASSIVES, pExtras);
 
+    const passivesEmpty = filter === "sealed" && !pCtx.atCap
+        ? `<div class="grid-empty">No sealed passives — passive slots are not yet full.</div>`
+        : `<div class="grid-empty">No passives match the current filter.</div>`;
     document.getElementById("passives-grid").innerHTML = passiveHtml.length
         ? `<div class="grid">${passiveHtml.join("")}</div>`
-        : `<div class="grid-empty">No passives match the current filter.</div>`;
+        : passivesEmpty;
 
     const modalEl = document.getElementById("modal");
     modalEl.hidden = !state.shareOpen;
@@ -682,9 +840,8 @@ appEl.addEventListener("keydown", (e) => {
         return;
     }
     if (!state.charOpen) return;
-    const uData = DATA[state.universe];
     const build = currentBuild();
-    const list = getFilteredChars(uData, state.charQuery, build.character);
+    const list = getFilteredChars(GAME_DATA[state.universe], state.charQuery, build.character);
     if (e.key === "ArrowDown") {
         e.preventDefault();
         state.charHighlight = list.length ? (state.charHighlight + 1) % list.length : 0;

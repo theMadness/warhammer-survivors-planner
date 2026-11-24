@@ -1,36 +1,46 @@
 import { describe, it, expect } from 'vitest';
-import { canToggleWeapon, canTogglePassive, computeCharacterSelection, computeMapSelection, getFilteredChars, getEffectiveWeaponCount, DATA, CONFIG, emptyBuild } from '../js/core.js';
+import { canToggleItem, computeCharacterSelection, computeMapSelection, getFilteredChars, computeBuildReadiness, GAME_DATA, WEAPONS, CONFIG, emptyBuild } from '../js/core.js';
 
-describe('canToggleWeapon', () => {
-  const uData40k = DATA['40k'];
+// Build weapon objects from WEAPONS directly (replaces HYDRATED_DATA weaponLookup)
+function makeWeaponObj(id) {
+    const w = WEAPONS[id];
+    if (!w) return null;
+    return { name: id, passive: w.passive ?? null, evolution: w.evolution ?? null, type: w.type };
+}
+
+describe('canToggleItem', () => {
+  const uData40k = GAME_DATA['40k'];
 
   it('allows adding a weapon when slots are available', () => {
     const build = emptyBuild();
-    const result = canToggleWeapon(uData40k, build, 'lg');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('weapon', 'lg', build, readiness);
     expect(result.canToggle).toBe(true);
     expect(result.action).toBe('add');
   });
 
   it('allows removing an equipped weapon', () => {
     const build = emptyBuild();
-    const lg = uData40k.weaponLookup.get('lg');
+    const lg = makeWeaponObj('lg');
     build.weapons = [lg];
-    const result = canToggleWeapon(uData40k, build, 'lg');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('weapon', 'lg', build, readiness);
     expect(result.canToggle).toBe(true);
     expect(result.action).toBe('remove');
   });
 
-  it('blocks adding when slots are full', () => {
+  it('blocks adding when weapon slots are full', () => {
     const build = emptyBuild();
     build.weapons = [
-      uData40k.weaponLookup.get('lg'),
-      uData40k.weaponLookup.get('bg'),
-      uData40k.weaponLookup.get('sf'),
-      uData40k.weaponLookup.get('fl'),
-      uData40k.weaponLookup.get('cg'),
-      uData40k.weaponLookup.get('wb')
+      makeWeaponObj('lg'),
+      makeWeaponObj('bg'),
+      makeWeaponObj('sf'),
+      makeWeaponObj('fl'),
+      makeWeaponObj('cg'),
+      makeWeaponObj('wb')
     ];
-    const result = canToggleWeapon(uData40k, build, 'fg');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('weapon', 'fg', build, readiness);
     expect(result.canToggle).toBe(false);
     expect(result.action).toBe(null);
   });
@@ -38,36 +48,37 @@ describe('canToggleWeapon', () => {
   it('blocks toggling character-locked weapons', () => {
     const build = emptyBuild();
     build.character = 'Malum Caedo'; // locks 'cs'
-    const result = canToggleWeapon(uData40k, build, 'cs');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('weapon', 'cs', build, readiness);
     expect(result.canToggle).toBe(false);
   });
 
   it('blocks toggling stage-bonus weapons', () => {
     const build = emptyBuild();
     build.map = 'Imperial Bastion'; // gives 'no' as bonus
-    const result = canToggleWeapon(uData40k, build, 'no');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('weapon', 'no', build, readiness);
     expect(result.canToggle).toBe(false);
   });
 
   it('blocks toggling grant weapons', () => {
     const build = emptyBuild();
-    const result = canToggleWeapon(uData40k, build, 'at');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('weapon', 'at', build, readiness);
     expect(result.canToggle).toBe(false);
   });
 
   it('returns false for unknown weapon IDs', () => {
     const build = emptyBuild();
-    const result = canToggleWeapon(uData40k, build, 'nonexistent');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('weapon', 'nonexistent', build, readiness);
     expect(result.canToggle).toBe(false);
   });
-});
-
-describe('canTogglePassive', () => {
-  const uData40k = DATA['40k'];
 
   it('allows adding a passive when slots are available', () => {
     const build = emptyBuild();
-    const result = canTogglePassive(uData40k, build, 'wd');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('passive', 'wd', build, readiness);
     expect(result.canToggle).toBe(true);
     expect(result.action).toBe('add');
   });
@@ -75,34 +86,38 @@ describe('canTogglePassive', () => {
   it('allows removing an equipped passive', () => {
     const build = emptyBuild();
     build.passives = ['wd'];
-    const result = canTogglePassive(uData40k, build, 'wd');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('passive', 'wd', build, readiness);
     expect(result.canToggle).toBe(true);
     expect(result.action).toBe('remove');
   });
 
-  it('blocks adding when slots are full', () => {
+  it('blocks adding when passive slots are full', () => {
     const build = emptyBuild();
     build.passives = ['wd', 'gn', 'gl', 'bd', 'lgs', 'bt'];
-    const result = canTogglePassive(uData40k, build, 'tm');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('passive', 'tm', build, readiness);
     expect(result.canToggle).toBe(false);
   });
 
   it('blocks toggling stage-bonus passives', () => {
     const build = emptyBuild();
     build.map = 'Imperial Bastion'; // gives 'hg' and 'mt' as bonus
-    const result = canTogglePassive(uData40k, build, 'hg');
+    const readiness = computeBuildReadiness(build, '40k');
+    const result = canToggleItem('passive', 'hg', build, readiness);
     expect(result.canToggle).toBe(false);
   });
 
   it('returns false for null/empty passive name', () => {
     const build = emptyBuild();
-    expect(canTogglePassive(uData40k, build, null).canToggle).toBe(false);
-    expect(canTogglePassive(uData40k, build, '').canToggle).toBe(false);
+    const readiness = computeBuildReadiness(build, '40k');
+    expect(canToggleItem('passive', null, build, readiness).canToggle).toBe(false);
+    expect(canToggleItem('passive', '', build, readiness).canToggle).toBe(false);
   });
 });
 
 describe('computeCharacterSelection', () => {
-  const uData40k = DATA['40k'];
+  const uData40k = GAME_DATA['40k'];
 
   it('selects a character and adds their locked weapons', () => {
     const build = emptyBuild();
@@ -115,7 +130,7 @@ describe('computeCharacterSelection', () => {
   it('removes old character weapons when switching', () => {
     const build = emptyBuild();
     build.character = 'Malum Caedo';
-    build.weapons = [uData40k.weaponLookup.get('cs')];
+    build.weapons = [makeWeaponObj('cs')];
     const result = computeCharacterSelection(uData40k, build, 'Trooper Bartosz Kozlowski');
     expect(result.character).toBe('Trooper Bartosz Kozlowski');
     const weaponNames = result.weapons.map(w => w.name);
@@ -126,7 +141,7 @@ describe('computeCharacterSelection', () => {
   it('clears character when name is null', () => {
     const build = emptyBuild();
     build.character = 'Malum Caedo';
-    build.weapons = [uData40k.weaponLookup.get('cs'), uData40k.weaponLookup.get('lg')];
+    build.weapons = [makeWeaponObj('cs'), makeWeaponObj('lg')];
     const result = computeCharacterSelection(uData40k, build, null);
     expect(result.character).toBeNull();
     const weaponNames = result.weapons.map(w => w.name);
@@ -143,15 +158,15 @@ describe('computeCharacterSelection', () => {
 
   it('preserves grant weapons for grant characters', () => {
     const build = emptyBuild();
-    build.grantBase = 'cs';
+    build.grantBase = 'lg';
     build.grantUnlocked = true;
-    const result = computeCharacterSelection(uData40k, build, 'Malum Caedo');
-    expect(result.grantBase).toBe('cs');
+    const result = computeCharacterSelection(uData40k, build, 'Technoarcheologist Daedalosus');
+    expect(result.grantBase).toBe('lg');
   });
 
   it('handles character with multiple locked weapons', () => {
     const build = emptyBuild();
-    build.weapons = [uData40k.weaponLookup.get('lg'), uData40k.weaponLookup.get('bg')];
+    build.weapons = [makeWeaponObj('lg'), makeWeaponObj('bg')];
     const result = computeCharacterSelection(uData40k, build, 'Max Mahon & K9 Mastiff');
     expect(result.character).toBe('Max Mahon & K9 Mastiff');
     const weaponNames = result.weapons.map(w => w.name);
@@ -164,12 +179,12 @@ describe('computeCharacterSelection', () => {
   it('enforces slot limit when character has locked weapons', () => {
     const build = emptyBuild();
     build.weapons = [
-      uData40k.weaponLookup.get('lg'),
-      uData40k.weaponLookup.get('bg'),
-      uData40k.weaponLookup.get('sf'),
-      uData40k.weaponLookup.get('fl'),
-      uData40k.weaponLookup.get('cg'),
-      uData40k.weaponLookup.get('wb')
+      makeWeaponObj('lg'),
+      makeWeaponObj('bg'),
+      makeWeaponObj('sf'),
+      makeWeaponObj('fl'),
+      makeWeaponObj('cg'),
+      makeWeaponObj('wb')
     ];
     // Max Mahon & K9 Mastiff has 2 locked weapons, so only 4 extra slots
     const result = computeCharacterSelection(uData40k, build, 'Max Mahon & K9 Mastiff');
@@ -178,12 +193,12 @@ describe('computeCharacterSelection', () => {
 });
 
 describe('computeMapSelection', () => {
-  const uData40k = DATA['40k'];
+  const uData40k = GAME_DATA['40k'];
 
   it('selects a map and removes conflicting weapons', () => {
     const build = emptyBuild();
     build.character = 'Malum Caedo';
-    build.weapons = [uData40k.weaponLookup.get('cs'), uData40k.weaponLookup.get('no')];
+    build.weapons = [makeWeaponObj('cs'), makeWeaponObj('no')];
     const result = computeMapSelection(uData40k, build, 'Imperial Bastion');
     expect(result.map).toBe('Imperial Bastion');
     const weaponNames = result.weapons.map(w => w.name);
@@ -206,8 +221,8 @@ describe('computeMapSelection', () => {
 });
 
 describe('getFilteredChars', () => {
-  const uData40k = DATA['40k'];
-  const uDataAos = DATA['aos'];
+  const uData40k = GAME_DATA['40k'];
+  const uDataAos = GAME_DATA['aos'];
 
   it('returns all characters for empty query', () => {
     const result = getFilteredChars(uData40k, '', null);
@@ -257,107 +272,3 @@ describe('getFilteredChars', () => {
   });
 });
 
-describe('getEffectiveWeaponCount', () => {
-  const uDataAos = DATA['aos'];
-  const uData40k = DATA['40k'];
-
-  it('returns weapon count without grant when no grant character is selected', () => {
-    const build = emptyBuild();
-    build.weapons = [uDataAos.weaponLookup.get('ta'), uDataAos.weaponLookup.get('sw')];
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(2);
-  });
-
-  it('returns 1 when Brokk is selected with a grant base weapon and no other weapons', () => {
-    const build = emptyBuild();
-    build.character = "Lord-Magnate Brokk Grungsson";
-    build.grantBase = 'ta'; // picks Tempest Axes as grant weapon
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(1);
-  });
-
-  it('returns 2 when Brokk has grant weapon plus 1 regular weapon', () => {
-    const build = emptyBuild();
-    build.character = "Lord-Magnate Brokk Grungsson";
-    build.grantBase = 'ta';
-    build.weapons = [uDataAos.weaponLookup.get('sw')];
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(2);
-  });
-
-  it('returns 0 when Brokk is selected but no grant base weapon chosen yet', () => {
-    const build = emptyBuild();
-    build.character = "Lord-Magnate Brokk Grungsson";
-    build.grantBase = '';
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(0);
-  });
-
-  it('includes grant weapon for 40k Archeotech character', () => {
-    const build = emptyBuild();
-    build.character = 'Technoarcheologist Daedalosus'; // has Archeotech grant
-    build.grantBase = 'lg';
-    expect(getEffectiveWeaponCount(uData40k, build)).toBe(1);
-  });
-
-  it('includes grant weapon when grantUnlocked is true', () => {
-    const build = emptyBuild();
-    build.grantUnlocked = true;
-    build.grantBase = 'ta';
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(1);
-  });
-
-  it('does not count grant weapon for non-grant characters', () => {
-    const build = emptyBuild();
-    build.character = 'Gotrek Gurnisson'; // not a grant character
-    build.grantBase = 'ta';
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(0);
-  });
-
-  it('returns 1 when Drekki (AOS reliquary) selects a reliquary evolved weapon', () => {
-    const build = emptyBuild();
-    build.character = 'Drekki Flynt'; // has Reliquary grant
-    build.grantEvo = 'ta'; // picks an evolved weapon via reliquary
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(1);
-  });
-
-  it('returns 2 when Drekki has reliquary weapon plus 1 regular weapon', () => {
-    const build = emptyBuild();
-    build.character = 'Drekki Flynt';
-    build.grantEvo = 'ta';
-    build.weapons = [uDataAos.weaponLookup.get('sw')];
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(2);
-  });
-
-  it('returns 0 when Drekki is selected but no reliquary weapon chosen yet', () => {
-    const build = emptyBuild();
-    build.character = 'Drekki Flynt';
-    build.grantEvo = '';
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(0);
-  });
-
-  it('returns 1 when Balphamus (40k reliquary) selects a reliquary evolved weapon', () => {
-    const build = emptyBuild();
-    build.character = 'Balphamus Vaulk'; // has Reliquary grant
-    build.grantEvo = 'lg';
-    expect(getEffectiveWeaponCount(uData40k, build)).toBe(1);
-  });
-
-  it('returns 2 when Balphamus has reliquary weapon plus 1 regular weapon', () => {
-    const build = emptyBuild();
-    build.character = 'Balphamus Vaulk';
-    build.grantEvo = 'lg';
-    build.weapons = [uData40k.weaponLookup.get('cs')];
-    expect(getEffectiveWeaponCount(uData40k, build)).toBe(2);
-  });
-
-  it('includes reliquary weapon when grantUnlocked is true', () => {
-    const build = emptyBuild();
-    build.grantUnlocked = true;
-    build.grantEvo = 'ta';
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(1);
-  });
-
-  it('does not count reliquary weapon for non-reliquary characters', () => {
-    const build = emptyBuild();
-    build.character = 'Gotrek Gurnisson'; // not a reliquary character
-    build.grantEvo = 'ta';
-    expect(getEffectiveWeaponCount(uDataAos, build)).toBe(0);
-  });
-});
