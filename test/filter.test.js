@@ -4,7 +4,6 @@ import computeBuildAnalysis, {
   emptyBuild,
   WEAPONS,
   PASSIVES,
-  GAME_DATA,
 } from "../js/core.js";
 
 // Build weapon order from WEAPONS directly (same as hydrateGameData did)
@@ -29,7 +28,7 @@ describe("filterItemsByCategory", () => {
   describe("empty build", () => {
     it('returns all weapons with "all" filter', () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "all",
@@ -42,7 +41,7 @@ describe("filterItemsByCategory", () => {
 
     it('returns all passives with "all" filter', () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         passives40k,
         "all",
@@ -55,7 +54,7 @@ describe("filterItemsByCategory", () => {
 
     it('filters evolved weapons out with "base" filter', () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "base",
@@ -71,7 +70,7 @@ describe("filterItemsByCategory", () => {
 
     it('returns only evolved weapons with "upgrades" filter', () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "upgrades",
@@ -87,7 +86,7 @@ describe("filterItemsByCategory", () => {
 
     it('returns no weapons with "sealed" filter when not at cap', () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "sealed",
@@ -100,7 +99,7 @@ describe("filterItemsByCategory", () => {
 
     it('returns no passives with "sealed" filter when not at cap', () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         passives40k,
         "sealed",
@@ -117,7 +116,7 @@ describe("filterItemsByCategory", () => {
   describe("search filter", () => {
     it("filters weapons by name", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "all",
@@ -137,7 +136,7 @@ describe("filterItemsByCategory", () => {
 
     it("filters passives by name", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         passives40k,
         "all",
@@ -156,7 +155,7 @@ describe("filterItemsByCategory", () => {
 
     it("returns empty when search matches nothing", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "all",
@@ -169,7 +168,7 @@ describe("filterItemsByCategory", () => {
 
     it("combines search with category filter", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "base",
@@ -190,7 +189,7 @@ describe("filterItemsByCategory", () => {
     it("shows sealed weapons when at weapon cap", () => {
       const build = emptyBuild();
       build.weapons = ["cs", "lg", "bg", "sf", "fl", "cg"];
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       expect(readiness.weaponsUsed).toBe(6);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
@@ -211,7 +210,7 @@ describe("filterItemsByCategory", () => {
     it("shows sealed passives when at passive cap", () => {
       const build = emptyBuild();
       build.passives = ["wd", "gn", "gl", "bd", "lgs", "bt"];
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       expect(readiness.passivesUsed).toBe(6);
       const filtered = filterItemsByCategory(
         passives40k,
@@ -231,7 +230,7 @@ describe("filterItemsByCategory", () => {
   describe("base filter", () => {
     it("excludes evolved weapons", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "base",
@@ -247,7 +246,7 @@ describe("filterItemsByCategory", () => {
 
     it("base filter shows Archeotech but not Reliquary", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "base",
@@ -261,7 +260,7 @@ describe("filterItemsByCategory", () => {
 
     it("upgrades filter shows Reliquary but not Archeotech", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "upgrades",
@@ -277,7 +276,7 @@ describe("filterItemsByCategory", () => {
       const build = emptyBuild();
       build.weapons = ["cs"];
       build.passives = ["tm"];
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         passives40k,
         "base",
@@ -295,7 +294,7 @@ describe("filterItemsByCategory", () => {
   describe("upgrades filter", () => {
     it("includes evolved and grant_evo weapons", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "upgrades",
@@ -311,7 +310,7 @@ describe("filterItemsByCategory", () => {
 
     it("excludes grant weapons from upgrades filter", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "upgrades",
@@ -329,7 +328,7 @@ describe("filterItemsByCategory", () => {
       const build = emptyBuild();
       build.weapons = ["cs", "lg"];
       build.passives = ["tm"];
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         passives40k,
         "upgrades",
@@ -359,7 +358,7 @@ describe("filterItemsByCategory", () => {
   describe("AoS universe", () => {
     it("filters AoS weapons correctly", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "aos");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrderAos,
         "all",
@@ -372,7 +371,7 @@ describe("filterItemsByCategory", () => {
 
     it("filters AoS passives correctly", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build, "aos");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         passivesAos,
         "all",
@@ -391,7 +390,7 @@ describe("filterItemsByCategory", () => {
       const build = emptyBuild();
       build.character = "mc";
       build.weapons = ["lg", "bg", "sf", "fl", "cg", "wb"];
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       expect(readiness.weaponsUsed).toBe(6);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
@@ -409,7 +408,7 @@ describe("filterItemsByCategory", () => {
       build.character = "tda";
       build.grantBase = "at";
       build.weapons = ["lg", "bg", "sf", "fl", "cg"];
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       // at (grant) counts as 1, 5 manual weapons = 6 total
       expect(readiness.weaponsUsed).toBe(6);
       const filtered = filterItemsByCategory(
@@ -430,7 +429,7 @@ describe("filterItemsByCategory", () => {
       const build = emptyBuild();
       build.map = "ib";
       build.weapons = ["cs", "lg", "bg", "sf", "fl", "cg"];
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       expect(readiness.weaponsUsed).toBe(6);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
@@ -439,7 +438,7 @@ describe("filterItemsByCategory", () => {
         readiness,
         true,
       );
-      // no is stage bonus, so it should not appear in sealed
+      // "no" is stage bonus, so it should not appear in sealed
       expect(filtered).not.toContain("no");
     });
   });
@@ -450,7 +449,7 @@ describe("filterItemsByCategory", () => {
     it("includes Reliquary in upgrades filter for Balphamus Vaulk", () => {
       const build = emptyBuild();
       build.character = "bva";
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "upgrades",
@@ -464,7 +463,7 @@ describe("filterItemsByCategory", () => {
     it("includes Artefacts of Power in upgrades filter for Drekki Flynt", () => {
       const build = emptyBuild();
       build.character = "dfl";
-      const readiness = computeBuildAnalysis(build, "aos");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrderAos,
         "upgrades",
@@ -479,7 +478,7 @@ describe("filterItemsByCategory", () => {
       const build = emptyBuild();
       build.character = "bva";
       build.weapons = ["cs", "lg", "bg", "sf", "fl", "cg"];
-      const readiness = computeBuildAnalysis(build, "40k");
+      const readiness = computeBuildAnalysis(build);
       expect(readiness.weaponsUsed).toBe(6);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
@@ -495,7 +494,7 @@ describe("filterItemsByCategory", () => {
     it("includes Ghal Maraz in upgrades filter for Celestant-Prime", () => {
       const build = emptyBuild();
       build.character = "cph";
-      const readiness = computeBuildAnalysis(build, "aos");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrderAos,
         "upgrades",
@@ -509,7 +508,7 @@ describe("filterItemsByCategory", () => {
     it("includes Uskavar in upgrades filter for Lord-Commander Bastian Carthalos", () => {
       const build = emptyBuild();
       build.character = "lcb";
-      const readiness = computeBuildAnalysis(build, "aos");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrderAos,
         "upgrades",
@@ -523,7 +522,7 @@ describe("filterItemsByCategory", () => {
     it("includes Long-Fusil in upgrades filter for Major Docheval", () => {
       const build = emptyBuild();
       build.character = "mdc";
-      const readiness = computeBuildAnalysis(build, "aos");
+      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrderAos,
         "upgrades",

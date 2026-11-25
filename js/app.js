@@ -38,6 +38,30 @@ import computeBuildAnalysis, {
  * @property {string} grantEvo Selected grant evolution ID, or an empty string.
  */
 
+/** A tile augmented with display-only data used by the inspector and renderer. */
+/**
+ * @typedef {Object} InspectorItem
+ * @property {string} id Namespaced grid tile ID.
+ * @property {string} name Item short ID.
+ * @property {string} detail Description shown in the inspector.
+ * @property {"weapon"|"passive"|"evolution"} kind Tile category.
+ * @property {string} state Current tile state token.
+ * @property {string} tag Tile status label.
+ * @property {string} tagPos Tile status label position.
+ * @property {string} tagShape Tile status label shape.
+ * @property {boolean} waxSeal Whether the sealed-item mark is displayed.
+ * @property {boolean} evoLock Whether the evolution is locked.
+ * @property {boolean} evoReady Whether its evolution is ready.
+ * @property {boolean} synergized Whether it participates in a synergy.
+ * @property {boolean} full Whether the relevant selection limit is full.
+ * @property {boolean} brackets Whether tile brackets are displayed.
+ * @property {boolean} needsUpgrade Whether an ingredient is missing.
+ * @property {boolean} disabled Whether the tile is disabled.
+ * @property {string} [status] Current item status token.
+ * @property {string} [evoState] Current evolution status token.
+ * @property {string} [passiveName] Required passive display name.
+ */
+
 /** Planner UI state, including the build for each universe. */
 /**
  * @typedef {Object} PlannerState
@@ -56,28 +80,15 @@ import computeBuildAnalysis, {
  * @property {string} importError Validation error for the import field.
  */
 
-/** A tile augmented with display-only data used by the inspector and renderer. */
+/** Readiness data consumed by the app renderer and grid tiles. */
 /**
- * @typedef {Object} InspectorItem
- * @property {string} id Namespaced grid tile ID.
- * @property {string} name Item short ID.
- * @property {string} detail Description shown in the inspector.
- * @property {"weapon"|"passive"|"evolution"} kind Tile category.
- * @property {string} state Current tile state token.
- * @property {string} tag Tile status label.
- * @property {string} tagPos Tile status label position.
- * @property {string} tagShape Tile status label shape.
- * @property {string} [status] Current item status token.
- * @property {string} [evoState] Current evolution status token.
- * @property {string} [passiveName] Required passive display name.
- * @property {boolean} evoReady Whether its evolution is ready.
- * @property {boolean} needsUpgrade Whether an ingredient is missing.
- * @property {boolean} synergized Whether it participates in a synergy.
- * @property {boolean} disabled Whether the tile is disabled.
- * @property {boolean} waxSeal Whether the sealed-item mark is displayed.
- * @property {boolean} evoLock Whether the evolution is locked.
- * @property {boolean} full Whether the relevant selection limit is full.
- * @property {boolean} brackets Whether tile brackets are displayed.
+ * @typedef {Object} AppBuildAnalysis
+ * @property {{manualActive: string[], charActive: string[], stageActive: string[], upgradedActive: string[], evolvedBases: string[], available: string[]}} items Active item IDs grouped by source and status.
+ * @property {string[]} upgradeableWeapons Active weapons missing a required passive.
+ * @property {number} weaponsUsed Number of occupied weapon slots.
+ * @property {number} passivesUsed Number of occupied passive slots.
+ * @property {{covered: string[], missing: string[]}} bane Bane weapon coverage for selected stage endbosses.
+ * @property {string[]} upgradesReadyForWeapons Equipped passive IDs with no matching active weapon.
  */
 
 /** Recipe fields used by the synergy row renderer. */
@@ -105,7 +116,12 @@ const ICONS = {
 };
 
 // Extend Utils with SVG and sprite helpers (DOM-specific, not in core)
-/** @param {string} name Icon key. @param {number} [size] Icon width and height in pixels. @param {number} [sw] Stroke width. @returns {string} SVG markup for the named icon. */
+/**
+ *  @param {string} name Icon key.
+ *  @param {number} [size] Icon width and height in pixels.
+ *  @param {number} [sw] Stroke width.
+ *  @returns {string} SVG markup for the named icon.
+ */
 const svg = (name, size = 14, sw = 2) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">${ICONS[name] || ""}</svg>`;
 
@@ -182,7 +198,7 @@ const updateBuild = (patch) =>
   Object.assign(state.builds[state.universe], patch);
 
 // Global readiness report — updated on each render via computeDerived()
-/** @type {ReturnType<typeof computeBuildAnalysis>|null} */
+/** @type {AppBuildAnalysis|null} */
 let buildAnalysis = null;
 
 /* ==========================================================================
@@ -228,19 +244,8 @@ const togglePassive = (pName) => {
 /** @param {string} url URL to copy. @returns {Promise<boolean>} Whether a copy attempt succeeded. */
 const copyShareUrl = async (url) => {
   try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(url);
-      return true;
-    }
-  } catch {}
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = url;
-    ta.style.cssText = "position:fixed;left:-9999px";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
+    if (!navigator.clipboard || !window.isSecureContext) return false;
+    await navigator.clipboard.writeText(url);
     return true;
   } catch {
     return false;
@@ -252,9 +257,7 @@ const copyShareUrl = async (url) => {
   ========================================================================== */
 /** Recompute the readiness model for the active build. @returns {void} */
 const computeDerived = () => {
-  const u = state.universe;
-  const build = currentBuild();
-  buildAnalysis = computeBuildAnalysis(build, u);
+  buildAnalysis = computeBuildAnalysis(currentBuild());
 };
 
 /* ==========================================================================
@@ -293,7 +296,7 @@ const renderTile = (t) => {
  * Render a grid cell from its item ID and current readiness model.
  * @param {"weapon"|"passive"} type Item category.
  * @param {string} id Item short ID.
- * @param {NonNullable<typeof buildAnalysis>} ctx Current build readiness.
+ * @param {AppBuildAnalysis} ctx Current build readiness.
  * @returns {string|null} Cell markup, or null when the item cannot be resolved.
  */
 const renderCell = (type, id, ctx) => {
@@ -301,14 +304,13 @@ const renderCell = (type, id, ctx) => {
   const derived = deriveItemTileData(type, id, ctx);
   if (!item || !derived) return null;
 
-  const tile = {
-    ...derived,
-    id: `${type === "weapon" ? "w" : "p"}:${id}`,
-    name: id,
-    detail:
-      item.description || (type === "weapon" ? "Weapon" : "Passive ability"),
-  };
+  const tile = { ...derived };
+  tile.id = `${type === "weapon" ? "w" : "p"}:${id}`;
+  tile.name = id;
+  tile.detail =
+    item.description || (type === "weapon" ? "Weapon" : "Passive ability");
   tileIndex.set(tile.id, tile);
+
   return renderTile(tile);
 };
 
@@ -380,10 +382,10 @@ const renderEvoRow = (recipe) => {
  *  @param {string} extras Additional inline markup.
  *  @returns {string} Slot meter HTML.
  */
-const renderSlotBar = (count, max, extras) =>
+export const renderSlotBar = (count, max, extras) =>
   `<span class="slot-bar">` +
-  `<div class="slot-bar-track"></div>` +
-  `<div class="slot-bar-fill" style="width:${Math.round((count / max) * 100)}%"></div>` +
+  `<span class="slot-bar-track"></span>` +
+  `<span class="slot-bar-fill" data-fill="${Math.round((count / max) * 100)}%"></span>` +
   `<span class="slot-bar-label">${count}/${max}</span>` +
   `</span>` +
   extras;
@@ -433,7 +435,7 @@ const render = () => {
   const bonusP = selectedStage ? selectedStage.passives : [];
   const baneList = deriveBaneListData(build, selectedStage, buildAnalysis);
   appEl.dataset.universe = state.universe;
-  appEl.style.setProperty("--grid-cols", CONFIG.GRID.COLUMNS);
+  appEl.style.setProperty("--grid-cols", String(CONFIG.GRID.COLUMNS));
   document.getElementById("universe-label").textContent = raw.label;
 
   appEl.querySelectorAll('[data-action="switch-universe"]').forEach((btn) => {
@@ -472,7 +474,7 @@ const render = () => {
               const rightTag =
                 c.weapons && c.weapons.length
                   ? `${svg("lock", 10)}${c.weapons.map((wId) => esc(Utils.resolveName(wId))).join(" + ")}`
-                  : `<span class="${c.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? "text-amber-soft" : "text-cyan"}">${c.grantType === CONFIG.FLAG_TYPES.ARCHEOTECH ? "Archeotech (Free Choice)" : c.grantType === CONFIG.FLAG_TYPES.RELIQUARY ? (state.universe === "aos" ? "Artefacts of Power (Free Evo)" : "Reliquary (Free Evo)") : "Exotic Weaponry (Free Choice)"}</span>`;
+                  : `<span class="text-cyan">Exotic Weaponry (Free Choice)</span>`;
               return (
                 `<button type="button" class="dd-item" data-action="select-char" data-key="${esc(key)}" data-idx="${idx}" data-selected="${key === build.character}" data-active="${idx === state.charHighlight}">` +
                 `<div>${esc(c.name)}${c.alt ? ` (Alt Skin)` : ""} ${rightTag}</div>` +
@@ -737,6 +739,17 @@ const render = () => {
   ========================================================================== */
 render();
 
+const copyShareInput = async () => {
+  const shareInput = document.getElementById("share-url");
+  if (!shareInput || !(await copyShareUrl(shareInput.value))) return;
+  state.copied = true;
+  render();
+  setTimeout(() => {
+    state.copied = false;
+    if (state.shareOpen) render();
+  }, 2500);
+};
+
 appEl.addEventListener("click", async (e) => {
   const target = e.target.closest("[data-action]");
   if (!target) return;
@@ -780,28 +793,12 @@ appEl.addEventListener("click", async (e) => {
     state.importError = "";
     state.shareOpen = true;
     render();
-    const shareInput = document.getElementById("share-url");
-    if (shareInput && (await copyShareUrl(shareInput.value))) {
-      state.copied = true;
-      render();
-      setTimeout(() => {
-        state.copied = false;
-        if (state.shareOpen) render();
-      }, 2500);
-    }
+    await copyShareInput();
   } else if (action === "close-share") {
     state.shareOpen = false;
     render();
   } else if (action === "copy-share") {
-    const shareInput = document.getElementById("share-url");
-    if (shareInput && (await copyShareUrl(shareInput.value))) {
-      state.copied = true;
-      render();
-      setTimeout(() => {
-        state.copied = false;
-        if (state.shareOpen) render();
-      }, 2500);
-    }
+    await copyShareInput();
   } else if (action === "load-share") {
     const decoded = decodeBuildInput(state.importText);
     if (!decoded) {

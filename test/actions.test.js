@@ -6,7 +6,6 @@ import computeBuildAnalysis, {
   computeMapSelection,
   getFilteredChars,
   CHARACTERS,
-  STAGES,
   WEAPONS,
   CONFIG,
   emptyBuild,
@@ -27,7 +26,7 @@ const makeWeaponObj = (id) => {
 describe("canToggleItem", () => {
   it("allows adding a weapon when slots are available", () => {
     const build = emptyBuild();
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("weapon", "lg", build, readiness);
     expect(result.canToggle).toBe(true);
     expect(result.action).toBe("add");
@@ -37,7 +36,7 @@ describe("canToggleItem", () => {
     const build = emptyBuild();
     const lg = makeWeaponObj("lg");
     build.weapons = [lg];
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("weapon", "lg", build, readiness);
     expect(result.canToggle).toBe(true);
     expect(result.action).toBe("remove");
@@ -53,7 +52,7 @@ describe("canToggleItem", () => {
       makeWeaponObj("cg"),
       makeWeaponObj("wb"),
     ];
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("weapon", "fg", build, readiness);
     expect(result.canToggle).toBe(false);
     expect(result.action).toBe(null);
@@ -62,7 +61,7 @@ describe("canToggleItem", () => {
   it("blocks toggling character-locked weapons", () => {
     const build = emptyBuild();
     build.character = "mc"; // locks 'cs'
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("weapon", "cs", build, readiness);
     expect(result.canToggle).toBe(false);
   });
@@ -70,28 +69,28 @@ describe("canToggleItem", () => {
   it("blocks toggling stage-bonus weapons", () => {
     const build = emptyBuild();
     build.map = "ib"; // gives 'no' as bonus
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("weapon", "no", build, readiness);
     expect(result.canToggle).toBe(false);
   });
 
   it("blocks toggling grant weapons", () => {
     const build = emptyBuild();
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("weapon", "at", build, readiness);
     expect(result.canToggle).toBe(false);
   });
 
   it("returns false for unknown weapon IDs", () => {
     const build = emptyBuild();
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("weapon", "nonexistent", build, readiness);
     expect(result.canToggle).toBe(false);
   });
 
   it("allows adding a passive when slots are available", () => {
     const build = emptyBuild();
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("passive", "wd", build, readiness);
     expect(result.canToggle).toBe(true);
     expect(result.action).toBe("add");
@@ -100,7 +99,7 @@ describe("canToggleItem", () => {
   it("allows removing an equipped passive", () => {
     const build = emptyBuild();
     build.passives = ["wd"];
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("passive", "wd", build, readiness);
     expect(result.canToggle).toBe(true);
     expect(result.action).toBe("remove");
@@ -109,7 +108,7 @@ describe("canToggleItem", () => {
   it("blocks adding when passive slots are full", () => {
     const build = emptyBuild();
     build.passives = ["wd", "gn", "gl", "bd", "lgs", "bt"];
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("passive", "tm", build, readiness);
     expect(result.canToggle).toBe(false);
   });
@@ -117,14 +116,14 @@ describe("canToggleItem", () => {
   it("blocks toggling stage-bonus passives", () => {
     const build = emptyBuild();
     build.map = "ib"; // gives 'hg' and 'mt' as bonus
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     const result = canToggleItem("passive", "hg", build, readiness);
     expect(result.canToggle).toBe(false);
   });
 
   it("returns false for null/empty passive name", () => {
     const build = emptyBuild();
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
     expect(canToggleItem("passive", null, build, readiness).canToggle).toBe(
       false,
     );
@@ -137,7 +136,7 @@ describe("canToggleItem", () => {
 describe("computeToggleItemPatch", () => {
   it("returns a weapon addition patch without mutating the build", () => {
     const build = emptyBuild();
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
 
     const patch = computeToggleItemPatch("weapon", "lg", build, readiness);
 
@@ -156,7 +155,7 @@ describe("computeToggleItemPatch", () => {
   it("returns a weapon removal patch without mutating the build", () => {
     const build = emptyBuild();
     build.weapons = [makeWeaponObj("lg"), makeWeaponObj("bg")];
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
 
     expect(computeToggleItemPatch("weapon", "lg", build, readiness)).toEqual({
       weapons: [makeWeaponObj("bg")],
@@ -166,7 +165,7 @@ describe("computeToggleItemPatch", () => {
 
   it("returns a passive addition patch without mutating the build", () => {
     const build = emptyBuild();
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
 
     expect(computeToggleItemPatch("passive", "wd", build, readiness)).toEqual({
       passives: ["wd"],
@@ -177,7 +176,7 @@ describe("computeToggleItemPatch", () => {
   it("returns removal patches and preserves other selected items", () => {
     const build = emptyBuild();
     build.passives = ["wd", "gn"];
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
 
     expect(computeToggleItemPatch("passive", "wd", build, readiness)).toEqual({
       passives: ["gn"],
@@ -188,7 +187,7 @@ describe("computeToggleItemPatch", () => {
   it("returns null when the requested item cannot be toggled", () => {
     const build = emptyBuild();
     build.map = "ib";
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
 
     expect(computeToggleItemPatch("weapon", "no", build, readiness)).toBeNull();
   });

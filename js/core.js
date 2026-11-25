@@ -195,7 +195,11 @@ export const emptyBuild = () => ({
   grantEvo: "",
 });
 
-/** @param {UniverseKey} universe @param {Build} build @returns {string} URL fragment value, or an empty string if serialization fails. */
+/**
+ * @param {UniverseKey} universe
+ * @param {Build} build
+ * @returns {string} URL fragment value, or an empty string if serialization fails.
+ */
 export const encodeBuildHash = (universe, build) => {
   try {
     const payload = {
@@ -270,7 +274,7 @@ export const decodeBuildInput = (raw) => {
       }
     }
     // Add further evolutions
-    for (const [evoName, evoEntry] of weaponLookup) {
+    for (const [evoName] of weaponLookup) {
       const evoWEAPONS = WEAPONS[evoName];
       if (
         evoWEAPONS &&
@@ -293,7 +297,7 @@ export const decodeBuildInput = (raw) => {
       }
     }
 
-    const passiveSet = new Set(rawUniverse.passives);
+    const passiveSet = new Set(GAME_DATA[universe].passives);
 
     const weapons = [];
     const addWeapon = (wName, checkStage) => {
@@ -372,31 +376,40 @@ export const computeCharacterSelection = (universe, build, charKey) => {
   const nextChar = charKey ? CHARACTERS[charKey] || null : null;
 
   if (!nextChar) {
+    /** @type {WeaponSelection[]} */
+    const weapons = [];
+    for (const weapon of build.weapons || []) {
+      if (!oldLocked.has(weapon.name)) weapons.push(weapon);
+    }
     return {
       character: null,
-      weapons: (build.weapons || []).filter((w) => !oldLocked.has(w.name)),
+      weapons,
       grantBase: build.grantUnlocked ? build.grantBase : "",
       grantEvo: build.grantUnlocked ? build.grantEvo : "",
     };
   }
 
   // Build weapon objects from WEAPONS directly
-  const newLockedObjs = nextChar.weapons
-    .map((wId) => {
-      const w = WEAPONS[wId];
-      if (!w || w.type === "grant") return null;
-      return {
-        name: wId,
-        passive: w.passive ?? null,
-        evolution: w.evolution ?? null,
-        type: w.type,
-      };
-    })
-    .filter(Boolean);
+  /** @type {WeaponSelection[]} */
+  const newLockedObjs = [];
+  for (const wId of nextChar.weapons) {
+    const w = WEAPONS[wId];
+    if (!w || w.type === "grant") continue;
+    newLockedObjs.push({
+      name: wId,
+      passive: w.passive ?? null,
+      evolution: w.evolution ?? null,
+      type: w.type,
+    });
+  }
   const newLockedSet = new Set(newLockedObjs.map((w) => w.name));
-  let kept = (build.weapons || []).filter(
-    (w) => !oldLocked.has(w.name) && !newLockedSet.has(w.name),
-  );
+  /** @type {WeaponSelection[]} */
+  let kept = [];
+  for (const weapon of build.weapons || []) {
+    if (!oldLocked.has(weapon.name) && !newLockedSet.has(weapon.name)) {
+      kept.push(weapon);
+    }
+  }
   const maxExtra = Math.max(0, CONFIG.SLOTS.MAX_WEAPONS - newLockedObjs.length);
   if (kept.length > maxExtra) kept = kept.slice(0, maxExtra);
 
@@ -535,7 +548,6 @@ export const getFilteredChars = (universe, query, selectedCharKey) => {
   return allChars.filter(([, c]) => {
     if (c.name.toLowerCase().includes(q)) return true;
     if (c.passive && c.passive.toLowerCase().includes(q)) return true;
-    if (c.grantType && c.grantType.toLowerCase().includes(q)) return true;
     if (c.weapons) {
       return c.weapons.some((wId) => {
         const wName = Utils.resolveName(wId);
@@ -553,10 +565,9 @@ export const getFilteredChars = (universe, query, selectedCharKey) => {
 /**
  * Compute item availability, occupied slots, completed evolutions, and bane coverage.
  * @param {Build} build - The current build state (character, map, weapons, passives, etc.)
- * @param {UniverseKey} universe - The universe key.
  * @returns {BuildReadinessReport} Build readiness report
  */
-const computeBuildAnalysis = (build, universe) => {
+const computeBuildAnalysis = (build) => {
   /** @type {BuildReadinessReport} */
   const state = {
     items: {
@@ -959,6 +970,12 @@ export const deriveSynergyMatrixData = ({
     });
   }
 
+  /**
+   * @param {{weapon: string, passive: string|null, evolution: string}} recipe
+   * @param {string[]} [missing=[]]
+   * @param {boolean} [canAdd=true]
+   * @returns {SynergyRecipe}
+   */
   const makeRecipe = (recipe, missing = [], canAdd = true) => ({
     ...recipe,
     kind: recipe.passive ? "paired" : "direct",
@@ -1008,7 +1025,7 @@ export const deriveSynergyMatrixData = ({
   ].flatMap((passive) =>
     Object.entries(weapons)
       .filter(
-        ([weapon, data]) =>
+        ([, data]) =>
           passives[passive] &&
           data.passive === passive &&
           data.evolution &&
@@ -1057,7 +1074,7 @@ export const getSynergyMatrixData = (readiness, universe) => {
  *
  * @param {string[]} ids - The full list of item IDs to filter (e.g., allWeaponsOrder or passives list)
  * @param {"all"|"base"|"upgrades"|"sealed"} filter - The active filter tab.
- * @param {string} searchQuery - Lowercased search query string (may be empty).
+ * @param {string} searchQuery - Lowercased search query string (can be empty).
  * @param {BuildReadinessReport} readiness - The build readiness report
  * @param {boolean} isWeapon - True if filtering weapons, false if filtering passives
  * @returns {string[]} Filtered list of item IDs

@@ -12,7 +12,7 @@ describe("weapon evolution readiness", () => {
     build.weapons = ["cs"];
     build.passives = ["tm"];
 
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
 
     expect(readiness.items.upgradedActive).toContain("ec");
     expect(readiness.items.evolvedBases).toContain("cs");
@@ -30,7 +30,7 @@ describe("weapon evolution readiness", () => {
     build.weapons = ["fg"];
     build.passives = ["bd"];
 
-    const readiness = computeBuildAnalysis(build, "40k");
+    const readiness = computeBuildAnalysis(build);
 
     expect(readiness.items.upgradedActive).toContain("rp");
     expect(readiness.items.evolvedBases).not.toContain("fg");
@@ -50,7 +50,7 @@ describe("weapon evolution readiness", () => {
       ...emptyBuild(),
       ...computeCharacterSelection("aos", emptyBuild(), "mdc"),
     };
-    const initialReadiness = computeBuildAnalysis(build, "aos");
+    const initialReadiness = computeBuildAnalysis(build);
 
     expect(build.weapons.map(({ name }) => name)).toContain("lf");
     expect(canToggleItem("weapon", "fc", build, initialReadiness)).toEqual({
@@ -62,7 +62,7 @@ describe("weapon evolution readiness", () => {
     );
 
     build.weapons.push("fc");
-    const readiness = computeBuildAnalysis(build, "aos");
+    const readiness = computeBuildAnalysis(build);
 
     expect(readiness.items.charActive).toContain("lf");
     expect(readiness.items.upgradedActive).toContain("lf");

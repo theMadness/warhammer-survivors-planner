@@ -857,7 +857,6 @@ export const ENEMY_IDS = {
  * @property {string[]} weapons - Starting weapon short IDs.
  * @property {string} passive - Character passive ability description.
  * @property {UniverseKey} universe - Universe this character belongs to.
- * @property {string} [grantType] - Grant-item category used by the character.
  * @property {boolean} [alt] - Whether this is an alternate version of a character.
  */
 
