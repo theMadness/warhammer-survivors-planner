@@ -44,22 +44,18 @@ import computeBuildAnalysis, {
  * @property {string} id Namespaced grid tile ID.
  * @property {string} name Item short ID.
  * @property {string} detail Description shown in the inspector.
- * @property {"weapon"|"passive"|"evolution"} kind Tile category.
- * @property {string} state Current tile state token.
- * @property {string} tag Tile status label.
- * @property {string} tagPos Tile status label position.
- * @property {string} tagShape Tile status label shape.
- * @property {boolean} waxSeal Whether the sealed-item mark is displayed.
- * @property {boolean} evoLock Whether the evolution is locked.
- * @property {boolean} evoReady Whether its evolution is ready.
- * @property {boolean} synergized Whether it participates in a synergy.
- * @property {boolean} full Whether the relevant selection limit is full.
- * @property {boolean} brackets Whether tile brackets are displayed.
- * @property {boolean} needsUpgrade Whether an ingredient is missing.
- * @property {boolean} disabled Whether the tile is disabled.
- * @property {string} [status] Current item status token.
- * @property {string} [evoState] Current evolution status token.
- * @property {string} [passiveName] Required passive display name.
+ * @property {"weapon"|"passive"|"evolution"} kind - Tile category used by the renderer.
+ * @property {string} state - Tile state token from CONFIG.TILE_STATES.
+ * @property {boolean} waxSeal - Whether to display the sealed-item mark.
+ * @property {boolean} evoLock - Whether the evolution is locked.
+ * @property {boolean} evoReady - Whether its evolution is ready.
+ * @property {boolean} synergized - Whether it completes or starts a synergy.
+ * @property {boolean} full - Whether the relevant selection limit is full.
+ * @property {boolean} brackets - Whether tile brackets are shown.
+ * @property {boolean} needsUpgrade - Whether an upgrade component is missing.
+ * @property {boolean} disabled - Whether the tile cannot be interacted with.
+ * @property {boolean} isGift - Whether this weapon is a gift.
+ * @property {boolean} isEvolved - Whether this weapon is an evolution.
  */
 
 /** Planner UI state, including the build for each universe. */
@@ -125,7 +121,10 @@ const ICONS = {
 const svg = (name, size = 14, sw = 2) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">${ICONS[name] || ""}</svg>`;
 
-/** @param {string} id Weapon, passive, boss, or enemy short ID. @returns {string} Accessible sprite markup. */
+/**
+ *  @param {string} id Weapon, passive, boss, or enemy short ID.
+ *  @returns {string} Accessible sprite markup.
+ */
 const spriteHtml = (id) =>
   WEAPONS[id] || PASSIVES[id]
     ? `<span role="img" aria-label="${Utils.esc(Utils.resolveName(id))}" class="sprite-icon icon-${id}"></span>`
@@ -270,33 +269,32 @@ let tileIndex = new Map();
 /** @type {UniverseKey|null} */
 let lastUniverseRendered = null;
 
-/** @param {InspectorItem} t Fully composed grid tile. @returns {string} Tile HTML. */
+/**
+ *  @param {InspectorItem} t Fully composed grid tile.
+ *  @returns {string} Tile HTML.
+ */
 const renderTile = (t) => {
   const isEvo = t.kind === "evolution";
-  const tagEl = isEvo || t.disabled ? "div" : "button";
+  const tileElement = isEvo || t.disabled ? "div" : "button";
   const actionAttr =
     isEvo || t.disabled
       ? `aria-disabled="true"`
       : `type="button" data-action="${t.kind === "passive" ? "toggle-passive" : "toggle-weapon"}" data-name="${esc(t.name)}"`;
-  const tagHtml = t.tag
-    ? `<span class="tile-tag"${t.tagPos ? ` data-pos="${t.tagPos}"` : ""}${t.tagShape ? ` data-shape="${t.tagShape}"` : ""}>${t.tag === "✓" ? svg("check", 10, 3.5) : esc(t.tag)}</span>`
-    : "";
-  const tagData = {
+  const tileData = {
     tileId: esc(t.id),
     state: t.state,
     brackets: t.brackets ? "true" : "false",
     type: t.isGift ? "gift" : (t.isEvolved ? "evolution" : t.kind),
   };
-  if (t.evoReady) tagData.evoReady = "true";
-  if (t.full) tagData.full = "true";
+  if (t.evoReady) tileData.evoReady = "true";
+  if (t.full) tileData.full = "true";
 
   return (
-    `<${tagEl} class="tile" ${Utils.toDataAttributes(tagData)} ${actionAttr} title="${esc(`${Utils.resolveName(t.name)} — ${t.detail}`)}">` +
+    `<${tileElement} class="tile" ${Utils.toDataAttributes(tileData)} ${actionAttr} title="${esc(`${Utils.resolveName(t.name)} — ${t.detail}`)}">` +
     (t.waxSeal ? "seal" : "") +
     `<div class="tile-sprite">${spriteHtml(t.name)}</div>` +
     (t.evoLock ? `<span class="evo-lock">${svg("lock", 10)}</span>` : "") +
-    tagHtml +
-    `</${tagEl}>`
+    `</${tileElement}>`
   );
 };
 
@@ -393,7 +391,7 @@ const renderEvoRow = (recipe) => {
 export const renderSlotBar = (count, max, extras) =>
   `<span class="slot-bar">` +
   `<span class="slot-bar-track"></span>` +
-  `<span class="slot-bar-fill" data-fill="${Math.round((count / max) * 100)}%"></span>` +
+  `<span class="slot-bar-fill" style="width: ${Math.round((count / max) * 100)}%"></span>` +
   `<span class="slot-bar-label">${count}/${max}</span>` +
   `</span>` +
   extras;

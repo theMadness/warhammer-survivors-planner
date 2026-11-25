@@ -158,9 +158,6 @@ export const Utils = {
  * @typedef {Object} ItemTileData
  * @property {"weapon"|"passive"|"evolution"} kind - Tile category used by the renderer.
  * @property {string} state - Tile state token from CONFIG.TILE_STATES.
- * @property {string} tag - Optional short status label.
- * @property {string} tagPos - Optional label position.
- * @property {string} tagShape - Optional label shape.
  * @property {boolean} waxSeal - Whether to display the sealed-item mark.
  * @property {boolean} evoLock - Whether the evolution is locked.
  * @property {boolean} evoReady - Whether its evolution is ready.
@@ -829,9 +826,6 @@ export const deriveItemTileData = (
         ? "evolution"
         : type,
     state: "",
-    tag: "",
-    tagPos: "",
-    tagShape: "",
     waxSeal: false,
     evoLock: false,
     evoReady: false,
@@ -853,12 +847,9 @@ export const deriveItemTileData = (
         tile.evoReady = true;
       } else if (character.has(id)) {
         tile.state = CONFIG.TILE_STATES.AUTO;
-        tile.tag = "CHAR";
         tile.evoReady = true;
       } else if (upgradeable.has(id)) {
         tile.state = CONFIG.TILE_STATES.UPGRADE_ME;
-        tile.tag = "! UPGRADE";
-        tile.tagPos = "top";
         tile.needsUpgrade = true;
       } else {
         tile.state = CONFIG.TILE_STATES.DISABLED;
@@ -867,21 +858,15 @@ export const deriveItemTileData = (
       }
     } else if (evolvedBases.has(id)) {
       tile.state = CONFIG.TILE_STATES.EVOLVED;
-      tile.tag = "✓";
-      tile.tagShape = "square";
       tile.evoReady = true;
       tile.disabled = true;
     } else if (character.has(id)) {
       tile.state = CONFIG.TILE_STATES.AUTO;
-      tile.tag = "CHAR";
     } else if (stage.has(id)) {
       tile.state = CONFIG.TILE_STATES.STAGE;
-      tile.tag = "STAGE";
       tile.brackets = false;
     } else if (manual.has(id)) {
       tile.state = CONFIG.TILE_STATES.SELECTED;
-      tile.tag = "✓";
-      tile.tagShape = "square";
       if (item.passive) {
         if (upgraded.has(item.evolution)) {
           tile.evoReady = true;
@@ -896,21 +881,15 @@ export const deriveItemTileData = (
     } else if (item.passive && upgradesReady.has(item.passive)) {
       tile.synergized = true;
       tile.state = CONFIG.TILE_STATES.SYNERGY;
-      tile.tag = "★";
-      tile.tagShape = "square";
     }
   } else {
     if (character.has(id)) {
       tile.state = CONFIG.TILE_STATES.AUTO;
-      tile.tag = "CHAR";
     } else if (stage.has(id)) {
       tile.state = CONFIG.TILE_STATES.STAGE;
-      tile.tag = "STAGE";
       tile.brackets = false;
     } else if (manual.has(id)) {
       tile.state = CONFIG.TILE_STATES.SELECTED;
-      tile.tag = "✓";
-      tile.tagShape = "square";
       if (![...upgradeable].some((weapon) => weapons[weapon]?.passive === id)) {
         tile.evoReady = true;
       }
@@ -927,8 +906,6 @@ export const deriveItemTileData = (
     ) {
       tile.synergized = true;
       tile.state = CONFIG.TILE_STATES.SYNERGY;
-      tile.tag = "★";
-      tile.tagShape = "square";
     }
   }
 

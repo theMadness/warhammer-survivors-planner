@@ -22,7 +22,7 @@ describe("weapon evolution readiness", () => {
     const tile = deriveItemTileData("weapon", "cs", readiness);
     expect(tile.state).toBe("evolved");
     expect(tile.disabled).toBe(true);
-    expect(tile.tag).toBe("✓");
+    expect(tile).not.toHaveProperty("tag");
   });
 
   it("keeps the base selected for a gift evolution without consuming another slot", () => {

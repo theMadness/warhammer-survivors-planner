@@ -1038,7 +1038,7 @@ button:disabled {
   top: 3px;
   left: 3px;
   height: calc(100% - 6px);
-  width: attr(data-fill type(<percentage>), 0%);
+  width: 0%;
   background: radial-gradient(
     circle at 100% 50%,
     #fff 4px,
@@ -1236,7 +1236,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   --t-bar: none;
   --t-bar-inset: 0.25rem;
   --t-bar-h: 42%;
-  --t-tag-bg: transparent;
   --t-filter: brightness(0.45) saturate(0.75);
 
   aspect-ratio: 1 / 1;
@@ -1379,7 +1378,6 @@ div.tile {
     #d97706 50% 75%,
     #fde047 75% 100%
   );
-  --t-tag-bg: #fbbf24;
   --t-filter: brightness(1.1);
 }
 
@@ -1396,7 +1394,6 @@ div.tile {
     #52a832 50% 75%,
     #bef264 75% 100%
   );
-  --t-tag-bg: #a3e635;
   --t-filter: brightness(1.1);
 }
 
@@ -1413,7 +1410,6 @@ div.tile {
     #71717a 50% 75%,
     #a1a1aa 75% 100%
   );
-  --t-tag-bg: #a1a1aa;
   --t-filter: brightness(0.7) grayscale(0.75);
 }
 
@@ -1431,7 +1427,6 @@ div.tile {
   );
   --t-bar-inset: 0.375rem;
   --t-bar-h: 38%;
-  --t-tag-bg: #7dd3fc;
   --t-filter: brightness(1.1);
 }
 
@@ -1447,7 +1442,6 @@ div.tile {
     #86198f 33.3% 66.6%,
     #e879f9 66.6% 100%
   );
-  --t-tag-bg: #e879f9;
   --t-filter: brightness(1.1) drop-shadow(0 0 4px rgba(232, 121, 249, 0.75));
   z-index: 10;
 }
@@ -1462,7 +1456,6 @@ div.tile {
   --t-inset: #15803d;
   --t-glow: 0 0 14px rgba(232, 121, 249, 0.45);
   --t-bar-h: 48%;
-  --t-tag-bg: #fde047;
   --t-filter: brightness(1.15) drop-shadow(0 0 6px rgba(250, 204, 21, 0.95));
   z-index: 10;
 }
@@ -1478,7 +1471,6 @@ div.tile {
     rgba(194, 65, 12, 0.8) 33.3% 66.6%,
     rgba(251, 191, 36, 0.9) 66.6% 100%
   );
-  --t-tag-bg: #fb923c;
   --t-filter: brightness(1.05) drop-shadow(0 0 4px rgba(251, 146, 60, 0.85));
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   z-index: 10;
@@ -1972,38 +1964,6 @@ div.tile {
     width: 2.5rem;
     height: 2.5rem;
   }
-}
-
-.tile-tag {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  z-index: 20;
-  padding: 1px 4px;
-  background: var(--t-tag-bg);
-  color: var(--zinc-950);
-  border: 1px solid var(--zinc-950);
-  font-size: 1rem;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tile-tag[data-pos="top"] {
-  bottom: auto;
-  top: -6px;
-  font-size: 1rem;
-  z-index: 30;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
-}
-
-.tile-tag[data-shape="square"] {
-  width: 0.95rem;
-  height: 0.95rem;
-  padding: 0;
-  font-size: 1rem;
 }
 
 .evo-lock {
