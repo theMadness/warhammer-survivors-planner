@@ -537,7 +537,7 @@ export const WEAPONS = {
   gm: {
     name: "Ghal Maraz",
     description:
-      "Evolved Uskavar the Sunderer. The legendary hammer of Sigmar, delivering devastating blows.",
+      "Gift of Uskavar the Sunderer. Nought may escape the divine wrath of the Great Shatterer.",
     type: "gift",
     universe: "aos",
   },

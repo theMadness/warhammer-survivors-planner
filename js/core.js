@@ -33,7 +33,10 @@ export {
    1b. UTILITY NAMESPACE
    ========================================================================== */
 export const Utils = {
-  /** @param {unknown} s @returns {string} Escaped HTML text. */
+  /**
+   *  @param {unknown} s
+   *  @returns {string} Escaped HTML text.
+   */
   esc: (s) =>
     String(s ?? "").replace(
       /[&<>"']/g,
@@ -47,7 +50,22 @@ export const Utils = {
         })[c],
     ),
 
-  /** @param {string} id @returns {string} Display name for a known ID, or the ID itself. */
+  /**
+   *  @param {Record<string, unknown>} attributes
+   *  @returns {string} HTML data attributes.
+   */
+  toDataAttributes: (attributes) =>
+    Object.entries(attributes)
+      .map(
+        ([key, value]) =>
+          `data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${Utils.esc(value)}"`,
+      )
+      .join(" "),
+
+  /**
+   *  @param {string} id
+   *  @returns {string} Display name for a known ID, or the ID itself.
+   */
   resolveName: (id) =>
     WEAPONS[id]?.name ||
     PASSIVES[id]?.name ||
@@ -832,8 +850,6 @@ export const deriveItemTileData = (
     if (isEvolved) {
       if (upgraded.has(id)) {
         tile.state = CONFIG.TILE_STATES.JOB_DONE;
-        tile.tag = "DONE ★";
-        tile.tagPos = "top";
         tile.evoReady = true;
       } else if (character.has(id)) {
         tile.state = CONFIG.TILE_STATES.AUTO;
