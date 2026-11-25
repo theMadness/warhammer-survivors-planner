@@ -556,7 +556,7 @@ export const getFilteredChars = (universe, query, selectedCharKey) => {
  * @param {UniverseKey} universe - The universe key.
  * @returns {BuildReadinessReport} Build readiness report
  */
-const computeBuildReadiness = (build, universe) => {
+const computeBuildAnalysis = (build, universe) => {
   /** @type {BuildReadinessReport} */
   const state = {
     items: {
@@ -759,7 +759,7 @@ export const deriveBaneListData = (
   );
 };
 
-export default computeBuildReadiness;
+export default computeBuildAnalysis;
 
 /**
  * Derive grid display state for a weapon or passive.

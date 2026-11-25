@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import computeBuildReadiness, {
+import computeBuildAnalysis, {
   canToggleItem,
   computeCharacterSelection,
   deriveItemTileData,
@@ -12,7 +12,7 @@ describe("weapon evolution readiness", () => {
     build.weapons = ["cs"];
     build.passives = ["tm"];
 
-    const readiness = computeBuildReadiness(build, "40k");
+    const readiness = computeBuildAnalysis(build, "40k");
 
     expect(readiness.items.upgradedActive).toContain("ec");
     expect(readiness.items.evolvedBases).toContain("cs");
@@ -30,7 +30,7 @@ describe("weapon evolution readiness", () => {
     build.weapons = ["fg"];
     build.passives = ["bd"];
 
-    const readiness = computeBuildReadiness(build, "40k");
+    const readiness = computeBuildAnalysis(build, "40k");
 
     expect(readiness.items.upgradedActive).toContain("rp");
     expect(readiness.items.evolvedBases).not.toContain("fg");
@@ -50,7 +50,7 @@ describe("weapon evolution readiness", () => {
       ...emptyBuild(),
       ...computeCharacterSelection("aos", emptyBuild(), "mdc"),
     };
-    const initialReadiness = computeBuildReadiness(build, "aos");
+    const initialReadiness = computeBuildAnalysis(build, "aos");
 
     expect(build.weapons.map(({ name }) => name)).toContain("lf");
     expect(canToggleItem("weapon", "fc", build, initialReadiness)).toEqual({
@@ -62,7 +62,7 @@ describe("weapon evolution readiness", () => {
     );
 
     build.weapons.push("fc");
-    const readiness = computeBuildReadiness(build, "aos");
+    const readiness = computeBuildAnalysis(build, "aos");
 
     expect(readiness.items.charActive).toContain("lf");
     expect(readiness.items.upgradedActive).toContain("lf");

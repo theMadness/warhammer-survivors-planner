@@ -3,7 +3,7 @@
    All pure logic and data are imported from core.js
    ========================================================================== */
 
-import computeBuildReadiness, {
+import computeBuildAnalysis, {
   CHARACTERS,
   computeCharacterSelection,
   computeMapSelection,
@@ -21,7 +21,7 @@ import computeBuildReadiness, {
   PASSIVES,
   STAGES,
   Utils,
-  WEAPONS,
+  WEAPONS
 } from "./core.js";
 
 /** @typedef {"40k"|"aos"} UniverseKey */
@@ -110,20 +110,17 @@ const svg = (name, size = 14, sw = 2) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">${ICONS[name] || ""}</svg>`;
 
 /** @param {string} id Weapon, passive, boss, or enemy short ID. @returns {string} Accessible sprite markup. */
-const spriteHtml = (id) => {
-  const fullName = Utils.resolveName(id);
-  const hasIcon = WEAPONS[id] || PASSIVES[id];
-  if (hasIcon) {
-    return `<span role="img" aria-label="${Utils.esc(fullName)}" class="sprite-icon icon-${id}"></span>`;
-  }
-  const ini = fullName
-    .split(/[\s&-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0].toUpperCase())
-    .join("");
-  return `<span class="mono sprite-fallback">${Utils.esc(ini)}</span>`;
-};
+const spriteHtml = (id) =>
+  WEAPONS[id] || PASSIVES[id]
+    ? `<span role="img" aria-label="${Utils.esc(Utils.resolveName(id))}" class="sprite-icon icon-${id}"></span>`
+    : `<span class="mono sprite-fallback">${Utils.esc(
+        Utils.resolveName(id)
+          .split(/[\s&-]+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((p) => p[0].toUpperCase())
+          .join(""),
+      )}</span>`;
 
 // Keep top-level alias for esc
 const esc = Utils.esc;
@@ -132,14 +129,10 @@ const esc = Utils.esc;
   2. STATE & URL RESOLUTION
   ========================================================================== */
 
-const isGoogleSites = (() => {
-  const h = location.hostname || "";
-  return (
-    h.includes("googleusercontent.com") ||
-    h.includes("atari-embeds") ||
-    window.self !== window.top
-  );
-})();
+const isGoogleSites = (() =>
+  (location.hostname || "").includes("googleusercontent.com") ||
+  (location.hostname || "").includes("atari-embeds") ||
+  window.self !== window.top)();
 
 /** @returns {string} The saved hosted URL or an appropriate default URL. */
 const resolveInitialUrl = () => {
@@ -189,8 +182,8 @@ const updateBuild = (patch) =>
   Object.assign(state.builds[state.universe], patch);
 
 // Global readiness report — updated on each render via computeDerived()
-/** @type {ReturnType<typeof computeBuildReadiness>|null} */
-let readiness = null;
+/** @type {ReturnType<typeof computeBuildAnalysis>|null} */
+let buildAnalysis = null;
 
 /* ==========================================================================
   3. MUTATIONS & ACTIONS (DOM-aware wrappers around core pure functions)
@@ -212,15 +205,23 @@ const selectMap = (mapKey) => {
 
 /** @param {string} wName Weapon short ID to toggle. @returns {void} */
 const toggleWeapon = (wName) => {
-  const build = currentBuild();
-  const patch = computeToggleItemPatch("weapon", wName, build, readiness);
+  const patch = computeToggleItemPatch(
+    "weapon",
+    wName,
+    currentBuild(),
+    buildAnalysis,
+  );
   if (patch) updateBuild(patch);
 };
 
 /** @param {string} pName Passive short ID to toggle. @returns {void} */
 const togglePassive = (pName) => {
-  const build = currentBuild();
-  const patch = computeToggleItemPatch("passive", pName, build, readiness);
+  const patch = computeToggleItemPatch(
+    "passive",
+    pName,
+    currentBuild(),
+    buildAnalysis,
+  );
   if (patch) updateBuild(patch);
 };
 
@@ -253,7 +254,7 @@ const copyShareUrl = async (url) => {
 const computeDerived = () => {
   const u = state.universe;
   const build = currentBuild();
-  readiness = computeBuildReadiness(build, u);
+  buildAnalysis = computeBuildAnalysis(build, u);
 };
 
 /* ==========================================================================
@@ -292,7 +293,7 @@ const renderTile = (t) => {
  * Render a grid cell from its item ID and current readiness model.
  * @param {"weapon"|"passive"} type Item category.
  * @param {string} id Item short ID.
- * @param {NonNullable<typeof readiness>} ctx Current build readiness.
+ * @param {NonNullable<typeof buildAnalysis>} ctx Current build readiness.
  * @returns {string|null} Cell markup, or null when the item cannot be resolved.
  */
 const renderCell = (type, id, ctx) => {
@@ -415,22 +416,22 @@ const render = () => {
   );
   const matrix = deriveSynergyMatrixData({
     build,
-    readiness,
+    readiness: buildAnalysis,
     universe: state.universe,
   });
   const { complete, missingPassive, missingWeapon } = matrix;
 
-  const hasGrantBase = readiness.items.charActive.some(
+  const hasGrantBase = buildAnalysis.items.charActive.some(
     (i) => WEAPONS[i]?.type === "grant",
   );
-  const hasGrantEvo = readiness.items.charActive.some(
+  const hasGrantEvo = buildAnalysis.items.charActive.some(
     (i) => WEAPONS[i]?.type === "grant_evolved",
   );
   const hasGrantAny = hasGrantBase || hasGrantEvo;
 
   const bonusW = selectedStage ? selectedStage.weapons : [];
   const bonusP = selectedStage ? selectedStage.passives : [];
-  const baneList = deriveBaneListData(build, selectedStage, readiness);
+  const baneList = deriveBaneListData(build, selectedStage, buildAnalysis);
   appEl.dataset.universe = state.universe;
   appEl.style.setProperty("--grid-cols", CONFIG.GRID.COLUMNS);
   document.getElementById("universe-label").textContent = raw.label;
@@ -485,7 +486,7 @@ const render = () => {
   }
 
   const charCallout = document.getElementById("char-callout");
-  const calloutIcons = readiness.items.charActive.map((wId) => spriteHtml(wId));
+  const calloutIcons = buildAnalysis.items.charActive.map((wId) => spriteHtml(wId));
   charCallout.innerHTML = selectedCharacter
     ? `<div class="callout char-callout" data-tone="char">` +
       (selectedCharacter.passive
@@ -633,24 +634,24 @@ const render = () => {
     allWeaponsOrder,
     filter,
     q,
-    readiness,
+    buildAnalysis,
     true,
   );
   const filteredPassives = filterItemsByCategory(
     universePassives,
     filter,
     q,
-    readiness,
+    buildAnalysis,
     false,
   );
 
-  const weaponsAtCap = readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS;
-  const passivesAtCap = readiness.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
+  const weaponsAtCap = buildAnalysis.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS;
+  const passivesAtCap = buildAnalysis.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
 
   const passiveHtml = [];
 
   for (const pName of filteredPassives) {
-    const html = renderCell("passive", pName, readiness);
+    const html = renderCell("passive", pName, buildAnalysis);
     if (html) {
       passiveHtml.push(html);
     }
@@ -679,7 +680,7 @@ const render = () => {
     ? `<span class="pill" data-tone="stage">+${bonusW.length} Stage</span>`
     : "";
   document.getElementById("weapons-meta").innerHTML = renderSlotBar(
-    readiness.weaponsUsed,
+    buildAnalysis.weaponsUsed,
     CONFIG.SLOTS.MAX_WEAPONS,
     wExtras,
   );
@@ -689,14 +690,14 @@ const render = () => {
       ? `<div class="grid-empty">No sealed weapons — weapon slots are not yet full.</div>`
       : `<div class="grid-empty">No weapon or evolution tiles match the current filter.</div>`;
   document.getElementById("weapons-grid").innerHTML = filteredWeapons.length
-    ? `<div class="grid">${filteredWeapons.map((w) => renderCell("weapon", w, readiness)).join("")}</div>`
+    ? `<div class="grid">${filteredWeapons.map((w) => renderCell("weapon", w, buildAnalysis)).join("")}</div>`
     : weaponsEmpty;
 
   const pExtras = bonusP.length
     ? `<span class="pill" data-tone="stage">+${bonusP.length} Stage</span>`
     : "";
   document.getElementById("passives-meta").innerHTML = renderSlotBar(
-    readiness.passivesUsed,
+    buildAnalysis.passivesUsed,
     CONFIG.SLOTS.MAX_PASSIVES,
     pExtras,
   );

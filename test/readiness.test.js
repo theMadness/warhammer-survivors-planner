@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import computeBuildReadiness, {
+import computeBuildAnalysis, {
   deriveBaneListData,
   emptyBuild,
   WEAPONS,
@@ -13,7 +13,7 @@ describe("computeBuildReadiness", () => {
   describe("empty build", () => {
     it("returns empty arrays and zero slot counts", () => {
       const build = emptyBuild();
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.manualActive).toEqual([]);
       expect(report.items.charActive).toEqual([]);
@@ -36,7 +36,7 @@ describe("computeBuildReadiness", () => {
       // Malum Caedo starts with Chainsword (cs)
       const build = emptyBuild();
       build.character = "mc";
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.charActive).toContain("cs");
     });
@@ -45,7 +45,7 @@ describe("computeBuildReadiness", () => {
       // Max Mahon & K9 Mastiff starts with Combat Shotgun (cg) and Mechanical Bite (mb)
       const build = emptyBuild();
       build.character = "mmk";
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.charActive).toContain("cg");
       expect(report.items.charActive).toContain("mb");
@@ -56,7 +56,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "tda";
       build.grantBase = "at";
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.charActive).toContain("at");
     });
@@ -66,7 +66,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "lmb";
       build.grantBase = "ex";
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.items.charActive).toContain("ex");
     });
@@ -76,7 +76,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "bva";
       build.grantEvo = "rl";
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.charActive).toContain("rl");
     });
@@ -89,7 +89,7 @@ describe("computeBuildReadiness", () => {
       // Imperial Bastion has weapons: ["no"], passives: ["hg", "mt"]
       const build = emptyBuild();
       build.map = "ib";
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.stageActive).toContain("no");
       expect(report.items.stageActive).toContain("hg");
@@ -100,7 +100,7 @@ describe("computeBuildReadiness", () => {
       // Perils of the Warp has no bonus weapons or passives
       const build = emptyBuild();
       build.map = "ptw";
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.stageActive).toEqual([]);
     });
@@ -113,7 +113,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["cs", "lg"];
       build.passives = ["tm", "gn"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.manualActive).toContain("cs");
       expect(report.items.manualActive).toContain("lg");
@@ -129,7 +129,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["cs", "lg", "bg"];
       build.passives = ["tm", "gn"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.weaponsUsed).toBe(3);
       expect(report.passivesUsed).toBe(2);
@@ -141,7 +141,7 @@ describe("computeBuildReadiness", () => {
       build.grantBase = "at";
       build.weapons = ["cs", "lg"];
       build.passives = ["tm"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // at (grantBase selected) counts as 1, cs and lg count as 2 = 3 total
       expect(report.weaponsUsed).toBe(3);
@@ -154,7 +154,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "tda";
       build.weapons = ["cs", "lg"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // at is in charActive but doesn't count, cs and lg = 2
       expect(report.weaponsUsed).toBe(2);
@@ -165,7 +165,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["cs"];
       build.passives = ["tm", "gn", "gl", "bd", "lgs", "bt"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.weaponsUsed).toBe(1);
       expect(report.passivesUsed).toBe(6);
@@ -180,7 +180,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["cs"];
       build.passives = ["tm"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.upgradedActive).toContain("ec");
     });
@@ -190,7 +190,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["cs"];
       build.passives = [];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.upgradeableWeapons).toContain("cs");
       expect(report.items.upgradedActive).not.toContain("ec");
@@ -201,7 +201,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["cs", "lg"];
       build.passives = ["tm", "gn"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.upgradedActive).toContain("ec");
       expect(report.items.upgradedActive).toContain("mg");
@@ -212,7 +212,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "mc";
       build.passives = ["tm"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.upgradedActive).toContain("ec");
     });
@@ -222,7 +222,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.map = "ib";
       build.passives = ["hg"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.upgradedActive).toContain("me");
     });
@@ -237,7 +237,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "rox"; // starts with sw
       build.passives = ["tk"];
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.items.upgradedActive).toContain("us");
       // Second step not ready — np not equipped
@@ -250,7 +250,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "rox";
       build.passives = ["tk", "np"];
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.items.upgradedActive).toContain("us");
       expect(report.items.upgradedActive).toContain("gm");
@@ -261,7 +261,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "rox";
       build.passives = ["tk"];
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.upgradeableWeapons).toContain("us");
     });
@@ -277,7 +277,7 @@ describe("computeBuildReadiness", () => {
       build.map = "dwt";
       build.weapons = ["pf"];
       build.passives = ["ca"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.bane.covered).toContain("gu");
       expect(report.bane.missing).not.toContain("gu");
@@ -289,7 +289,7 @@ describe("computeBuildReadiness", () => {
       build.map = "dwt";
       build.weapons = ["pf"];
       build.passives = [];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.bane.missing).toContain("gu");
       expect(report.bane.covered).not.toContain("gu");
@@ -301,7 +301,7 @@ describe("computeBuildReadiness", () => {
       build.map = "ptw";
       build.weapons = ["pf"];
       build.passives = ["ca"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.bane.covered).toEqual([]);
       expect(report.bane.missing).toEqual([]);
@@ -314,7 +314,7 @@ describe("computeBuildReadiness", () => {
       build.map = "ht40";
       build.weapons = ["pf"];
       build.passives = ["ca"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.bane.covered).toContain("gu");
       expect(report.bane.missing).toContain("wm");
@@ -327,7 +327,7 @@ describe("computeBuildReadiness", () => {
       build.map = "ht40";
       build.weapons = ["pf", "ab", "pk"];
       build.passives = ["ca", "tk", "dls"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.bane.covered).toContain("gu");
       expect(report.bane.covered).toContain("wm");
@@ -342,7 +342,7 @@ describe("computeBuildReadiness", () => {
       build.map = "gnw";
       build.weapons = ["fg2"];
       build.passives = ["kmr"];
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.bane.covered).toContain("zt");
     });
@@ -353,7 +353,7 @@ describe("computeBuildReadiness", () => {
       build.map = "nec";
       build.weapons = ["fg2"];
       build.passives = ["kmr"];
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.bane.covered).toEqual([]);
       expect(report.bane.missing).toEqual([]);
@@ -368,7 +368,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["lg"];
       build.passives = ["tm"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.upgradesReadyForWeapons).toContain("tm");
     });
@@ -378,7 +378,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["cs"];
       build.passives = ["tm"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.upgradesReadyForWeapons).not.toContain("tm");
     });
@@ -389,7 +389,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "rox"; // starts with sw
       build.passives = ["tk", "np"];
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       // np matches us (evolution of sw), and sw is active via character
       expect(report.upgradesReadyForWeapons).not.toContain("np");
@@ -400,7 +400,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["fg2"];
       build.passives = ["np"];
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.upgradesReadyForWeapons).toContain("np");
     });
@@ -409,7 +409,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["cs"];
       build.passives = ["tm", "gn", "gl"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // tm is used by cs; gn and gl are not used
       expect(report.upgradesReadyForWeapons).toContain("gn");
@@ -423,7 +423,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = [];
       build.passives = ["wd"]; // White Dwarf — shared passive
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // wd is used by se (Storm Eagle Rocket) and rg (Rope & Grapnel)
       // Since neither is active, wd should be in upgradesReadyForWeapons
@@ -438,7 +438,7 @@ describe("computeBuildReadiness", () => {
       // Balphamus Vaulk starts with rl (Reliquary, grant_evolved type)
       const build = emptyBuild();
       build.character = "bva";
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // rl is in the character's weapons array, so it should be in charActive
       expect(report.items.charActive).toContain("rl");
@@ -448,7 +448,7 @@ describe("computeBuildReadiness", () => {
       // Drekki Flynt starts with ap (Artefacts of Power, grant_evolved type)
       const build = emptyBuild();
       build.character = "dfl";
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.items.charActive).toContain("ap");
     });
@@ -457,7 +457,7 @@ describe("computeBuildReadiness", () => {
       // Celestant-Prime starts with gm (Ghal Maraz, gift type)
       const build = emptyBuild();
       build.character = "cph";
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.items.charActive).toContain("gm");
     });
@@ -466,7 +466,7 @@ describe("computeBuildReadiness", () => {
       // Lord-Commander Bastian Carthalos starts with us (Uskavar, gift type)
       const build = emptyBuild();
       build.character = "lcb";
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.items.charActive).toContain("us");
     });
@@ -475,7 +475,7 @@ describe("computeBuildReadiness", () => {
       // Major Docheval starts with lf (Long-Fusil, evol type)
       const build = emptyBuild();
       build.character = "mdc";
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.items.charActive).toContain("lf");
     });
@@ -485,7 +485,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "bva";
       build.weapons = ["cs", "lg"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.weaponsUsed).toBe(2);
       expect(report.items.charActive).toContain("rl");
@@ -496,7 +496,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "cph";
       build.weapons = ["ta", "bp"];
-      const report = computeBuildReadiness(build, "aos");
+      const report = computeBuildAnalysis(build, "aos");
 
       expect(report.weaponsUsed).toBe(2);
       expect(report.items.charActive).toContain("gm");
@@ -507,7 +507,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "bva";
       build.grantEvo = "mg";
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.charActive).toContain("rl");
       expect(report.items.charActive).toContain("mg");
@@ -518,11 +518,11 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "bva";
       build.grantEvo = "mg";
-      computeBuildReadiness(build, "40k");
+      computeBuildAnalysis(build, "40k");
 
       // Change to a different grantEvo
       build.grantEvo = "hb";
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // Should only have rl and hb, not mg
       expect(report.items.charActive).toContain("rl");
@@ -538,7 +538,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "bva";
       build.grantEvo = "mg";
-      computeBuildReadiness(build, "40k");
+      computeBuildAnalysis(build, "40k");
 
       // Static data should be unchanged
       expect(charData.weapons.length).toBe(originalLength);
@@ -551,7 +551,7 @@ describe("computeBuildReadiness", () => {
       build.character = "bva";
       build.grantEvo = "mg";
       build.weapons = ["cs", "lg"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // rl doesn't count, mg counts as 1, cs and lg count as 2 = 3 total
       expect(report.weaponsUsed).toBe(3);
@@ -567,7 +567,7 @@ describe("computeBuildReadiness", () => {
       build.grantBase = "at";
       build.grantEvo = "rl";
       build.weapons = ["cs"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // at is grant (1 slot), rl is grant_evolved (no slot), cs = 1
       expect(report.weaponsUsed).toBe(2);
@@ -579,7 +579,7 @@ describe("computeBuildReadiness", () => {
       build.character = "tda";
       build.grantBase = "at";
       build.weapons = ["cs", "lg"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // at counts as 1, cs and lg count as 2 = 3 total
       expect(report.weaponsUsed).toBe(3);
@@ -592,7 +592,7 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "tda";
       build.weapons = ["cs"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // at is in charActive but doesn't count, cs = 1
       expect(report.weaponsUsed).toBe(1);
@@ -609,7 +609,7 @@ describe("computeBuildReadiness", () => {
       build.map = "dwt"; // endboss norn, bane gu
       build.weapons = ["cs", "lg"];
       build.passives = ["ca", "tm", "gn"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       // Character weapon
       expect(report.items.charActive).toContain("pf");
@@ -640,7 +640,7 @@ describe("computeBuildReadiness", () => {
       build.grantEvo = "rl";
       build.weapons = ["cs"];
       build.passives = ["tm"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.charActive).toContain("at");
       expect(report.items.charActive).toContain("rl");
@@ -655,7 +655,7 @@ describe("computeBuildReadiness", () => {
       build.character = "tda";
       build.weapons = ["cs"];
       build.passives = ["tm"];
-      const report = computeBuildReadiness(build, "40k");
+      const report = computeBuildAnalysis(build, "40k");
 
       expect(report.items.charActive).toContain("at");
       expect(report.items.charActive).not.toContain("rl");
