@@ -21,7 +21,7 @@ import computeBuildAnalysis, {
   PASSIVES,
   STAGES,
   Utils,
-  WEAPONS
+  WEAPONS,
 } from "./core.js";
 
 /** @typedef {"40k"|"aos"} UniverseKey */
@@ -486,7 +486,9 @@ const render = () => {
   }
 
   const charCallout = document.getElementById("char-callout");
-  const calloutIcons = buildAnalysis.items.charActive.map((wId) => spriteHtml(wId));
+  const calloutIcons = buildAnalysis.items.charActive.map((wId) =>
+    spriteHtml(wId),
+  );
   charCallout.innerHTML = selectedCharacter
     ? `<div class="callout char-callout" data-tone="char">` +
       (selectedCharacter.passive
