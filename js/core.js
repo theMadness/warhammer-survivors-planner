@@ -812,7 +812,7 @@ export const deriveItemTileData = (
       type === "weapon" && ["evol", "gift", "grant_evolved"].includes(item.type)
         ? "evolution"
         : type,
-    state: "",
+    state: CONFIG.TILE_STATES.SELECTABLE,
     waxSeal: false,
     evoLock: false,
     evoReady: false,

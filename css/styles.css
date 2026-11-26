@@ -1340,12 +1340,28 @@ div.tile {
   }
 }
 
+.tile[data-state="selectable"] {
+  --t-bg: #171a17;
+  --t-bd: transparent;
+}
+
+.tile[data-state="selectable"]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 0;
+  border-image: none;
+  pointer-events: none;
+  z-index: 15;
+  background: url("../frame40k-rest.webp") center / 100% 100% no-repeat;
+}
+
 .tile[data-state="auto"],
 .tile[data-state="stage"] {
-    --t-bg: #191916;
-    --t-bd: transparent;
-    --t-glow: 0 0 10px rgba(251, 191, 36, 0.25);
-    --t-filter: brightness(1.1);
+  --t-bg: #171a17;
+  --t-bd: transparent;
+  --t-glow: 0 0 10px rgba(251, 191, 36, 0.25);
+  --t-filter: brightness(1.1);
 }
 
 .tile[data-state="auto"]::after,
@@ -1413,7 +1429,7 @@ div.tile {
 }
 
 .tile[data-state="job-done"] {
-  --t-bg: #121f0e;
+  --t-bg: #171a17;
   --t-bd: transparent;
   --t-inset: #15803d;
   --t-glow: 0 0 14px rgba(232, 121, 249, 0.45);

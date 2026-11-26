@@ -28,6 +28,7 @@ export const CONFIG = {
   },
   UNIVERSES: ["40k", "aos"],
   TILE_STATES: {
+    SELECTABLE: "selectable",
     AUTO: "auto",
     SELECTED: "selected",
     EVOLVED: "evolved",
