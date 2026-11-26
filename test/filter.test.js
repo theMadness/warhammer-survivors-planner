@@ -1,9 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import computeBuildAnalysis, {
-  filterItemsByCategory,
   emptyBuild,
-  WEAPONS,
+  filterItemsByCategory,
   PASSIVES,
+  WEAPONS,
 } from "../js/core.js";
 
 // Build weapon order from WEAPONS directly (same as hydrateGameData did)
@@ -27,87 +27,78 @@ describe("filterItemsByCategory", () => {
 
   describe("empty build", () => {
     it('returns all weapons with "all" filter', () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrder40k,
-        "all",
-        "",
-        readiness,
-        true,
-      );
-      expect(filtered).toEqual(allWeaponsOrder40k);
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrder40k,
+          "all",
+          "",
+          computeBuildAnalysis(emptyBuild()),
+          true,
+        ),
+      ).toEqual(allWeaponsOrder40k);
     });
 
     it('returns all passives with "all" filter', () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        passives40k,
-        "all",
-        "",
-        readiness,
-        false,
-      );
-      expect(filtered).toEqual(passives40k);
+      expect(
+        filterItemsByCategory(
+          passives40k,
+          "all",
+          "",
+          computeBuildAnalysis(emptyBuild()),
+          false,
+        ),
+      ).toEqual(passives40k);
     });
 
     it('filters evolved weapons out with "base" filter', () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
+      for (const id of filterItemsByCategory(
         allWeaponsOrder40k,
         "base",
         "",
-        readiness,
+        computeBuildAnalysis(emptyBuild()),
         true,
-      );
-      for (const id of filtered) {
+      )) {
         const w = WEAPONS[id];
         expect(w.type === "evol" || w.type === "gift").toBe(false);
       }
     });
 
     it('returns only evolved weapons with "upgrades" filter', () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
+      for (const id of filterItemsByCategory(
         allWeaponsOrder40k,
         "upgrades",
         "",
-        readiness,
+        computeBuildAnalysis(emptyBuild()),
         true,
-      );
-      for (const id of filtered) {
-        const w = WEAPONS[id];
-        expect(["evol", "gift", "grant_evolved"].includes(w.type)).toBe(true);
+      )) {
+        expect(
+          ["evol", "gift", "grant_evolved"].includes(WEAPONS[id].type),
+        ).toBe(true);
       }
     });
 
     it('returns no weapons with "sealed" filter when not at cap', () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrder40k,
-        "sealed",
-        "",
-        readiness,
-        true,
-      );
-      expect(filtered).toEqual([]);
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrder40k,
+          "sealed",
+          "",
+          computeBuildAnalysis(emptyBuild()),
+          true,
+        ),
+      ).toEqual([]);
     });
 
     it('returns no passives with "sealed" filter when not at cap', () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        passives40k,
-        "sealed",
-        "",
-        readiness,
-        false,
-      );
-      expect(filtered).toEqual([]);
+      expect(
+        filterItemsByCategory(
+          passives40k,
+          "sealed",
+          "",
+          computeBuildAnalysis(emptyBuild()),
+          false,
+        ),
+      ).toEqual([]);
     });
   });
 
@@ -116,69 +107,65 @@ describe("filterItemsByCategory", () => {
   describe("search filter", () => {
     it("filters weapons by name", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "all",
         "chainsword",
-        readiness,
+        computeBuildAnalysis(build),
         true,
       );
       expect(filtered.length).toBeGreaterThan(0);
       for (const id of filtered) {
-        const name = WEAPONS[id]?.name?.toLowerCase() || id.toLowerCase();
         expect(
-          name.includes("chainsword") ||
-            id.toLowerCase().includes("chainsword"),
+          (WEAPONS[id]?.name?.toLowerCase() || id.toLowerCase()).includes(
+            "chainsword",
+          ) || id.toLowerCase().includes("chainsword"),
         ).toBe(true);
       }
     });
 
     it("filters passives by name", () => {
       const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         passives40k,
         "all",
         "tape",
-        readiness,
+        computeBuildAnalysis(build),
         false,
       );
       expect(filtered.length).toBeGreaterThan(0);
       for (const id of filtered) {
-        const name = PASSIVES[id]?.name?.toLowerCase() || id.toLowerCase();
-        expect(name.includes("tape") || id.toLowerCase().includes("tape")).toBe(
-          true,
-        );
+        expect(
+          (PASSIVES[id]?.name?.toLowerCase() || id.toLowerCase()).includes(
+            "tape",
+          ) || id.toLowerCase().includes("tape"),
+        ).toBe(true);
       }
     });
 
     it("returns empty when search matches nothing", () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrder40k,
-        "all",
-        "zzzznonexistent",
-        readiness,
-        true,
-      );
-      expect(filtered).toEqual([]);
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrder40k,
+          "all",
+          "zzzznonexistent",
+          computeBuildAnalysis(emptyBuild()),
+          true,
+        ),
+      ).toEqual([]);
     });
 
     it("combines search with category filter", () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
+      for (const id of filterItemsByCategory(
         allWeaponsOrder40k,
         "base",
         "war",
-        readiness,
+        computeBuildAnalysis(emptyBuild()),
         true,
-      );
-      for (const id of filtered) {
-        const w = WEAPONS[id];
-        expect(w.type === "evol" || w.type === "gift").toBe(false);
+      )) {
+        expect(WEAPONS[id].type === "evol" || WEAPONS[id].type === "gift").toBe(
+          false,
+        );
       }
     });
   });
@@ -189,13 +176,13 @@ describe("filterItemsByCategory", () => {
     it("shows sealed weapons when at weapon cap", () => {
       const build = emptyBuild();
       build.weapons = ["cs", "lg", "bg", "sf", "fl", "cg"];
-      const readiness = computeBuildAnalysis(build);
-      expect(readiness.weaponsUsed).toBe(6);
+      const buildAnalysis = computeBuildAnalysis(build);
+      expect(buildAnalysis.weaponsUsed).toBe(6);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "sealed",
         "",
-        readiness,
+        buildAnalysis,
         true,
       );
       // Should exclude active, evolved, and grant weapons
@@ -210,13 +197,13 @@ describe("filterItemsByCategory", () => {
     it("shows sealed passives when at passive cap", () => {
       const build = emptyBuild();
       build.passives = ["wd", "gn", "gl", "bd", "lgs", "bt"];
-      const readiness = computeBuildAnalysis(build);
-      expect(readiness.passivesUsed).toBe(6);
+      const buildAnalysis = computeBuildAnalysis(build);
+      expect(buildAnalysis.passivesUsed).toBe(6);
       const filtered = filterItemsByCategory(
         passives40k,
         "sealed",
         "",
-        readiness,
+        buildAnalysis,
         false,
       );
       for (const id of filtered) {
@@ -229,29 +216,25 @@ describe("filterItemsByCategory", () => {
 
   describe("base filter", () => {
     it("excludes evolved weapons", () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrder40k,
-        "base",
-        "",
-        readiness,
-        true,
-      );
-      const evolvedInFiltered = filtered.filter(
-        (id) => WEAPONS[id]?.type === "evol" || WEAPONS[id]?.type === "gift",
-      );
-      expect(evolvedInFiltered).toEqual([]);
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrder40k,
+          "base",
+          "",
+          computeBuildAnalysis(emptyBuild()),
+          true,
+        ).filter(
+          (id) => WEAPONS[id]?.type === "evol" || WEAPONS[id]?.type === "gift",
+        ),
+      ).toEqual([]);
     });
 
     it("base filter shows Archeotech but not Reliquary", () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "base",
         "",
-        readiness,
+        computeBuildAnalysis(emptyBuild()),
         true,
       );
       expect(filtered).toContain("at");
@@ -259,13 +242,11 @@ describe("filterItemsByCategory", () => {
     });
 
     it("upgrades filter shows Reliquary but not Archeotech", () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         allWeaponsOrder40k,
         "upgrades",
         "",
-        readiness,
+        computeBuildAnalysis(emptyBuild()),
         true,
       );
       expect(filtered).toContain("rl");
@@ -276,16 +257,16 @@ describe("filterItemsByCategory", () => {
       const build = emptyBuild();
       build.weapons = ["cs"];
       build.passives = ["tm"];
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        passives40k,
-        "base",
-        "",
-        readiness,
-        false,
-      );
+      expect(
+        filterItemsByCategory(
+          passives40k,
+          "base",
+          "",
+          computeBuildAnalysis(build),
+          false,
+        ),
+      ).not.toContain("tm");
       // tm is used to upgrade cs weapon, so it should be excluded from base
-      expect(filtered).not.toContain("tm");
     });
   });
 
@@ -293,34 +274,28 @@ describe("filterItemsByCategory", () => {
 
   describe("upgrades filter", () => {
     it("includes evolved and grant_evo weapons", () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
+      for (const id of filterItemsByCategory(
         allWeaponsOrder40k,
         "upgrades",
         "",
-        readiness,
+        computeBuildAnalysis(emptyBuild()),
         true,
-      );
-      for (const id of filtered) {
-        const w = WEAPONS[id];
-        expect(["evol", "gift", "grant_evolved"].includes(w.type)).toBe(true);
+      )) {
+        expect(
+          ["evol", "gift", "grant_evolved"].includes(WEAPONS[id].type),
+        ).toBe(true);
       }
     });
 
     it("excludes grant weapons from upgrades filter", () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
+      for (const id of filterItemsByCategory(
         allWeaponsOrder40k,
         "upgrades",
         "",
-        readiness,
+        computeBuildAnalysis(emptyBuild()),
         true,
-      );
-      for (const id of filtered) {
-        const w = WEAPONS[id];
-        expect(w.type === "grant").toBe(false);
+      )) {
+        expect(WEAPONS[id].type === "grant").toBe(false);
       }
     });
 
@@ -328,27 +303,27 @@ describe("filterItemsByCategory", () => {
       const build = emptyBuild();
       build.weapons = ["cs", "lg"];
       build.passives = ["tm"];
-      const readiness = computeBuildAnalysis(build);
+      const buildAnalysis = computeBuildAnalysis(build);
       const filtered = filterItemsByCategory(
         passives40k,
         "upgrades",
         "",
-        readiness,
+        buildAnalysis,
         false,
       );
       // tm is used to upgrade cs weapon, so it should be in upgrades
       expect(filtered).toContain("tm");
       for (const id of filtered) {
-        const allActive = readiness.items.manualActive.concat(
-          readiness.items.charActive,
-          readiness.items.stageActive,
-        );
-        const allWeapons = allActive.filter((w) => WEAPONS[w] !== undefined);
-        const allUpgraded = readiness.items.upgradedActive;
-        const isUpgradePassive = allWeapons
-          .concat(allUpgraded)
-          .some((w) => WEAPONS[w]?.passive === id);
-        expect(isUpgradePassive).toBe(true);
+        expect(
+          [
+            ...buildAnalysis.items.manualActive,
+            ...buildAnalysis.items.charActive,
+            ...buildAnalysis.items.stageActive,
+          ].some((weapon) => WEAPONS[weapon]?.passive === id) ||
+            buildAnalysis.items.upgradedActive.some(
+              (weapon) => WEAPONS[weapon]?.passive === id,
+            ),
+        ).toBe(true);
       }
     });
   });
@@ -357,29 +332,27 @@ describe("filterItemsByCategory", () => {
 
   describe("AoS universe", () => {
     it("filters AoS weapons correctly", () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrderAos,
-        "all",
-        "",
-        readiness,
-        true,
-      );
-      expect(filtered).toEqual(allWeaponsOrderAos);
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrderAos,
+          "all",
+          "",
+          computeBuildAnalysis(emptyBuild()),
+          true,
+        ),
+      ).toEqual(allWeaponsOrderAos);
     });
 
     it("filters AoS passives correctly", () => {
-      const build = emptyBuild();
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        passivesAos,
-        "all",
-        "",
-        readiness,
-        false,
-      );
-      expect(filtered).toEqual(passivesAos);
+      expect(
+        filterItemsByCategory(
+          passivesAos,
+          "all",
+          "",
+          computeBuildAnalysis(emptyBuild()),
+          false,
+        ),
+      ).toEqual(passivesAos);
     });
   });
 
@@ -390,17 +363,18 @@ describe("filterItemsByCategory", () => {
       const build = emptyBuild();
       build.character = "mc";
       build.weapons = ["lg", "bg", "sf", "fl", "cg", "wb"];
-      const readiness = computeBuildAnalysis(build);
-      expect(readiness.weaponsUsed).toBe(6);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrder40k,
-        "sealed",
-        "",
-        readiness,
-        true,
-      );
+      const buildAnalysis = computeBuildAnalysis(build);
+      expect(buildAnalysis.weaponsUsed).toBe(6);
       // cs is character-locked, so it should not appear in sealed
-      expect(filtered).not.toContain("cs");
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrder40k,
+          "sealed",
+          "",
+          buildAnalysis,
+          true,
+        ),
+      ).not.toContain("cs");
     });
 
     it("excludes grant weapon from sealed list", () => {
@@ -408,17 +382,18 @@ describe("filterItemsByCategory", () => {
       build.character = "tda";
       build.grantBase = "at";
       build.weapons = ["lg", "bg", "sf", "fl", "cg"];
-      const readiness = computeBuildAnalysis(build);
+      const buildAnalysis = computeBuildAnalysis(build);
       // at (grant) counts as 1, 5 manual weapons = 6 total
-      expect(readiness.weaponsUsed).toBe(6);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrder40k,
-        "sealed",
-        "",
-        readiness,
-        true,
-      );
-      expect(filtered).not.toContain("at");
+      expect(buildAnalysis.weaponsUsed).toBe(6);
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrder40k,
+          "sealed",
+          "",
+          buildAnalysis,
+          true,
+        ),
+      ).not.toContain("at");
     });
   });
 
@@ -429,17 +404,18 @@ describe("filterItemsByCategory", () => {
       const build = emptyBuild();
       build.map = "ib";
       build.weapons = ["cs", "lg", "bg", "sf", "fl", "cg"];
-      const readiness = computeBuildAnalysis(build);
-      expect(readiness.weaponsUsed).toBe(6);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrder40k,
-        "sealed",
-        "",
-        readiness,
-        true,
-      );
+      const buildAnalysis = computeBuildAnalysis(build);
+      expect(buildAnalysis.weaponsUsed).toBe(6);
       // "no" is stage bonus, so it should not appear in sealed
-      expect(filtered).not.toContain("no");
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrder40k,
+          "sealed",
+          "",
+          buildAnalysis,
+          true,
+        ),
+      ).not.toContain("no");
     });
   });
 
@@ -449,88 +425,89 @@ describe("filterItemsByCategory", () => {
     it("includes Reliquary in upgrades filter for Balphamus Vaulk", () => {
       const build = emptyBuild();
       build.character = "bva";
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrder40k,
-        "upgrades",
-        "",
-        readiness,
-        true,
-      );
-      expect(filtered).toContain("rl");
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrder40k,
+          "upgrades",
+          "",
+          computeBuildAnalysis(build),
+          true,
+        ),
+      ).toContain("rl");
     });
 
     it("includes Artefacts of Power in upgrades filter for Drekki Flynt", () => {
       const build = emptyBuild();
       build.character = "dfl";
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrderAos,
-        "upgrades",
-        "",
-        readiness,
-        true,
-      );
-      expect(filtered).toContain("ap");
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrderAos,
+          "upgrades",
+          "",
+          computeBuildAnalysis(build),
+          true,
+        ),
+      ).toContain("ap");
     });
 
     it("excludes character-locked grant_evolved from sealed list", () => {
       const build = emptyBuild();
       build.character = "bva";
       build.weapons = ["cs", "lg", "bg", "sf", "fl", "cg"];
-      const readiness = computeBuildAnalysis(build);
-      expect(readiness.weaponsUsed).toBe(6);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrder40k,
-        "sealed",
-        "",
-        readiness,
-        true,
-      );
+      const buildAnalysis = computeBuildAnalysis(build);
+      expect(buildAnalysis.weaponsUsed).toBe(6);
       // rl is character-locked, so it should not appear in sealed
-      expect(filtered).not.toContain("rl");
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrder40k,
+          "sealed",
+          "",
+          buildAnalysis,
+          true,
+        ),
+      ).not.toContain("rl");
     });
 
     it("includes Ghal Maraz in upgrades filter for Celestant-Prime", () => {
       const build = emptyBuild();
       build.character = "cph";
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrderAos,
-        "upgrades",
-        "",
-        readiness,
-        true,
-      );
-      expect(filtered).toContain("gm");
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrderAos,
+          "upgrades",
+          "",
+          computeBuildAnalysis(build),
+          true,
+        ),
+      ).toContain("gm");
     });
 
     it("includes Uskavar in upgrades filter for Lord-Commander Bastian Carthalos", () => {
       const build = emptyBuild();
       build.character = "lcb";
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrderAos,
-        "upgrades",
-        "",
-        readiness,
-        true,
-      );
-      expect(filtered).toContain("us");
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrderAos,
+          "upgrades",
+          "",
+          computeBuildAnalysis(build),
+          true,
+        ),
+      ).toContain("us");
     });
 
     it("includes Long-Fusil in upgrades filter for Major Docheval", () => {
       const build = emptyBuild();
       build.character = "mdc";
-      const readiness = computeBuildAnalysis(build);
-      const filtered = filterItemsByCategory(
-        allWeaponsOrderAos,
-        "upgrades",
-        "",
-        readiness,
-        true,
-      );
-      expect(filtered).toContain("lf");
+      expect(
+        filterItemsByCategory(
+          allWeaponsOrderAos,
+          "upgrades",
+          "",
+          computeBuildAnalysis(build),
+          true,
+        ),
+      ).toContain("lf");
     });
   });
 });

@@ -1286,7 +1286,7 @@ div.tile {
     6 stretch / 6 stretch;
 }
 
-.tile[data-state="job-done"]::after {
+.tile[data-selected="upgrade"]::after {
   --linear-gradient: transparent;
   content: "";
   position: absolute;
@@ -1303,7 +1303,7 @@ div.tile {
   animation: gift-gradient-rotate 4s linear infinite;
 }
 
-.tile[data-state="job-done"][data-type="evolution"]::after {
+.tile[data-selected="upgrade"][data-upgrade-type="evolution"]::after {
   --linear-gradient: linear-gradient(
     var(--gift-gradient-angle),
     #e18923 0%,
@@ -1312,7 +1312,7 @@ div.tile {
   );
 }
 
-.tile[data-state="job-done"][data-type="gift"]::after {
+.tile[data-selected="upgrade"][data-upgrade-type="gift"]::after {
   --linear-gradient: linear-gradient(
     var(--gift-gradient-angle),
     #5382cb 0%,
@@ -1335,17 +1335,17 @@ div.tile {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile[data-state="job-done"]::after {
+  .tile[data-selected="upgrade"]::after {
     animation: none;
   }
 }
 
-.tile[data-state="selectable"] {
+button.tile[data-selected="no"] {
   --t-bg: #171a17;
   --t-bd: transparent;
 }
 
-.tile[data-state="selectable"]::after {
+button.tile[data-selected="no"]::after {
   content: "";
   position: absolute;
   inset: -2px;
@@ -1356,16 +1356,24 @@ div.tile {
   background: url("../frame40k-rest.webp") center / 100% 100% no-repeat;
 }
 
-.tile[data-state="auto"],
-.tile[data-state="stage"] {
+[data-hinted="false"] {
+  outline: 1px solid red;
+}
+
+[data-hinted="true"] {
+  outline: 1px solid lime;
+}
+
+.tile[data-selected="char"],
+.tile[data-selected="stage"] {
   --t-bg: #171a17;
   --t-bd: transparent;
   --t-glow: 0 0 10px rgba(251, 191, 36, 0.25);
   --t-filter: brightness(1.1);
 }
 
-.tile[data-state="auto"]::after,
-.tile[data-state="stage"]::after {
+.tile[data-selected="char"]::after,
+.tile[data-selected="stage"]::after {
   content: "";
   position: absolute;
   inset: -2px;
@@ -1428,7 +1436,7 @@ div.tile {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-.tile[data-state="job-done"] {
+.tile[data-selected="upgrade"] {
   --t-bg: #171a17;
   --t-bd: transparent;
   --t-inset: #15803d;
@@ -1497,7 +1505,7 @@ div.tile {
   }
 }
 
-.tile[data-evo-ready="true"]:not([data-state="job-done"]) {
+.tile[data-evo-ready="true"]:not([data-selected="upgrade"]) {
   --t-filter: brightness(1.15) drop-shadow(0 0 4px rgba(250, 204, 21, 0.9));
 }
 
@@ -1515,7 +1523,7 @@ div.tile {
     transform 0.15s;
 }
 
-.tile[data-state="job-done"] .tile-sprite {
+.tile[data-selected="upgrade"] .tile-sprite {
   transform: scale(1.05);
 }
 

@@ -75,15 +75,15 @@ import computeBuildAnalysis, {
  * @property {string} importError Validation error for the import field.
  */
 
-/** Readiness data consumed by the app renderer and grid tiles. */
+/** Build Analysis data consumed by the app renderer and grid tiles. */
 /**
  * @typedef {Object} AppBuildAnalysis
- * @property {{manualActive: string[], charActive: string[], stageActive: string[], upgradedActive: string[], evolvedBases: string[], available: string[]}} items Active item IDs grouped by source and status.
- * @property {string[]} upgradeableWeapons Active weapons missing a required passive.
+ * @property {{manualActive: Set<string>, charActive: Set<string>, stageActive: Set<string>, upgradedActive: Set<string>, evolvedBases: Set<string>, available: Set<string>}} items Active item IDs grouped by source and status.
+ * @property {Set<string>} upgradeableWeapons Active weapons missing a required passive.
  * @property {number} weaponsUsed Number of occupied weapon slots.
  * @property {number} passivesUsed Number of occupied passive slots.
- * @property {{covered: string[], missing: string[]}} bane Bane weapon coverage for selected stage endbosses.
- * @property {string[]} upgradesReadyForWeapons Equipped passive IDs with no matching active weapon.
+ * @property {{covered: Set<string>, missing: Set<string>}} bane Bane weapon coverage for selected stage endbosses.
+ * @property {Set<string>} upgradesReadyForWeapons Equipped passive IDs with no matching active weapon.
  */
 
 /** Recipe fields used by the synergy row renderer. */
@@ -193,7 +193,7 @@ const currentBuild = () => state.builds[state.universe];
 const updateBuild = (patch) =>
   Object.assign(state.builds[state.universe], patch);
 
-// Global readiness report — updated on each render via computeDerived()
+// Global build analysis — updated on each render via computeDerived()
 /** @type {AppBuildAnalysis|null} */
 let buildAnalysis = null;
 
@@ -249,7 +249,7 @@ const copyShareUrl = async (url) => {
 /* ==========================================================================
   4. DERIVED STATE COMPUTATION
   ========================================================================== */
-/** Recompute the readiness model for the active build. @returns {void} */
+/** Recompute the build analysis model for the active build. @returns {void} */
 const computeDerived = () => {
   buildAnalysis = computeBuildAnalysis(currentBuild());
 };
@@ -265,52 +265,35 @@ let tileIndex = new Map();
 let lastUniverseRendered = null;
 
 /**
- *  @param {InspectorItem} t Fully composed grid tile.
+ *  @param {TileData} t Fully composed grid tile.
  *  @returns {string} Tile HTML.
  */
-const renderTile = (t) => {
-  const tileElement = t.clickable ? "button" : "div";
-  const actionAttr = t.clickable
-    ? `type="button" data-action="${t.kind === "passive" ? "toggle-passive" : "toggle-weapon"}" data-name="${esc(t.name)}"`
+const renderCell = ({
+  id,
+  selected,
+  toggleable,
+  hinted,
+  surpassed,
+  upgradeType,
+  isSealed,
+}) => {
+  const tileElement = toggleable ? "button" : "div";
+  const actionAttr = toggleable
+    ? `type="button" data-action="toggle" data-name="${id}"`
     : `aria-disabled="true"`;
   const tileData = {
-    tileId: esc(t.id),
-    state: t.state,
-    brackets: t.brackets ? "true" : "false",
-    type: t.isGift ? "gift" : t.isEvolved ? "evolution" : t.kind,
+    id,
+    selected,
+    hinted,
+    surpassed,
   };
-  if (t.evoReady) tileData.evoReady = "true";
-  if (t.full) tileData.full = "true";
+  if (upgradeType) tileData.upgradeType = upgradeType;
 
   return (
-    `<${tileElement} class="tile" ${Utils.toDataAttributes(tileData)} ${actionAttr} title="${esc(`${Utils.resolveName(t.name)} — ${t.detail}`)}">` +
-    (t.waxSeal ? "seal" : "") +
-    `<div class="tile-sprite">${spriteHtml(t.name)}</div>` +
-    (t.evoLock ? `<span class="evo-lock">${svg("lock", 10)}</span>` : "") +
+    `<${tileElement} class="tile" ${Utils.toDataAttributes(tileData)} ${actionAttr} title="${esc(`${Utils.resolveName(id)} — ${Utils.getDescription(id)}`)}">` +
+    `<div class="tile-sprite">${spriteHtml(id)}</div>` +
     `</${tileElement}>`
   );
-};
-
-/**
- * Render a grid cell from its item ID and current readiness model.
- * @param {"weapon"|"passive"} type Item category.
- * @param {string} id Item short ID.
- * @param {AppBuildAnalysis} ctx Current build readiness.
- * @returns {string|null} Cell markup, or null when the item cannot be resolved.
- */
-const renderCell = (type, id, ctx) => {
-  const item = type === "weapon" ? WEAPONS[id] : PASSIVES[id];
-  const derived = deriveItemTileData(type, id, ctx);
-  if (!item || !derived) return null;
-
-  const tile = { ...derived };
-  tile.id = `${type === "weapon" ? "w" : "p"}:${id}`;
-  tile.name = id;
-  tile.detail =
-    item.description || (type === "weapon" ? "Weapon" : "Passive ability");
-  tileIndex.set(tile.id, tile);
-
-  return renderTile(tile);
 };
 
 /** @param {InspectorItem|null} item Inspected item, or null for the empty state. @returns {string} Inspector HTML. */
@@ -389,7 +372,7 @@ const render = () => {
   );
   const matrix = deriveSynergyMatrixData({
     build,
-    readiness: buildAnalysis,
+    buildAnalysis,
     universe: state.universe,
   });
   const { complete, missingPassive, missingWeapon } = matrix;
@@ -459,7 +442,7 @@ const render = () => {
   }
 
   const charCallout = document.getElementById("char-callout");
-  const calloutIcons = buildAnalysis.items.charActive.map((wId) =>
+  const calloutIcons = [...buildAnalysis.items.charActive].map((wId) =>
     spriteHtml(wId),
   );
   charCallout.innerHTML = selectedCharacter
@@ -603,8 +586,6 @@ const render = () => {
   const filter = state.gridFilter;
   tileIndex = new Map();
 
-  // readiness is already a global updated by computeDerived()
-
   const filteredWeapons = filterItemsByCategory(
     allWeaponsOrder,
     filter,
@@ -622,15 +603,6 @@ const render = () => {
 
   const weaponsAtCap = buildAnalysis.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS;
   const passivesAtCap = buildAnalysis.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
-
-  const passiveHtml = [];
-
-  for (const pName of filteredPassives) {
-    const html = renderCell("passive", pName, buildAnalysis);
-    if (html) {
-      passiveHtml.push(html);
-    }
-  }
 
   if (state.inspected)
     state.inspected = tileIndex.get(state.inspected.id) || null;
@@ -663,7 +635,7 @@ const render = () => {
       ? `<div class="grid-empty">No sealed weapons — weapon slots are not yet full.</div>`
       : `<div class="grid-empty">No weapon or evolution tiles match the current filter.</div>`;
   document.getElementById("weapons-grid").innerHTML = filteredWeapons.length
-    ? `<div class="grid">${filteredWeapons.map((w) => renderCell("weapon", w, buildAnalysis)).join("")}</div>`
+    ? `<div class="grid">${filteredWeapons.map((w) => renderCell(deriveItemTileData("weapon", w, buildAnalysis))).join("")}</div>`
     : weaponsEmpty;
 
   const pExtras = bonusP.length ? `<span>+${bonusP.length} Stage</span>` : "";
@@ -677,8 +649,8 @@ const render = () => {
     filter === "sealed" && !passivesAtCap
       ? `<div class="grid-empty">No sealed passives — passive slots are not yet full.</div>`
       : `<div class="grid-empty">No passives match the current filter.</div>`;
-  document.getElementById("passives-grid").innerHTML = passiveHtml.length
-    ? `<div class="grid">${passiveHtml.join("")}</div>`
+  document.getElementById("passives-grid").innerHTML = filteredPassives.length
+    ? `<div class="grid">${filteredPassives.map((p) => renderCell(deriveItemTileData("passive", p, buildAnalysis))).join("")}</div>`
     : passivesEmpty;
 
   const modalEl = document.getElementById("modal");

@@ -1,5 +1,23 @@
 "use strict";
 
+if (!Set.prototype.some) {
+  Object.defineProperty(Set.prototype, "some", {
+    value(predicate, thisArg) {
+      if (typeof predicate !== "function") {
+        throw new TypeError(`${predicate} is not a function`);
+      }
+      for (const item of this) {
+        if (predicate.call(thisArg, item, item, this)) {
+          return true;
+        }
+      }
+      return false;
+    },
+    configurable: true,
+    writable: true,
+  });
+}
+
 /* ==========================================================================
    Core Logic Module — Pure functions for Warhammer Survivors Planner
    Data tables are imported from ./data.js
@@ -72,6 +90,8 @@ export const Utils = {
     BOSS_IDS[id] ||
     ENEMY_IDS[id] ||
     id,
+
+  getDescription: (id) => WEAPONS[id]?.description || PASSIVES[id]?.description,
 };
 
 /* ==========================================================================
@@ -84,7 +104,7 @@ export const Utils = {
 /** @typedef {(typeof CHARACTERS)[string]} Character */
 /** @typedef {(typeof STAGES)[string]} Stage */
 
-/** A selected weapon stored in a build, with the fields needed by readiness logic. */
+/** A selected weapon stored in a build, with the fields needed by build analysis logic. */
 /**
  * @typedef {Object} WeaponSelection
  * @property {string} name - Weapon short ID.
@@ -130,19 +150,19 @@ export const Utils = {
 
 /** Item availability and evolution state for the current build. */
 /**
- * @typedef {Object} BuildReadinessReport
+ * @typedef {Object} BuildAnalysis
  * @property {Object} items - Grouped weapon and passive IDs by their current role.
- * @property {string[]} items.manualActive - IDs selected directly in the planner.
- * @property {string[]} items.charActive - IDs granted by the selected character.
- * @property {string[]} items.stageActive - IDs provided by the selected stage.
- * @property {string[]} items.upgradedActive - IDs represented by completed evolutions.
- * @property {string[]} items.evolvedBases - Base weapon IDs consumed by non-gift evolutions.
- * @property {string[]} items.available - IDs that may still be selected under slot limits.
- * @property {string[]} upgradeableWeapons - Active weapons missing a required passive.
+ * @property {Set<string>} items.manualActive - IDs selected directly in the planner.
+ * @property {Set<string>} items.charActive - IDs granted by the selected character.
+ * @property {Set<string>} items.stageActive - IDs provided by the selected stage.
+ * @property {Set<string>} items.upgradedActive - IDs represented by completed evolutions.
+ * @property {Set<string>} items.evolvedBases - Base weapon IDs consumed by non-gift evolutions.
+ * @property {Set<string>} items.available - IDs that may still be selected under slot limits.
+ * @property {Set<string>} upgradeableWeapons - Active weapons missing a required passive.
  * @property {number} weaponsUsed - Number of occupied weapon slots.
  * @property {number} passivesUsed - Number of occupied passive slots.
- * @property {{covered: string[], missing: string[]}} bane - Bane weapon coverage for the selected stage's endbosses.
- * @property {string[]} upgradesReadyForWeapons - Equipped passive IDs with no matching active weapon.
+ * @property {{covered: Set<string>, missing: Set<string>}} bane - Bane weapon coverage for the selected stage's endbosses.
+ * @property {Set<string>} upgradesReadyForWeapons - Equipped passive IDs with no matching active weapon.
  */
 
 /** A bane-weapon row for a selected stage. */
@@ -455,35 +475,35 @@ export const computeMapSelection = (build, mapKey) => {
  * @param {"weapon"|"passive"} type Item category.
  * @param {string} id Item short ID.
  * @param {Build} build Current build state.
- * @param {BuildReadinessReport} readiness Derived slot and availability state.
+ * @param {BuildAnalysis} buildAnalysis Derived slot and availability state.
  * @returns {ToggleAvailability} Whether the change is permitted and the action to apply.
  */
-export const canToggleItem = (type, id, build, readiness) => {
+export const canToggleItem = (type, id, build, buildAnalysis) => {
   // type: "weapon" or "passive"
-  // For weapons, uses WEAPONS and readiness.items/weaponsUsed
-  // For passives, uses readiness.items/passivesUsed
+  // For weapons, uses WEAPONS and buildAnalysis.items/weaponsUsed
+  // For passives, uses buildAnalysis.items/passivesUsed
   if (type === "weapon") {
     const weapon = WEAPONS[id];
     if (!weapon) return { canToggle: false, action: null };
     if (weapon.type === "grant" || weapon.type === "grant_evolved")
       return { canToggle: false, action: null };
     if (
-      readiness.items.charActive.includes(id) ||
-      readiness.items.stageActive.includes(id)
+      buildAnalysis.items.charActive.has(id) ||
+      buildAnalysis.items.stageActive.has(id)
     )
       return { canToggle: false, action: null };
     const exists = (build.weapons || []).some((w) => w.name === id);
     if (exists) return { canToggle: true, action: "remove" };
-    if (readiness.weaponsUsed < CONFIG.SLOTS.MAX_WEAPONS)
+    if (buildAnalysis.weaponsUsed < CONFIG.SLOTS.MAX_WEAPONS)
       return { canToggle: true, action: "add" };
     return { canToggle: false, action: null };
   } else {
     if (!id) return { canToggle: false, action: null };
-    if (readiness.items.stageActive.includes(id))
+    if (buildAnalysis.items.stageActive.has(id))
       return { canToggle: false, action: null };
     if ((build.passives || []).includes(id))
       return { canToggle: true, action: "remove" };
-    if (readiness.passivesUsed < CONFIG.SLOTS.MAX_PASSIVES)
+    if (buildAnalysis.passivesUsed < CONFIG.SLOTS.MAX_PASSIVES)
       return { canToggle: true, action: "add" };
     return { canToggle: false, action: null };
   }
@@ -494,11 +514,11 @@ export const canToggleItem = (type, id, build, readiness) => {
  * @param {"weapon"|"passive"} type Item category.
  * @param {string} id Item short ID.
  * @param {Build} build Current build state.
- * @param {BuildReadinessReport} readiness Derived slot and availability state.
+ * @param {BuildAnalysis} buildAnalysis Derived slot and availability state.
  * @returns {BuildPatch|null} Fields to merge into the build, or null when the change is unavailable.
  */
-export const computeToggleItemPatch = (type, id, build, readiness) => {
-  const { canToggle, action } = canToggleItem(type, id, build, readiness);
+export const computeToggleItemPatch = (type, id, build, buildAnalysis) => {
+  const { canToggle, action } = canToggleItem(type, id, build, buildAnalysis);
   if (!canToggle) return null;
 
   if (type === "weapon") {
@@ -561,30 +581,30 @@ export const getFilteredChars = (universe, query, selectedCharKey) => {
 };
 
 /* ==========================================================================
-   6. BUILD READINESS REPORT
+   6. BUILD ANALYSIS
    ========================================================================== */
 
 /**
  * Compute item availability, occupied slots, completed evolutions, and bane coverage.
  * @param {Build} build - The current build state (character, map, weapons, passives, etc.)
- * @returns {BuildReadinessReport} Build readiness report
+ * @returns {BuildAnalysis} Build analysis
  */
 const computeBuildAnalysis = (build) => {
-  /** @type {BuildReadinessReport} */
+  /** @type {BuildAnalysis} */
   const state = {
     items: {
-      manualActive: [],
-      charActive: [],
-      stageActive: [],
-      upgradedActive: [],
-      evolvedBases: [],
-      available: [],
+      manualActive: new Set(),
+      charActive: new Set(),
+      stageActive: new Set(),
+      upgradedActive: new Set(),
+      evolvedBases: new Set(),
+      available: new Set(),
     },
     weaponsUsed: 0,
     passivesUsed: 0,
-    bane: { covered: [], missing: [] },
-    upgradeableWeapons: [],
-    upgradesReadyForWeapons: [],
+    bane: { covered: new Set(), missing: new Set() },
+    upgradeableWeapons: new Set(),
+    upgradesReadyForWeapons: new Set(),
   };
 
   const selectedCharacter = build.character
@@ -592,12 +612,12 @@ const computeBuildAnalysis = (build) => {
     : null;
   const selectedStage = build.map ? STAGES[build.map] || null : null;
 
-  state.items.stageActive = selectedStage
-    ? selectedStage.weapons.concat(selectedStage.passives)
-    : [];
-  state.items.charActive = selectedCharacter
-    ? [...selectedCharacter.weapons]
-    : [];
+  state.items.stageActive = new Set(
+    selectedStage ? selectedStage.weapons.concat(selectedStage.passives) : [],
+  );
+  state.items.charActive = new Set(
+    selectedCharacter ? selectedCharacter.weapons : [],
+  );
 
   const hasGrantEvoSlot =
     selectedCharacter &&
@@ -612,30 +632,31 @@ const computeBuildAnalysis = (build) => {
     selectedCharacter.weapons.some((w) => WEAPONS[w]?.type === "grant");
 
   if (hasGrantEvoSlot && build.grantEvo) {
-    state.items.charActive.push(build.grantEvo);
+    state.items.charActive.add(build.grantEvo);
   }
   if (
     hasGrantBaseSlot &&
     build.grantBase &&
-    !state.items.charActive.includes(build.grantBase)
+    !state.items.charActive.has(build.grantBase)
   ) {
-    state.items.charActive.push(build.grantBase);
+    state.items.charActive.add(build.grantBase);
   }
   // Normalize: build.weapons stores objects with .name, build.passives stores strings
   const manualWeaponIds = (build.weapons || []).map((w) =>
     typeof w === "string" ? w : w.name,
   );
   const manualPassiveIds = build.passives || [];
-  state.items.manualActive = manualWeaponIds.concat(manualPassiveIds);
+  state.items.manualActive = new Set(manualWeaponIds.concat(manualPassiveIds));
 
-  const allWeapons = state.items.manualActive
-    .concat(state.items.charActive, state.items.stageActive)
-    .filter((w) => WEAPONS[w] !== undefined);
-  const allPassives = state.items.manualActive
-    .concat(state.items.charActive, state.items.stageActive)
-    .filter((p) => PASSIVES[p] !== undefined);
+  const allItems = new Set([
+    ...state.items.manualActive,
+    ...state.items.charActive,
+    ...state.items.stageActive,
+  ]);
+  const allWeapons = new Set([...allItems].filter((w) => WEAPONS[w]));
+  const allPassives = new Set([...allItems].filter((p) => PASSIVES[p]));
 
-  const realManualWeaponCount = state.items.manualActive.reduce((l, w) => {
+  const realManualWeaponCount = [...state.items.manualActive].reduce((l, w) => {
     if (WEAPONS[w]?.flag === "gift") {
       throw new Error(`Unexpected "gift" weapon in manualActive: ${w}`);
     }
@@ -645,7 +666,7 @@ const computeBuildAnalysis = (build) => {
       ? l
       : l + 1;
   }, 0);
-  const realManualPassiveCount = state.items.manualActive.reduce(
+  const realManualPassiveCount = [...state.items.manualActive].reduce(
     (l, p) =>
       !PASSIVES[p] ||
       PASSIVES[p].type === "grant" ||
@@ -673,46 +694,37 @@ const computeBuildAnalysis = (build) => {
     const weapon = WEAPONS[w];
     if (weapon.passive === null) {
       if (weapon.type !== "grant" && weapon.evolution) {
-        state.items.upgradedActive.push(weapon.evolution);
-        if (
-          WEAPONS[weapon.evolution]?.type !== "gift" &&
-          !state.items.evolvedBases.includes(w)
-        ) {
-          state.items.evolvedBases.push(w);
+        state.items.upgradedActive.add(weapon.evolution);
+        if (WEAPONS[weapon.evolution]?.type !== "gift") {
+          state.items.evolvedBases.add(w);
         }
       }
     } else if (weapon.passive !== undefined) {
-      if (allPassives.includes(weapon.passive)) {
-        state.items.upgradedActive.push(weapon.evolution);
-        if (
-          WEAPONS[weapon.evolution]?.type !== "gift" &&
-          !state.items.evolvedBases.includes(w)
-        ) {
-          state.items.evolvedBases.push(w);
+      if (allPassives.has(weapon.passive)) {
+        state.items.upgradedActive.add(weapon.evolution);
+        if (WEAPONS[weapon.evolution]?.type !== "gift") {
+          state.items.evolvedBases.add(w);
         }
         // But what about second evolution?
         if (WEAPONS[weapon.evolution].passive !== undefined) {
-          if (allPassives.includes(WEAPONS[weapon.evolution].passive)) {
-            state.items.upgradedActive.push(
-              WEAPONS[weapon.evolution].evolution,
-            );
+          if (allPassives.has(WEAPONS[weapon.evolution].passive)) {
+            state.items.upgradedActive.add(WEAPONS[weapon.evolution].evolution);
           } else {
-            state.upgradeableWeapons.push(weapon.evolution);
+            state.upgradeableWeapons.add(weapon.evolution);
           }
         }
       } else {
-        state.upgradeableWeapons.push(w);
+        state.upgradeableWeapons.add(w);
       }
     }
   }
 
   for (const p of allPassives) {
     if (
-      !allWeapons
-        .concat(state.items.upgradedActive)
-        .some((w) => WEAPONS[w]?.passive === p)
+      !allWeapons.some((w) => WEAPONS[w]?.passive === p) &&
+      !state.items.upgradedActive.some((w) => WEAPONS[w]?.passive === p)
     ) {
-      state.upgradesReadyForWeapons.push(p);
+      state.upgradesReadyForWeapons.add(p);
     }
   }
 
@@ -721,15 +733,15 @@ const computeBuildAnalysis = (build) => {
       ? selectedStage.endboss
       : [selectedStage.endboss];
     for (const boss of bosses) {
-      const found = state.items.upgradedActive.find(
+      const found = [...state.items.upgradedActive].find(
         (w) => WEAPONS[w]?.baneOf === boss,
       );
       if (found) {
-        state.bane.covered.push(found);
+        state.bane.covered.add(found);
       } else {
         for (const [wid, w] of Object.entries(WEAPONS)) {
           if (w.baneOf === boss) {
-            state.bane.missing.push(wid);
+            state.bane.missing.add(wid);
           }
         }
       }
@@ -743,14 +755,14 @@ const computeBuildAnalysis = (build) => {
  * Derive bane weapon rows for a stage, including manual selections and ready evolutions.
  * @param {Build} build Current build state.
  * @param {Stage|null} stage Selected stage, or null when no stage is selected.
- * @param {BuildReadinessReport} readiness Derived item readiness.
+ * @param {BuildAnalysis} buildAnalysis Derived item build analysis.
  * @param {Record<string, Weapon>} [weapons] Weapon lookup to use instead of the shared table.
  * @returns {BaneListEntry[]} Bane weapon rows for the stage's endbosses.
  */
 export const deriveBaneListData = (
   build,
   stage,
-  readiness,
+  buildAnalysis,
   weapons = WEAPONS,
 ) => {
   if (!stage || !stage.endboss) return [];
@@ -758,7 +770,7 @@ export const deriveBaneListData = (
   const activeWeaponIds = new Set(
     (build.weapons || []).map((weapon) => weapon.name),
   );
-  const upgradedActive = new Set(readiness.items.upgradedActive || []);
+  const upgradedActive = buildAnalysis.items.upgradedActive;
   const bosses = Array.isArray(stage.endboss) ? stage.endboss : [stage.endboss];
 
   return bosses.flatMap((boss) =>
@@ -774,135 +786,75 @@ export const deriveBaneListData = (
 
 export default computeBuildAnalysis;
 
+/** A tile augmented with display-only data used by the inspector and renderer. */
 /**
- * Derive grid display state for a weapon or passive.
+ * @typedef {Object} TileData
+ * @property {string} id item id
+ * @property {"manual"|"upgrade"|"char"|"stage"|"no"} selected - Whether the tile is selected, and why.
+ * @property {boolean} toggleable - Whether the tile should render as an interactive control.
+ * @property {boolean} hinted - Whether the tile is a recommended pick.
+ * @property {boolean} surpassed - Whether the tile is a selected weapon that was surpassed by an active evolution.
+ * @property {"gift"|"evolution"|null|undefined} upgradeType - Whether this weapon is a gift or evolution upgrade.
+ * @property {boolean} isSealed - Whether to display the sealed-item mark.
+ */
+/**
+ * Compute values for cell rendering
  * @param {"weapon"|"passive"} type Item category.
  * @param {string} id Item short ID.
- * @param {BuildReadinessReport} readiness Derived item readiness.
- * @param {Record<string, Weapon>} [weapons] Weapon lookup to use instead of the shared table.
- * @param {Record<string, Passive>} [passives] Passive lookup to use instead of the shared table.
- * @returns {ItemTileData|null} Tile state, or null if the ID is unknown.
+ * @param {BuildAnalysis} buildAnalysis Derived item build analysis.
+ * @returns {TileData|null} Tile state, or null if the ID is unknown.
  */
-export const deriveItemTileData = (
-  type,
-  id,
-  readiness,
-  weapons = WEAPONS,
-  passives = PASSIVES,
-) => {
+export const deriveItemTileData = (type, id, buildAnalysis) => {
   const item =
-    type === "weapon" ? weapons[id] : type === "passive" ? passives[id] : null;
+    type === "weapon" ? WEAPONS[id] : type === "passive" ? PASSIVES[id] : null;
   if (!item) return null;
 
-  const manual = new Set(readiness.items.manualActive || []);
-  const character = new Set(readiness.items.charActive || []);
-  const stage = new Set(readiness.items.stageActive || []);
-  const upgraded = new Set(readiness.items.upgradedActive || []);
-  const active = new Set([...manual, ...character, ...stage, ...upgraded]);
-  const evolvedBases = new Set(readiness.items.evolvedBases || []);
-  const upgradeable = new Set(readiness.upgradeableWeapons || []);
-  const upgradesReady = new Set(readiness.upgradesReadyForWeapons || []);
-  const atCap =
-    type === "weapon"
-      ? readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
-      : readiness.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
+  const selected = (({ id, buildAnalysis }) => {
+    switch (true) {
+      case buildAnalysis.items.upgradedActive.has(id):
+        return "upgrade";
+      case buildAnalysis.items.charActive.has(id):
+        return "char";
+      case buildAnalysis.items.stageActive.has(id):
+        return "stage";
+      case buildAnalysis.items.manualActive.has(id):
+        return "manual";
+      default:
+        return "no";
+    }
+  })({ id, buildAnalysis });
 
-  const tile = {
-    kind:
-      type === "weapon" && ["evol", "gift", "grant_evolved"].includes(item.type)
-        ? "evolution"
-        : type,
-    state: CONFIG.TILE_STATES.SELECTABLE,
-    waxSeal: false,
-    evoLock: false,
-    evoReady: false,
-    full: false,
-    brackets: true,
-    disabled: false,
-    isGift: type === "weapon" && item.type === "gift",
-    isEvolved: type === "weapon" && item.type === "evol",
+  return {
+    id,
+    selected,
+    toggleable:
+      ["no", "manual"].includes(selected) &&
+      (type === "passive" || item.type === "base"),
+    hinted:
+      buildAnalysis.upgradesReadyForWeapons.has(item.passive) ||
+      buildAnalysis.upgradeableWeapons.some(
+        (w) => WEAPONS[w]?.passive === id && true,
+      ),
+    surpassed:
+      selected !== "no" &&
+      WEAPONS[item?.evolution]?.type === "evol" &&
+      buildAnalysis.items.upgradedActive.has(item?.evolution) &&
+      !buildAnalysis.items.charActive.has(item?.evolution),
+    upgradeType:
+      item.type === "gift" ? "gift" : item.type === "evol" ? "evolution" : null,
+    isSealed:
+      selected === "no" &&
+      (type === "weapon"
+        ? buildAnalysis.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
+        : buildAnalysis.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES),
   };
-
-  if (type === "weapon") {
-    const isEvolved = ["evol", "gift", "grant_evolved"].includes(item.type);
-
-    if (isEvolved) {
-      if (upgraded.has(id)) {
-        tile.state = CONFIG.TILE_STATES.JOB_DONE;
-        tile.evoReady = true;
-      } else if (character.has(id)) {
-        tile.state = CONFIG.TILE_STATES.AUTO;
-        tile.evoReady = true;
-      } else if (upgradeable.has(id)) {
-        tile.state = CONFIG.TILE_STATES.UPGRADE_ME;
-      } else {
-        tile.state = CONFIG.TILE_STATES.DISABLED;
-        tile.evoLock = true;
-        tile.brackets = false;
-      }
-    } else if (evolvedBases.has(id)) {
-      tile.state = CONFIG.TILE_STATES.EVOLVED;
-      tile.evoReady = true;
-      tile.disabled = !manual.has(id) || character.has(id) || stage.has(id);
-    } else if (character.has(id)) {
-      tile.state = CONFIG.TILE_STATES.AUTO;
-      tile.disabled = true;
-    } else if (stage.has(id)) {
-      tile.state = CONFIG.TILE_STATES.STAGE;
-      tile.brackets = false;
-      tile.disabled = true;
-    } else if (manual.has(id)) {
-      tile.state = CONFIG.TILE_STATES.SELECTED;
-      if (item.passive) {
-        if (upgraded.has(item.evolution)) {
-          tile.evoReady = true;
-        }
-      }
-    } else if (atCap) {
-      tile.state = CONFIG.TILE_STATES.SEALED;
-      tile.waxSeal = true;
-      tile.full = true;
-    } else if (item.passive && upgradesReady.has(item.passive)) {
-      tile.state = CONFIG.TILE_STATES.SYNERGY;
-    }
-  } else {
-    if (character.has(id)) {
-      tile.state = CONFIG.TILE_STATES.AUTO;
-      tile.disabled = true;
-    } else if (stage.has(id)) {
-      tile.state = CONFIG.TILE_STATES.STAGE;
-      tile.brackets = false;
-      tile.disabled = true;
-    } else if (manual.has(id)) {
-      tile.state = CONFIG.TILE_STATES.SELECTED;
-      if (![...upgradeable].some((weapon) => weapons[weapon]?.passive === id)) {
-        tile.evoReady = true;
-      }
-    } else if (atCap) {
-      tile.state = CONFIG.TILE_STATES.SEALED;
-      tile.waxSeal = true;
-      tile.full = true;
-    } else if (
-      [...upgradeable].some(
-        (weapon) =>
-          weapons[weapon]?.passive === id &&
-          !active.has(weapons[weapon]?.evolution),
-      )
-    ) {
-      tile.state = CONFIG.TILE_STATES.SYNERGY;
-    }
-  }
-
-  tile.clickable = tile.kind !== "evolution" && !tile.disabled;
-
-  return tile;
 };
 
 /**
  * Derive complete and partial evolution recipes for the synergy matrix.
  * @param {Object} options Inputs used to derive the matrix.
  * @param {Build} [options.build] Current build state, when available.
- * @param {BuildReadinessReport} options.readiness Derived item readiness.
+ * @param {BuildAnalysis} options.buildAnalysis Derived build analysis.
  * @param {UniverseKey} [options.universe] Universe used to filter candidate weapons.
  * @param {Record<string, Weapon>} [options.weapons] Weapon lookup to use instead of the shared table.
  * @param {Record<string, Passive>} [options.passives] Passive lookup to use instead of the shared table.
@@ -910,7 +862,7 @@ export const deriveItemTileData = (
  */
 export const deriveSynergyMatrixData = ({
   build,
-  readiness,
+  buildAnalysis,
   universe,
   weapons = WEAPONS,
   passives = PASSIVES,
@@ -921,12 +873,12 @@ export const deriveSynergyMatrixData = ({
     ),
   );
   const manualPassives = new Set(build?.passives || []);
-  const charActive = new Set(readiness.items?.charActive || []);
+  const charActive = buildAnalysis.items.charActive;
   const activeItems = [
-    ...(readiness.items?.manualActive || []),
+    ...buildAnalysis.items.manualActive,
     ...charActive,
-    ...(readiness.items?.stageActive || []),
-    ...(readiness.items?.upgradedActive || []),
+    ...buildAnalysis.items.stageActive,
+    ...buildAnalysis.items.upgradedActive,
   ];
   const active = new Set(activeItems);
   for (const id of manualWeapons) active.add(id);
@@ -972,7 +924,7 @@ export const deriveSynergyMatrixData = ({
     },
     canAdd,
   });
-  const completeTargets = new Set(readiness.items?.upgradedActive || []);
+  const completeTargets = new Set(buildAnalysis.items.upgradedActive);
   for (const id of active) {
     if (["evol", "gift"].includes(weapons[id]?.type) && !charActive.has(id))
       completeTargets.add(id);
@@ -980,45 +932,44 @@ export const deriveSynergyMatrixData = ({
   const complete = [...completeTargets]
     .flatMap((evolution) => parentsByEvolution.get(evolution) || [])
     .map((recipe) => makeRecipe(recipe, []));
-  const missingPassive = [
-    ...new Set(readiness.upgradeableWeapons || []),
-  ].flatMap((weapon) => {
-    const data = weapons[weapon];
-    if (
-      !data?.passive ||
-      !passives[data.passive] ||
-      !data.evolution ||
-      active.has(data.evolution)
-    )
-      return [];
-    return [
-      makeRecipe(
-        { weapon, passive: data.passive, evolution: data.evolution },
-        ["passive"],
-        readiness.passivesUsed < CONFIG.SLOTS.MAX_PASSIVES,
-      ),
-    ];
-  });
-  const missingWeapon = [
-    ...new Set(readiness.upgradesReadyForWeapons || []),
-  ].flatMap((passive) =>
-    Object.entries(weapons)
-      .filter(
-        ([, data]) =>
-          passives[passive] &&
-          data.passive === passive &&
-          data.evolution &&
-          (!universe ||
-            data.universe === universe ||
-            data.universe === "shared"),
+  const missingPassive = [...buildAnalysis.upgradeableWeapons].flatMap(
+    (weapon) => {
+      const data = weapons[weapon];
+      if (
+        !data?.passive ||
+        !passives[data.passive] ||
+        !data.evolution ||
+        active.has(data.evolution)
       )
-      .map(([weapon, data]) =>
+        return [];
+      return [
         makeRecipe(
-          { weapon, passive, evolution: data.evolution },
-          ["weapon"],
-          readiness.weaponsUsed < CONFIG.SLOTS.MAX_WEAPONS,
+          { weapon, passive: data.passive, evolution: data.evolution },
+          ["passive"],
+          buildAnalysis.passivesUsed < CONFIG.SLOTS.MAX_PASSIVES,
         ),
-      ),
+      ];
+    },
+  );
+  const missingWeapon = [...buildAnalysis.upgradesReadyForWeapons].flatMap(
+    (passive) =>
+      Object.entries(weapons)
+        .filter(
+          ([, data]) =>
+            passives[passive] &&
+            data.passive === passive &&
+            data.evolution &&
+            (!universe ||
+              data.universe === universe ||
+              data.universe === "shared"),
+        )
+        .map(([weapon, data]) =>
+          makeRecipe(
+            { weapon, passive, evolution: data.evolution },
+            ["weapon"],
+            buildAnalysis.weaponsUsed < CONFIG.SLOTS.MAX_WEAPONS,
+          ),
+        ),
   );
 
   return { complete, missingPassive, missingWeapon };
@@ -1030,12 +981,12 @@ export const deriveSynergyMatrixData = ({
 
 /**
  * Filters a list of weapon or passive IDs based on category filter and search query.
- * Pure function — takes readiness data and returns filtered IDs.
+ * Pure function — takes buildAnalysis data and returns filtered IDs.
  *
  * @param {string[]} ids - The full list of item IDs to filter (e.g., allWeaponsOrder or passives list)
  * @param {"all"|"base"|"upgrades"|"sealed"} filter - The active filter tab.
  * @param {string} searchQuery - Lowercased search query string (can be empty).
- * @param {BuildReadinessReport} readiness - The build readiness report
+ * @param {BuildAnalysis} buildAnalysis - The build analysis report
  * @param {boolean} isWeapon - True if filtering weapons, false if filtering passives
  * @returns {string[]} Filtered list of item IDs
  */
@@ -1043,13 +994,14 @@ export const filterItemsByCategory = (
   ids,
   filter,
   searchQuery,
-  readiness,
+  buildAnalysis,
   isWeapon,
 ) => {
-  const allActiveItems = readiness.items.manualActive.concat(
-    readiness.items.charActive,
-    readiness.items.stageActive,
-  );
+  const allActiveItems = new Set([
+    ...buildAnalysis.items.manualActive,
+    ...buildAnalysis.items.charActive,
+    ...buildAnalysis.items.stageActive,
+  ]);
 
   // Passives used to upgrade weapons
   const upgradePassives = new Set();
@@ -1058,15 +1010,15 @@ export const filterItemsByCategory = (
       upgradePassives.add(WEAPONS[w].passive);
     }
   }
-  for (const w of readiness.items.upgradedActive) {
+  for (const w of buildAnalysis.items.upgradedActive) {
     if (WEAPONS[w]?.passive) {
       upgradePassives.add(WEAPONS[w].passive);
     }
   }
 
   const atCap = isWeapon
-    ? readiness.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
-    : readiness.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
+    ? buildAnalysis.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
+    : buildAnalysis.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
 
   const filtered = [];
   for (const id of ids) {
@@ -1086,7 +1038,7 @@ export const filterItemsByCategory = (
       const isEvolved = ["evol", "gift", "grant_evolved"].includes(w.type);
       const isGrant = w.type === "grant";
       const isGrantEvo = w.type === "grant_evolved";
-      const isActive = allActiveItems.includes(id);
+      const isActive = allActiveItems.has(id);
 
       if (filter === "base" && (isEvolved || isGrantEvo)) continue;
       if (filter === "upgrades" && !(isEvolved || isGrantEvo)) continue;
@@ -1098,7 +1050,7 @@ export const filterItemsByCategory = (
     } else {
       const p = PASSIVES[id];
       if (!p) continue;
-      const isActive = allActiveItems.includes(id);
+      const isActive = allActiveItems.has(id);
       const isUpgradePassive = upgradePassives.has(id);
 
       if (filter === "base" && isUpgradePassive) continue;

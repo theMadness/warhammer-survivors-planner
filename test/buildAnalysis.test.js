@@ -1,29 +1,30 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import computeBuildAnalysis, {
+  CHARACTERS,
   deriveBaneListData,
   emptyBuild,
-  CHARACTERS,
 } from "../js/core.js";
 
-describe("computeBuildReadiness", () => {
+describe("computeBuildAnalysis", () => {
   /* === Empty build === */
 
   describe("empty build", () => {
-    it("returns empty arrays and zero slot counts", () => {
+    it("returns empty sets and zero slot counts", () => {
       const build = emptyBuild();
       const report = computeBuildAnalysis(build);
 
-      expect(report.items.manualActive).toEqual([]);
-      expect(report.items.charActive).toEqual([]);
-      expect(report.items.stageActive).toEqual([]);
-      expect(report.items.upgradedActive).toEqual([]);
-      expect(report.items.available).toEqual([]);
+      expect(report.items.manualActive).toEqual(new Set());
+      expect(report.items.charActive).toEqual(new Set());
+      expect(report.items.stageActive).toEqual(new Set());
+      expect(report.items.upgradedActive).toEqual(new Set());
+      expect(report.items.evolvedBases).toEqual(new Set());
+      expect(report.items.available).toEqual(new Set());
       expect(report.weaponsUsed).toBe(0);
       expect(report.passivesUsed).toBe(0);
-      expect(report.bane.covered).toEqual([]);
-      expect(report.bane.missing).toEqual([]);
-      expect(report.upgradeableWeapons).toEqual([]);
-      expect(report.upgradesReadyForWeapons).toEqual([]);
+      expect(report.bane.covered).toEqual(new Set());
+      expect(report.bane.missing).toEqual(new Set());
+      expect(report.upgradeableWeapons).toEqual(new Set());
+      expect(report.upgradesReadyForWeapons).toEqual(new Set());
     });
   });
 
@@ -34,9 +35,8 @@ describe("computeBuildReadiness", () => {
       // Malum Caedo starts with Chainsword (cs)
       const build = emptyBuild();
       build.character = "mc";
-      const report = computeBuildAnalysis(build);
 
-      expect(report.items.charActive).toContain("cs");
+      expect(computeBuildAnalysis(build).items.charActive).toContain("cs");
     });
 
     it("includes two locked weapons for alt characters", () => {
@@ -54,9 +54,8 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "tda";
       build.grantBase = "at";
-      const report = computeBuildAnalysis(build);
 
-      expect(report.items.charActive).toContain("at");
+      expect(computeBuildAnalysis(build).items.charActive).toContain("at");
     });
 
     it("includes grant weapon for Exotic character (AoS)", () => {
@@ -64,9 +63,8 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "lmb";
       build.grantBase = "ex";
-      const report = computeBuildAnalysis(build);
 
-      expect(report.items.charActive).toContain("ex");
+      expect(computeBuildAnalysis(build).items.charActive).toContain("ex");
     });
 
     it("includes Reliquary for Balphamus Vaulk", () => {
@@ -74,9 +72,8 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "bva";
       build.grantEvo = "rl";
-      const report = computeBuildAnalysis(build);
 
-      expect(report.items.charActive).toContain("rl");
+      expect(computeBuildAnalysis(build).items.charActive).toContain("rl");
     });
   });
 
@@ -98,9 +95,8 @@ describe("computeBuildReadiness", () => {
       // Perils of the Warp has no bonus weapons or passives
       const build = emptyBuild();
       build.map = "ptw";
-      const report = computeBuildAnalysis(build);
 
-      expect(report.items.stageActive).toEqual([]);
+      expect(computeBuildAnalysis(build).items.stageActive).toEqual(new Set());
     });
   });
 
@@ -117,6 +113,19 @@ describe("computeBuildReadiness", () => {
       expect(report.items.manualActive).toContain("lg");
       expect(report.items.manualActive).toContain("tm");
       expect(report.items.manualActive).toContain("gn");
+    });
+
+    it("returns unique active and evolution IDs", () => {
+      const build = emptyBuild();
+      build.weapons = ["cs", "cs"];
+      build.passives = ["tm", "tm"];
+      const report = computeBuildAnalysis(build);
+
+      expect(report.items.manualActive).toEqual(new Set(["cs", "tm"]));
+      expect(report.items.upgradedActive).toEqual(new Set(["ec"]));
+      expect(report.items.evolvedBases).toEqual(new Set(["cs"]));
+      expect(report.weaponsUsed).toBe(1);
+      expect(report.passivesUsed).toBe(1);
     });
   });
 
@@ -170,17 +179,16 @@ describe("computeBuildReadiness", () => {
     });
   });
 
-  /* === Evolution readiness === */
+  /* === Evolution build analysis === */
 
-  describe("evolution readiness", () => {
+  describe("evolution build analysis", () => {
     it("marks weapon as upgradedActive when base and passive are both active", () => {
       // Chainsword (cs) + Tape Measure (tm) -> Eviscerator Chainsword (ec)
       const build = emptyBuild();
       build.weapons = ["cs"];
       build.passives = ["tm"];
-      const report = computeBuildAnalysis(build);
 
-      expect(report.items.upgradedActive).toContain("ec");
+      expect(computeBuildAnalysis(build).items.upgradedActive).toContain("ec");
     });
 
     it("marks weapon as upgradeable when base active but passive missing", () => {
@@ -210,9 +218,8 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "mc";
       build.passives = ["tm"];
-      const report = computeBuildAnalysis(build);
 
-      expect(report.items.upgradedActive).toContain("ec");
+      expect(computeBuildAnalysis(build).items.upgradedActive).toContain("ec");
     });
 
     it("handles stage-bonus weapon evolution", () => {
@@ -220,9 +227,8 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.map = "ib";
       build.passives = ["hg"];
-      const report = computeBuildAnalysis(build);
 
-      expect(report.items.upgradedActive).toContain("me");
+      expect(computeBuildAnalysis(build).items.upgradedActive).toContain("me");
     });
   });
 
@@ -259,9 +265,8 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "rox";
       build.passives = ["tk"];
-      const report = computeBuildAnalysis(build);
 
-      expect(report.upgradeableWeapons).toContain("us");
+      expect(computeBuildAnalysis(build).upgradeableWeapons).toContain("us");
     });
   });
 
@@ -301,8 +306,8 @@ describe("computeBuildReadiness", () => {
       build.passives = ["ca"];
       const report = computeBuildAnalysis(build);
 
-      expect(report.bane.covered).toEqual([]);
-      expect(report.bane.missing).toEqual([]);
+      expect(report.bane.covered).toEqual(new Set());
+      expect(report.bane.missing).toEqual(new Set());
     });
 
     it("handles Hobby Table with multiple bosses", () => {
@@ -330,7 +335,7 @@ describe("computeBuildReadiness", () => {
       expect(report.bane.covered).toContain("gu");
       expect(report.bane.covered).toContain("wm");
       expect(report.bane.covered).toContain("be");
-      expect(report.bane.missing).toEqual([]);
+      expect(report.bane.missing).toEqual(new Set());
     });
 
     it("handles AoS bane coverage", () => {
@@ -340,9 +345,8 @@ describe("computeBuildReadiness", () => {
       build.map = "gnw";
       build.weapons = ["fg2"];
       build.passives = ["kmr"];
-      const report = computeBuildAnalysis(build);
 
-      expect(report.bane.covered).toContain("zt");
+      expect(computeBuildAnalysis(build).bane.covered).toContain("zt");
     });
 
     it("handles AoS boss with no bane (Nagash)", () => {
@@ -353,8 +357,8 @@ describe("computeBuildReadiness", () => {
       build.passives = ["kmr"];
       const report = computeBuildAnalysis(build);
 
-      expect(report.bane.covered).toEqual([]);
-      expect(report.bane.missing).toEqual([]);
+      expect(report.bane.covered).toEqual(new Set());
+      expect(report.bane.missing).toEqual(new Set());
     });
   });
 
@@ -366,9 +370,10 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["lg"];
       build.passives = ["tm"];
-      const report = computeBuildAnalysis(build);
 
-      expect(report.upgradesReadyForWeapons).toContain("tm");
+      expect(computeBuildAnalysis(build).upgradesReadyForWeapons).toContain(
+        "tm",
+      );
     });
 
     it("does not list passive when matching weapon is active", () => {
@@ -376,9 +381,10 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["cs"];
       build.passives = ["tm"];
-      const report = computeBuildAnalysis(build);
 
-      expect(report.upgradesReadyForWeapons).not.toContain("tm");
+      expect(computeBuildAnalysis(build).upgradesReadyForWeapons).not.toContain(
+        "tm",
+      );
     });
 
     it("lists passive for multi-step evolution when ancestor is active", () => {
@@ -387,10 +393,11 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.character = "rox"; // starts with sw
       build.passives = ["tk", "np"];
-      const report = computeBuildAnalysis(build);
 
       // np matches us (evolution of sw), and sw is active via character
-      expect(report.upgradesReadyForWeapons).not.toContain("np");
+      expect(computeBuildAnalysis(build).upgradesReadyForWeapons).not.toContain(
+        "np",
+      );
     });
 
     it("lists passive for multi-step evolution when no matching weapon", () => {
@@ -398,9 +405,10 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = ["fg2"];
       build.passives = ["np"];
-      const report = computeBuildAnalysis(build);
 
-      expect(report.upgradesReadyForWeapons).toContain("np");
+      expect(computeBuildAnalysis(build).upgradesReadyForWeapons).toContain(
+        "np",
+      );
     });
 
     it("lists multiple unused passives", () => {
@@ -421,11 +429,12 @@ describe("computeBuildReadiness", () => {
       const build = emptyBuild();
       build.weapons = [];
       build.passives = ["wd"]; // White Dwarf — shared passive
-      const report = computeBuildAnalysis(build);
 
       // wd is used by se (Storm Eagle Rocket) and rg (Rope & Grapnel)
       // Since neither is active, wd should be in upgradesReadyForWeapons
-      expect(report.upgradesReadyForWeapons).toContain("wd");
+      expect(computeBuildAnalysis(build).upgradesReadyForWeapons).toContain(
+        "wd",
+      );
     });
   });
 
@@ -671,11 +680,14 @@ describe("deriveBaneListData", () => {
   };
 
   it("marks bane weapons selected when manually equipped or evolution-ready", () => {
-    const build = { weapons: [{ name: "manual" }] };
-    const stage = { endboss: ["boss-a", "boss-b"] };
-    const readiness = { items: { upgradedActive: ["ready"] } };
-
-    expect(deriveBaneListData(build, stage, readiness, weapons)).toEqual([
+    expect(
+      deriveBaneListData(
+        { weapons: [{ name: "manual" }] },
+        { endboss: ["boss-a", "boss-b"] },
+        { items: { upgradedActive: new Set(["ready"]) } },
+        weapons,
+      ),
+    ).toEqual([
       { weaponId: "manual", bossId: "boss-a", selected: true },
       { weaponId: "missing", bossId: "boss-a", selected: false },
       { weaponId: "ready", bossId: "boss-b", selected: true },
@@ -687,7 +699,7 @@ describe("deriveBaneListData", () => {
       deriveBaneListData(
         { weapons: [] },
         {},
-        { items: { upgradedActive: [] } },
+        { items: { upgradedActive: new Set() } },
         weapons,
       ),
     ).toEqual([]);

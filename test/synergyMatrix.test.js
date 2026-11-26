@@ -9,9 +9,11 @@ describe("deriveSynergyMatrixData", () => {
   it("includes character-granted weapons that are missing their passive", () => {
     const build = emptyBuild();
     build.character = "mc";
-    const readiness = computeBuildAnalysis(build);
 
-    const matrix = deriveSynergyMatrixData({ build, readiness });
+    const matrix = deriveSynergyMatrixData({
+      build,
+      buildAnalysis: computeBuildAnalysis(build),
+    });
 
     expect(matrix.missingPassive).toContainEqual(
       expect.objectContaining({
@@ -26,9 +28,11 @@ describe("deriveSynergyMatrixData", () => {
     const build = emptyBuild();
     build.map = "ib";
     build.passives = ["hg"];
-    const readiness = computeBuildAnalysis(build);
 
-    const matrix = deriveSynergyMatrixData({ build, readiness });
+    const matrix = deriveSynergyMatrixData({
+      build,
+      buildAnalysis: computeBuildAnalysis(build),
+    });
 
     expect(matrix.complete.map(({ evolution }) => evolution)).toContain("me");
   });
@@ -37,9 +41,11 @@ describe("deriveSynergyMatrixData", () => {
     const build = emptyBuild();
     build.character = "rox";
     build.passives = ["tk"];
-    const readiness = computeBuildAnalysis(build);
 
-    const matrix = deriveSynergyMatrixData({ build, readiness });
+    const matrix = deriveSynergyMatrixData({
+      build,
+      buildAnalysis: computeBuildAnalysis(build),
+    });
 
     expect(matrix.complete.map(({ evolution }) => evolution)).toContain("us");
     expect(matrix.missingPassive).toContainEqual(
@@ -55,11 +61,10 @@ describe("deriveSynergyMatrixData", () => {
     const build = emptyBuild();
     build.weapons = ["lg"];
     build.passives = ["tm"];
-    const readiness = computeBuildAnalysis(build);
 
     const matrix = deriveSynergyMatrixData({
       build,
-      readiness,
+      buildAnalysis: computeBuildAnalysis(build),
       universe: "40k",
     });
 
@@ -82,16 +87,16 @@ describe("deriveSynergyMatrixData", () => {
   it("limits selected-passive weapon suggestions to the active universe and shared weapons", () => {
     const build = emptyBuild();
     build.passives = ["wd"];
-    const readiness = computeBuildAnalysis(build);
+    const buildAnalysis = computeBuildAnalysis(build);
 
     const matrix40k = deriveSynergyMatrixData({
       build,
-      readiness,
+      buildAnalysis,
       universe: "40k",
     });
     const matrixAos = deriveSynergyMatrixData({
       build,
-      readiness,
+      buildAnalysis,
       universe: "aos",
     });
 
@@ -99,11 +104,17 @@ describe("deriveSynergyMatrixData", () => {
     expect(matrixAos.missingWeapon.map(({ weapon }) => weapon)).toEqual(["rg"]);
   });
 
-  it("deduplicates repeated readiness entries", () => {
+  it("accepts set-backed build analysis entries", () => {
     const matrix = deriveSynergyMatrixData({
-      readiness: {
-        items: { upgradedActive: ["me", "me"] },
-        upgradeableWeapons: ["cs", "cs"],
+      buildAnalysis: {
+        items: {
+          manualActive: new Set(),
+          charActive: new Set(),
+          stageActive: new Set(),
+          upgradedActive: new Set(["me"]),
+        },
+        upgradeableWeapons: new Set(["cs"]),
+        upgradesReadyForWeapons: new Set(),
       },
     });
 
@@ -134,12 +145,12 @@ describe("deriveSynergyMatrixData", () => {
 
     const paired = deriveSynergyMatrixData({
       build: pairedBuild,
-      readiness: computeBuildAnalysis(pairedBuild),
+      buildAnalysis: computeBuildAnalysis(pairedBuild),
       universe: "40k",
     });
     const direct = deriveSynergyMatrixData({
       build: directBuild,
-      readiness: computeBuildAnalysis(directBuild),
+      buildAnalysis: computeBuildAnalysis(directBuild),
       universe: "aos",
     });
 
@@ -168,11 +179,10 @@ describe("deriveSynergyMatrixData", () => {
   it("does not report character-granted evolutions as assembled results", () => {
     const build = emptyBuild();
     build.character = "mdc";
-    const readiness = computeBuildAnalysis(build);
 
     const matrix = deriveSynergyMatrixData({
       build,
-      readiness,
+      buildAnalysis: computeBuildAnalysis(build),
       universe: "aos",
     });
 
@@ -189,12 +199,12 @@ describe("deriveSynergyMatrixData", () => {
 
     const missingPassive = deriveSynergyMatrixData({
       build: weaponBuild,
-      readiness: computeBuildAnalysis(weaponBuild),
+      buildAnalysis: computeBuildAnalysis(weaponBuild),
       universe: "40k",
     });
     const missingWeapon = deriveSynergyMatrixData({
       build: passiveBuild,
-      readiness: computeBuildAnalysis(passiveBuild),
+      buildAnalysis: computeBuildAnalysis(passiveBuild),
       universe: "40k",
     });
 
@@ -223,19 +233,19 @@ describe("deriveSynergyMatrixData", () => {
     build.character = "cph";
     build.weapons = ["sw"];
     build.passives = ["tk"];
-    const readiness = computeBuildAnalysis(build);
+    const buildAnalysis = computeBuildAnalysis(build);
 
     const matrix = deriveSynergyMatrixData({
       build,
-      readiness,
+      buildAnalysis,
       universe: "aos",
     });
 
-    expect(readiness.items.upgradedActive).toContain("us");
-    expect(readiness.items.charActive).toContain("gm");
-    expect(deriveItemTileData("passive", "np", readiness).state).toBe(
-      "selectable",
-    );
+    expect(buildAnalysis.items.upgradedActive).toContain("us");
+    expect(buildAnalysis.items.charActive).toContain("gm");
+    const passiveTile = deriveItemTileData("passive", "np", buildAnalysis);
+    expect(passiveTile.selected).toBe("no");
+    expect(passiveTile.toggleable).toBe(true);
     expect(matrix.complete).not.toContainEqual(
       expect.objectContaining({
         weapon: "us",
