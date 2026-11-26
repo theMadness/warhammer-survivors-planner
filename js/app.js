@@ -286,6 +286,7 @@ const renderCell = ({
     selected,
     hinted,
     surpassed,
+    isSealed,
   };
   if (upgradeType) tileData.upgradeType = upgradeType;
 
