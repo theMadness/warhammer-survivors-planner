@@ -858,9 +858,11 @@ export const deriveItemTileData = (
       tile.disabled = !manual.has(id) || character.has(id) || stage.has(id);
     } else if (character.has(id)) {
       tile.state = CONFIG.TILE_STATES.AUTO;
+      tile.disabled = true;
     } else if (stage.has(id)) {
       tile.state = CONFIG.TILE_STATES.STAGE;
       tile.brackets = false;
+      tile.disabled = true;
     } else if (manual.has(id)) {
       tile.state = CONFIG.TILE_STATES.SELECTED;
       if (item.passive) {
@@ -878,9 +880,11 @@ export const deriveItemTileData = (
   } else {
     if (character.has(id)) {
       tile.state = CONFIG.TILE_STATES.AUTO;
+      tile.disabled = true;
     } else if (stage.has(id)) {
       tile.state = CONFIG.TILE_STATES.STAGE;
       tile.brackets = false;
+      tile.disabled = true;
     } else if (manual.has(id)) {
       tile.state = CONFIG.TILE_STATES.SELECTED;
       if (![...upgradeable].some((weapon) => weapons[weapon]?.passive === id)) {

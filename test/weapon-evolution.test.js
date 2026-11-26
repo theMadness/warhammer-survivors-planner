@@ -57,6 +57,33 @@ describe("weapon evolution readiness", () => {
     }
   });
 
+  it("keeps character- and stage-locked items non-clickable", () => {
+    const characterBuild = emptyBuild();
+    characterBuild.character = "mc";
+    const characterReadiness = computeBuildAnalysis(characterBuild);
+    const characterWeapon = deriveItemTileData(
+      "weapon",
+      "cs",
+      characterReadiness,
+    );
+
+    expect(characterWeapon.state).toBe("auto");
+    expect(characterWeapon.clickable).toBe(false);
+
+    const emptyReadiness = computeBuildAnalysis(emptyBuild());
+    const stageReadiness = {
+      ...emptyReadiness,
+      items: { ...emptyReadiness.items, stageActive: ["lg", "hg"] },
+    };
+    const stageWeapon = deriveItemTileData("weapon", "lg", stageReadiness);
+    const stagePassive = deriveItemTileData("passive", "hg", stageReadiness);
+
+    expect(stageWeapon.state).toBe("stage");
+    expect(stageWeapon.clickable).toBe(false);
+    expect(stagePassive.state).toBe("stage");
+    expect(stagePassive.clickable).toBe(false);
+  });
+
   it("keeps the base selected for a gift evolution without consuming another slot", () => {
     const build = emptyBuild();
     build.weapons = ["fg"];
