@@ -1340,20 +1340,24 @@ div.tile {
   }
 }
 
-.tile[data-state="auto"] {
-  --t-bg: #191916;
-  --t-bd: #fbbf24;
-  --t-bd-hover: #fcd34d;
-  --t-inset: #78350f;
-  --t-glow: 0 0 10px rgba(251, 191, 36, 0.25);
-  --t-bar: linear-gradient(
-    to bottom,
-    #33220a 0 25%,
-    #66410e 25% 50%,
-    #d97706 50% 75%,
-    #fde047 75% 100%
-  );
-  --t-filter: brightness(1.1);
+.tile[data-state="auto"],
+.tile[data-state="stage"] {
+    --t-bg: #191916;
+    --t-bd: transparent;
+    --t-glow: 0 0 10px rgba(251, 191, 36, 0.25);
+    --t-filter: brightness(1.1);
+}
+
+.tile[data-state="auto"]::after,
+.tile[data-state="stage"]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 0;
+  border-image: none;
+  pointer-events: none;
+  z-index: 15;
+  background: url("../aoscursor.webp") center / 100% 100% no-repeat;
 }
 
 .tile[data-state="selected"] {
@@ -1386,23 +1390,6 @@ div.tile {
     #a1a1aa 75% 100%
   );
   --t-filter: brightness(0.7) grayscale(0.75);
-}
-
-.tile[data-state="stage"] {
-  --t-bg: #101820;
-  --t-bd: #38bdf8;
-  --t-bd-hover: #7dd3fc;
-  --t-inset: #334155;
-  --t-glow: 0 0 10px rgba(56, 189, 248, 0.25);
-  --t-bar: linear-gradient(
-    to bottom,
-    #0c2d48 0 33.3%,
-    #0284c7 33.3% 66.6%,
-    #7dd3fc 66.6% 100%
-  );
-  --t-bar-inset: 0.375rem;
-  --t-bar-h: 38%;
-  --t-filter: brightness(1.1);
 }
 
 .tile[data-state="synergy"] {
