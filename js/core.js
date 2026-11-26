@@ -190,14 +190,6 @@ export const Utils = {
  * @property {SynergyRecipe[]} missingWeapon - Equipped passives missing a weapon.
  */
 
-/** Compatibility representation returned by getSynergyMatrixData. */
-/**
- * @typedef {Object} LegacySynergyMatrixData
- * @property {string[]} ready - Ready evolution IDs.
- * @property {{weapon: string, passive: string|null, evolution: string}[]} missingPassive - Recipes missing a passive.
- * @property {{weapon: string, passive: string|null, evolution: string}[]} missingWeapon - Recipes missing a weapon.
- */
-
 /** @returns {Build} A fresh build with no selections. */
 export const emptyBuild = () => ({
   character: null,
@@ -1034,25 +1026,6 @@ export const deriveSynergyMatrixData = ({
   );
 
   return { complete, missingPassive, missingWeapon };
-};
-
-/**
- * Return the legacy synergy matrix shape for callers that only need evolution IDs.
- * @param {BuildReadinessReport} readiness Derived item readiness.
- * @param {UniverseKey} universe Universe used to filter candidate weapons.
- * @returns {LegacySynergyMatrixData} Ready evolution IDs and incomplete recipe ingredients.
- */
-export const getSynergyMatrixData = (readiness, universe) => {
-  const matrix = deriveSynergyMatrixData({ readiness, universe });
-  return {
-    ready: [...new Set(matrix.complete.map(({ evolution }) => evolution))],
-    missingPassive: matrix.missingPassive.map(
-      ({ weapon, passive, evolution }) => ({ weapon, passive, evolution }),
-    ),
-    missingWeapon: matrix.missingWeapon.map(
-      ({ weapon, passive, evolution }) => ({ weapon, passive, evolution }),
-    ),
-  };
 };
 
 /* ==========================================================================

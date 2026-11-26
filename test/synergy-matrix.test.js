@@ -3,88 +3,121 @@ import computeBuildAnalysis, {
   deriveItemTileData,
   deriveSynergyMatrixData,
   emptyBuild,
-  getSynergyMatrixData,
 } from "../js/core.js";
 
-describe("getSynergyMatrixData", () => {
+describe("deriveSynergyMatrixData", () => {
   it("includes character-granted weapons that are missing their passive", () => {
     const build = emptyBuild();
     build.character = "mc";
+    const readiness = computeBuildAnalysis(build);
 
-    const matrix = getSynergyMatrixData(computeBuildAnalysis(build));
+    const matrix = deriveSynergyMatrixData({ build, readiness });
 
-    expect(matrix.missingPassive).toContainEqual({
-      weapon: "cs",
-      passive: "tm",
-      evolution: "ec",
-    });
+    expect(matrix.missingPassive).toContainEqual(
+      expect.objectContaining({
+        weapon: "cs",
+        passive: "tm",
+        evolution: "ec",
+      }),
+    );
   });
 
   it("includes stage-granted completed evolutions", () => {
     const build = emptyBuild();
     build.map = "ib";
     build.passives = ["hg"];
+    const readiness = computeBuildAnalysis(build);
 
-    const matrix = getSynergyMatrixData(computeBuildAnalysis(build));
+    const matrix = deriveSynergyMatrixData({ build, readiness });
 
-    expect(matrix.ready).toContain("me");
+    expect(matrix.complete.map(({ evolution }) => evolution)).toContain("me");
   });
 
   it("includes the next missing passive for a multi-step evolution", () => {
     const build = emptyBuild();
     build.character = "rox";
     build.passives = ["tk"];
+    const readiness = computeBuildAnalysis(build);
 
-    const matrix = getSynergyMatrixData(computeBuildAnalysis(build));
+    const matrix = deriveSynergyMatrixData({ build, readiness });
 
-    expect(matrix.ready).toContain("us");
-    expect(matrix.missingPassive).toContainEqual({
-      weapon: "us",
-      passive: "np",
-      evolution: "gm",
-    });
+    expect(matrix.complete.map(({ evolution }) => evolution)).toContain("us");
+    expect(matrix.missingPassive).toContainEqual(
+      expect.objectContaining({
+        weapon: "us",
+        passive: "np",
+        evolution: "gm",
+      }),
+    );
   });
 
   it("includes matching weapons for selected passives without active weapons", () => {
     const build = emptyBuild();
     build.weapons = ["lg"];
     build.passives = ["tm"];
+    const readiness = computeBuildAnalysis(build);
 
-    const matrix = getSynergyMatrixData(computeBuildAnalysis(build), "40k");
+    const matrix = deriveSynergyMatrixData({
+      build,
+      readiness,
+      universe: "40k",
+    });
 
-    expect(matrix.missingWeapon).toContainEqual({
-      weapon: "cs",
-      passive: "tm",
-      evolution: "ec",
-    });
-    expect(matrix.missingWeapon).not.toContainEqual({
-      weapon: "gb",
-      passive: "tm",
-      evolution: "cg2",
-    });
+    expect(matrix.missingWeapon).toContainEqual(
+      expect.objectContaining({
+        weapon: "cs",
+        passive: "tm",
+        evolution: "ec",
+      }),
+    );
+    expect(matrix.missingWeapon).not.toContainEqual(
+      expect.objectContaining({
+        weapon: "gb",
+        passive: "tm",
+        evolution: "cg2",
+      }),
+    );
   });
 
   it("limits selected-passive weapon suggestions to the active universe and shared weapons", () => {
     const build = emptyBuild();
     build.passives = ["wd"];
+    const readiness = computeBuildAnalysis(build);
 
-    const matrix40k = getSynergyMatrixData(computeBuildAnalysis(build), "40k");
-    const matrixAos = getSynergyMatrixData(computeBuildAnalysis(build), "aos");
+    const matrix40k = deriveSynergyMatrixData({
+      build,
+      readiness,
+      universe: "40k",
+    });
+    const matrixAos = deriveSynergyMatrixData({
+      build,
+      readiness,
+      universe: "aos",
+    });
 
     expect(matrix40k.missingWeapon.map(({ weapon }) => weapon)).toEqual(["se"]);
     expect(matrixAos.missingWeapon.map(({ weapon }) => weapon)).toEqual(["rg"]);
   });
 
-  it("deduplicates ready and incomplete evolution rows", () => {
-    const matrix = getSynergyMatrixData({
-      items: { upgradedActive: ["me", "me"] },
-      upgradeableWeapons: ["cs", "cs"],
+  it("deduplicates repeated readiness entries", () => {
+    const matrix = deriveSynergyMatrixData({
+      readiness: {
+        items: { upgradedActive: ["me", "me"] },
+        upgradeableWeapons: ["cs", "cs"],
+      },
     });
 
-    expect(matrix.ready).toEqual(["me"]);
-    expect(matrix.missingPassive).toEqual([
-      { weapon: "cs", passive: "tm", evolution: "ec" },
-    ]);
+    expect(matrix.complete).toContainEqual(
+      expect.objectContaining({ evolution: "me" }),
+    );
+    expect(matrix.missingPassive).toHaveLength(1);
+    expect(matrix.missingPassive[0]).toEqual(
+      expect.objectContaining({
+        weapon: "cs",
+        passive: "tm",
+        evolution: "ec",
+      }),
+    );
   });
 });
 
