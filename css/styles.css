@@ -1356,14 +1356,6 @@ button.tile[data-selected="no"]::after {
   background: url("../frame40k-rest.webp") center / 100% 100% no-repeat;
 }
 
-[data-hinted="false"] {
-  outline: 1px solid red;
-}
-
-[data-hinted="true"] {
-  outline: 1px solid lime;
-}
-
 .tile[data-selected="char"],
 .tile[data-selected="stage"] {
   --t-bg: #171a17;
@@ -1382,6 +1374,17 @@ button.tile[data-selected="no"]::after {
   pointer-events: none;
   z-index: 15;
   background: url("../aoscursor.webp") center / 100% 100% no-repeat;
+}
+
+.tile[data-selected="manual"]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 0;
+  border-image: none;
+  pointer-events: none;
+  z-index: 15;
+  background: url("../frameselected.webp") center / 100% 100% no-repeat;
 }
 
 .tile[data-state="selected"] {

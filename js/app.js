@@ -722,6 +722,10 @@ appEl.addEventListener("click", async (e) => {
   } else if (action === "set-filter") {
     state.gridFilter = val;
     render();
+  } else if (action === "toggle") {
+    if (WEAPONS[name]) toggleWeapon(name);
+    else if (PASSIVES[name]) togglePassive(name);
+    render();
   } else if (action === "toggle-weapon") {
     toggleWeapon(name);
     render();
