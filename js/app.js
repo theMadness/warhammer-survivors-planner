@@ -356,7 +356,7 @@ const renderEvoRow = (recipe) => {
  *  @param {string} extras Additional inline markup.
  *  @returns {string} Slot meter HTML.
  */
-export const renderSlotBar = (count, max, extras) =>
+const renderSlotBar = (count, max, extras) =>
   `<span class="slot-bar">` +
   `<span class="slot-bar-track"></span>` +
   `<span class="slot-bar-fill" style="width: ${Math.round((count / max) * 100)}%"></span>` +
