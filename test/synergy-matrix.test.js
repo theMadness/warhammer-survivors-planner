@@ -200,9 +200,7 @@ describe("deriveSynergyMatrixData", () => {
 
     expect(readiness.items.upgradedActive).toContain("us");
     expect(readiness.items.charActive).toContain("gm");
-    expect(deriveItemTileData("passive", "np", readiness).synergized).toBe(
-      false,
-    );
+    expect(deriveItemTileData("passive", "np", readiness).state).toBe("");
     expect(matrix.complete).not.toContainEqual(
       expect.objectContaining({
         weapon: "us",

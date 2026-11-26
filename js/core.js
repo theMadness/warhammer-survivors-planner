@@ -161,10 +161,8 @@ export const Utils = {
  * @property {boolean} waxSeal - Whether to display the sealed-item mark.
  * @property {boolean} evoLock - Whether the evolution is locked.
  * @property {boolean} evoReady - Whether its evolution is ready.
- * @property {boolean} synergized - Whether it completes or starts a synergy.
  * @property {boolean} full - Whether the relevant selection limit is full.
  * @property {boolean} brackets - Whether tile brackets are shown.
- * @property {boolean} needsUpgrade - Whether an upgrade component is missing.
  * @property {boolean} disabled - Whether the tile cannot be interacted with.
  * @property {boolean} isGift - Whether this weapon is a gift.
  * @property {boolean} isEvolved - Whether this weapon is an evolution.
@@ -829,10 +827,8 @@ export const deriveItemTileData = (
     waxSeal: false,
     evoLock: false,
     evoReady: false,
-    synergized: false,
     full: false,
     brackets: true,
-    needsUpgrade: false,
     disabled: false,
     isGift: type === "weapon" && item.type === "gift",
     isEvolved: type === "weapon" && item.type === "evol",
@@ -850,7 +846,6 @@ export const deriveItemTileData = (
         tile.evoReady = true;
       } else if (upgradeable.has(id)) {
         tile.state = CONFIG.TILE_STATES.UPGRADE_ME;
-        tile.needsUpgrade = true;
       } else {
         tile.state = CONFIG.TILE_STATES.DISABLED;
         tile.evoLock = true;
@@ -870,8 +865,6 @@ export const deriveItemTileData = (
       if (item.passive) {
         if (upgraded.has(item.evolution)) {
           tile.evoReady = true;
-        } else {
-          tile.needsUpgrade = true;
         }
       }
     } else if (atCap) {
@@ -879,7 +872,6 @@ export const deriveItemTileData = (
       tile.waxSeal = true;
       tile.full = true;
     } else if (item.passive && upgradesReady.has(item.passive)) {
-      tile.synergized = true;
       tile.state = CONFIG.TILE_STATES.SYNERGY;
     }
   } else {
@@ -904,7 +896,6 @@ export const deriveItemTileData = (
           !active.has(weapons[weapon]?.evolution),
       )
     ) {
-      tile.synergized = true;
       tile.state = CONFIG.TILE_STATES.SYNERGY;
     }
   }
