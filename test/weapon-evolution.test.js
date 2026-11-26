@@ -21,8 +21,40 @@ describe("weapon evolution readiness", () => {
 
     const tile = deriveItemTileData("weapon", "cs", readiness);
     expect(tile.state).toBe("evolved");
-    expect(tile.disabled).toBe(true);
+    expect(tile.disabled).toBe(false);
+    expect(tile.clickable).toBe(true);
     expect(tile).not.toHaveProperty("tag");
+  });
+
+  it("keeps non-manual and character- or stage-locked evolved bases disabled", () => {
+    const build = emptyBuild();
+    build.weapons = ["cs"];
+    build.passives = ["tm"];
+    const readiness = computeBuildAnalysis(build);
+
+    const nonManualReadiness = {
+      ...readiness,
+      items: { ...readiness.items, manualActive: [] },
+    };
+    expect(
+      deriveItemTileData("weapon", "cs", nonManualReadiness).disabled,
+    ).toBe(true);
+    expect(
+      deriveItemTileData("weapon", "cs", nonManualReadiness).clickable,
+    ).toBe(false);
+
+    for (const owner of ["charActive", "stageActive"]) {
+      const lockedReadiness = {
+        ...readiness,
+        items: {
+          ...readiness.items,
+          [owner]: [...readiness.items[owner], "cs"],
+        },
+      };
+      const tile = deriveItemTileData("weapon", "cs", lockedReadiness);
+      expect(tile.disabled).toBe(true);
+      expect(tile.clickable).toBe(false);
+    }
   });
 
   it("keeps the base selected for a gift evolution without consuming another slot", () => {
@@ -41,7 +73,9 @@ describe("weapon evolution readiness", () => {
     const giftTile = deriveItemTileData("weapon", "rp", readiness);
     expect(baseTile.state).toBe("selected");
     expect(baseTile.disabled).toBe(false);
+    expect(baseTile.clickable).toBe(true);
     expect(giftTile.state).toBe("job-done");
+    expect(giftTile.clickable).toBe(false);
     expect(readiness.weaponsUsed).toBe(1);
   });
 
@@ -68,6 +102,9 @@ describe("weapon evolution readiness", () => {
     expect(readiness.items.upgradedActive).toContain("lf");
     expect(readiness.items.evolvedBases).toContain("fc");
     expect(readiness.weaponsUsed).toBe(2);
-    expect(deriveItemTileData("weapon", "fc", readiness).disabled).toBe(true);
+    const tile = deriveItemTileData("weapon", "fc", readiness);
+    expect(tile.state).toBe("evolved");
+    expect(tile.disabled).toBe(false);
+    expect(tile.clickable).toBe(true);
   });
 });

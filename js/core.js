@@ -164,6 +164,7 @@ export const Utils = {
  * @property {boolean} full - Whether the relevant selection limit is full.
  * @property {boolean} brackets - Whether tile brackets are shown.
  * @property {boolean} disabled - Whether the tile cannot be interacted with.
+ * @property {boolean} clickable - Whether the tile should render as an interactive control.
  * @property {boolean} isGift - Whether this weapon is a gift.
  * @property {boolean} isEvolved - Whether this weapon is an evolution.
  */
@@ -854,7 +855,7 @@ export const deriveItemTileData = (
     } else if (evolvedBases.has(id)) {
       tile.state = CONFIG.TILE_STATES.EVOLVED;
       tile.evoReady = true;
-      tile.disabled = true;
+      tile.disabled = !manual.has(id) || character.has(id) || stage.has(id);
     } else if (character.has(id)) {
       tile.state = CONFIG.TILE_STATES.AUTO;
     } else if (stage.has(id)) {
@@ -899,6 +900,8 @@ export const deriveItemTileData = (
       tile.state = CONFIG.TILE_STATES.SYNERGY;
     }
   }
+
+  tile.clickable = tile.kind !== "evolution" && !tile.disabled;
 
   return tile;
 };

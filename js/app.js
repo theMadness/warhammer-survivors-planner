@@ -52,6 +52,7 @@ import computeBuildAnalysis, {
  * @property {boolean} full - Whether the relevant selection limit is full.
  * @property {boolean} brackets - Whether tile brackets are shown.
  * @property {boolean} disabled - Whether the tile cannot be interacted with.
+ * @property {boolean} clickable - Whether the tile should render as an interactive control.
  * @property {boolean} isGift - Whether this weapon is a gift.
  * @property {boolean} isEvolved - Whether this weapon is an evolution.
  */
@@ -270,12 +271,11 @@ let lastUniverseRendered = null;
  *  @returns {string} Tile HTML.
  */
 const renderTile = (t) => {
-  const isEvo = t.kind === "evolution";
-  const tileElement = isEvo || t.disabled ? "div" : "button";
+  const tileElement = t.clickable ? "button" : "div";
   const actionAttr =
-    isEvo || t.disabled
-      ? `aria-disabled="true"`
-      : `type="button" data-action="${t.kind === "passive" ? "toggle-passive" : "toggle-weapon"}" data-name="${esc(t.name)}"`;
+    t.clickable
+      ? `type="button" data-action="${t.kind === "passive" ? "toggle-passive" : "toggle-weapon"}" data-name="${esc(t.name)}"`
+      : `aria-disabled="true"`;
   const tileData = {
     tileId: esc(t.id),
     state: t.state,

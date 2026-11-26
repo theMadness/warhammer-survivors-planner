@@ -163,6 +163,18 @@ describe("computeToggleItemPatch", () => {
     expect(build.weapons).toEqual([makeWeaponObj("lg"), makeWeaponObj("bg")]);
   });
 
+  it("returns a removal patch when toggling a ready manual base weapon", () => {
+    const build = emptyBuild();
+    build.weapons = [makeWeaponObj("cs")];
+    build.passives = ["tm"];
+    const readiness = computeBuildAnalysis(build);
+
+    expect(readiness.items.evolvedBases).toContain("cs");
+    expect(computeToggleItemPatch("weapon", "cs", build, readiness)).toEqual({
+      weapons: [],
+    });
+  });
+
   it("returns a passive addition patch without mutating the build", () => {
     const build = emptyBuild();
     const readiness = computeBuildAnalysis(build);
