@@ -26,7 +26,7 @@ import computeBuildAnalysis, {
 
 /** @typedef {"40k"|"aos"} UniverseKey */
 
-/** Build data persisted independently for each universe. */
+/** Build selections tracked separately for each universe. */
 /**
  * @typedef {Object} AppBuild
  * @property {string|null} character Selected character ID, or null.
