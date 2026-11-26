@@ -370,13 +370,11 @@ export const decodeBuildInput = (raw) => {
    ========================================================================== */
 
 /**
- * Compute the build fields changed when selecting a character.
- * @param {UniverseKey} universe Universe to select the character in.
  * @param {Build} build Current build state.
  * @param {string|null} charKey Character short ID, or null to clear the selection.
  * @returns {BuildPatch} Character and weapon fields to merge into the build.
  */
-export const computeCharacterSelection = (universe, build, charKey) => {
+export const computeCharacterSelection = (build, charKey) => {
   const oldChar = build.character ? CHARACTERS[build.character] || null : null;
   const oldLocked = new Set(oldChar ? oldChar.weapons : []);
   const nextChar = charKey ? CHARACTERS[charKey] || null : null;
@@ -432,13 +430,11 @@ export const computeCharacterSelection = (universe, build, charKey) => {
 };
 
 /**
- * Compute the build fields changed when selecting a stage.
- * @param {UniverseKey} universe Universe containing the stage.
  * @param {Build} build Current build state.
  * @param {string|null} mapKey Stage short ID, or null to clear the selection.
  * @returns {BuildPatch} Stage and affected weapon/passive fields to merge into the build.
  */
-export const computeMapSelection = (universe, build, mapKey) => {
+export const computeMapSelection = (build, mapKey) => {
   if (!mapKey) return { map: null };
   const charObj = build.character ? CHARACTERS[build.character] || null : null;
   const lockedSet = new Set(charObj ? charObj.weapons : []);

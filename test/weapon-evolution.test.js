@@ -109,7 +109,7 @@ describe("weapon evolution readiness", () => {
   it("allows a weapon to evolve into a weapon already granted by the character", () => {
     const build = {
       ...emptyBuild(),
-      ...computeCharacterSelection("aos", emptyBuild(), "mdc"),
+      ...computeCharacterSelection(emptyBuild(), "mdc"),
     };
     const initialReadiness = computeBuildAnalysis(build);
 

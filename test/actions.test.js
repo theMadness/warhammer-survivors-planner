@@ -208,7 +208,7 @@ describe("computeToggleItemPatch", () => {
 describe("computeCharacterSelection", () => {
   it("selects a character and adds their locked weapons", () => {
     const build = emptyBuild();
-    const result = computeCharacterSelection("40k", build, "mc");
+    const result = computeCharacterSelection(build, "mc");
     expect(result.character).toBe("mc");
     expect(result.weapons).toHaveLength(1);
     expect(result.weapons[0].name).toBe("cs");
@@ -218,7 +218,7 @@ describe("computeCharacterSelection", () => {
     const build = emptyBuild();
     build.character = "mc";
     build.weapons = [makeWeaponObj("cs")];
-    const result = computeCharacterSelection("40k", build, "tbk");
+    const result = computeCharacterSelection(build, "tbk");
     expect(result.character).toBe("tbk");
     const weaponNames = result.weapons.map((w) => w.name);
     expect(weaponNames).not.toContain("cs");
@@ -229,7 +229,7 @@ describe("computeCharacterSelection", () => {
     const build = emptyBuild();
     build.character = "mc";
     build.weapons = [makeWeaponObj("cs"), makeWeaponObj("lg")];
-    const result = computeCharacterSelection("40k", build, null);
+    const result = computeCharacterSelection(build, null);
     expect(result.character).toBeNull();
     const weaponNames = result.weapons.map((w) => w.name);
     expect(weaponNames).not.toContain("cs");
@@ -239,7 +239,7 @@ describe("computeCharacterSelection", () => {
   it("clears grant weapons for non-grant characters", () => {
     const build = emptyBuild();
     build.grantBase = "cs";
-    const result = computeCharacterSelection("40k", build, "mc");
+    const result = computeCharacterSelection(build, "mc");
     expect(result.grantBase).toBe("");
   });
 
@@ -247,14 +247,14 @@ describe("computeCharacterSelection", () => {
     const build = emptyBuild();
     build.grantBase = "lg";
     build.grantUnlocked = true;
-    const result = computeCharacterSelection("40k", build, "tda");
+    const result = computeCharacterSelection(build, "tda");
     expect(result.grantBase).toBe("lg");
   });
 
   it("handles character with multiple locked weapons", () => {
     const build = emptyBuild();
     build.weapons = [makeWeaponObj("lg"), makeWeaponObj("bg")];
-    const result = computeCharacterSelection("40k", build, "mmk");
+    const result = computeCharacterSelection(build, "mmk");
     expect(result.character).toBe("mmk");
     const weaponNames = result.weapons.map((w) => w.name);
     expect(weaponNames).toContain("cg");
@@ -274,7 +274,7 @@ describe("computeCharacterSelection", () => {
       makeWeaponObj("wb"),
     ];
     // Max Mahon & K9 Mastiff has 2 locked weapons, so only 4 extra slots
-    const result = computeCharacterSelection("40k", build, "mmk");
+    const result = computeCharacterSelection(build, "mmk");
     expect(result.weapons.length).toBeLessThanOrEqual(CONFIG.SLOTS.MAX_WEAPONS);
   });
 });
@@ -284,7 +284,7 @@ describe("computeMapSelection", () => {
     const build = emptyBuild();
     build.character = "mc";
     build.weapons = [makeWeaponObj("cs"), makeWeaponObj("no")];
-    const result = computeMapSelection("40k", build, "ib");
+    const result = computeMapSelection(build, "ib");
     expect(result.map).toBe("ib");
     const weaponNames = result.weapons.map((w) => w.name);
     expect(weaponNames).toContain("cs"); // character-locked, kept
@@ -294,13 +294,13 @@ describe("computeMapSelection", () => {
   it("removes conflicting passives", () => {
     const build = emptyBuild();
     build.passives = ["hg", "wd", "mt"];
-    const result = computeMapSelection("40k", build, "ib");
+    const result = computeMapSelection(build, "ib");
     expect(result.passives).toEqual(["wd"]); // hg and mt are stage bonuses
   });
 
   it("returns null map for empty name", () => {
     const build = emptyBuild();
-    const result = computeMapSelection("40k", build, "");
+    const result = computeMapSelection(build, "");
     expect(result.map).toBeNull();
   });
 });

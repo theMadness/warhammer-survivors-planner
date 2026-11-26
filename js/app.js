@@ -202,9 +202,7 @@ let buildAnalysis = null;
   ========================================================================== */
 /** @param {string|null} charKey Character ID to select, or null to clear. @returns {void} */
 const selectCharacter = (charKey) => {
-  updateBuild(
-    computeCharacterSelection(state.universe, currentBuild(), charKey),
-  );
+  updateBuild(computeCharacterSelection(currentBuild(), charKey));
   state.charQuery = charKey ? (CHARACTERS[charKey] || {}).name || "" : "";
   state.charOpen = false;
 };
@@ -212,7 +210,7 @@ const selectCharacter = (charKey) => {
 /** @param {string|null} mapKey Stage ID to select, or null to clear. @returns {void} */
 const selectMap = (mapKey) => {
   if (!mapKey) return updateBuild({ map: null });
-  updateBuild(computeMapSelection(state.universe, currentBuild(), mapKey));
+  updateBuild(computeMapSelection(currentBuild(), mapKey));
 };
 
 /** @param {string} wName Weapon short ID to toggle. @returns {void} */
@@ -272,15 +270,14 @@ let lastUniverseRendered = null;
  */
 const renderTile = (t) => {
   const tileElement = t.clickable ? "button" : "div";
-  const actionAttr =
-    t.clickable
-      ? `type="button" data-action="${t.kind === "passive" ? "toggle-passive" : "toggle-weapon"}" data-name="${esc(t.name)}"`
-      : `aria-disabled="true"`;
+  const actionAttr = t.clickable
+    ? `type="button" data-action="${t.kind === "passive" ? "toggle-passive" : "toggle-weapon"}" data-name="${esc(t.name)}"`
+    : `aria-disabled="true"`;
   const tileData = {
     tileId: esc(t.id),
     state: t.state,
     brackets: t.brackets ? "true" : "false",
-    type: t.isGift ? "gift" : (t.isEvolved ? "evolution" : t.kind),
+    type: t.isGift ? "gift" : t.isEvolved ? "evolution" : t.kind,
   };
   if (t.evoReady) tileData.evoReady = "true";
   if (t.full) tileData.full = "true";
@@ -654,9 +651,7 @@ const render = () => {
     )
     .join("");
 
-  const wExtras = bonusW.length
-    ? `<span>+${bonusW.length} Stage</span>`
-    : "";
+  const wExtras = bonusW.length ? `<span>+${bonusW.length} Stage</span>` : "";
   document.getElementById("weapons-meta").innerHTML = renderSlotBar(
     buildAnalysis.weaponsUsed,
     CONFIG.SLOTS.MAX_WEAPONS,
@@ -671,9 +666,7 @@ const render = () => {
     ? `<div class="grid">${filteredWeapons.map((w) => renderCell("weapon", w, buildAnalysis)).join("")}</div>`
     : weaponsEmpty;
 
-  const pExtras = bonusP.length
-    ? `<span>+${bonusP.length} Stage</span>`
-    : "";
+  const pExtras = bonusP.length ? `<span>+${bonusP.length} Stage</span>` : "";
   document.getElementById("passives-meta").innerHTML = renderSlotBar(
     buildAnalysis.passivesUsed,
     CONFIG.SLOTS.MAX_PASSIVES,

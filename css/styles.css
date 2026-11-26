@@ -1305,38 +1305,63 @@ div.tile {
 
 .tile[data-state="job-done"][data-type="evolution"]::after {
   --linear-gradient: linear-gradient(
-      var(--gift-gradient-angle),
-      #E18923 0%, #FDFDFB 50%, #E18923 100%
-    );
+    var(--gift-gradient-angle),
+    #e18923 0%,
+    #fdfdfb 50%,
+    #e18923 100%
+  );
 }
 
 .tile[data-state="job-done"][data-type="gift"]::after {
   --linear-gradient: linear-gradient(
-      var(--gift-gradient-angle),
-      #5382cb 0%, #5382cb 5.1%,
-      #5c59c9 5.1%, #5c59c9 8.5%,
-      #6638c3 8.5%, #6638c3 11.9%,
-      #824fc7 11.9%, #824fc7 16.9%,
-      #9740c3 16.9%, #9740c3 20.3%,
-      #a941c3 20.3%, #a941c3 25.4%,
-      #bd6bcf 25.4%, #bd6bcf 28.8%,
-      #c98adb 28.8%, #c98adb 33.9%,
-      #d4a3e3 33.9%, #d4a3e3 37.3%,
-      #debae9 37.3%, #debae9 42.4%,
-      #e8d0ef 42.4%, #e8d0ef 45.8%,
-      #f5eaf7 45.8%, #f5eaf7 49.2%,
-      #fcfbfd 49.2%, #fcfbfd 57.6%,
-      #f5ebf7 57.6%, #f5ebf7 62.7%,
-      #ead1ef 62.7%, #ead1ef 66.1%,
-      #deb9e7 66.1%, #deb9e7 71.2%,
-      #d3a1e3 71.2%, #d3a1e3 74.6%,
-      #c886d9 74.6%, #c886d9 79.7%,
-      #b963cf 79.7%, #b963cf 83.1%,
-      #a339c1 83.1%, #a339c1 86.4%,
-      #9547c5 86.4%, #9547c5 91.5%,
-      #804ec7 91.5%, #804ec7 94.9%,
-      #6434bf 94.9%, #6434bf 100%
-    );
+    var(--gift-gradient-angle),
+    #5382cb 0%,
+    #5382cb 5.1%,
+    #5c59c9 5.1%,
+    #5c59c9 8.5%,
+    #6638c3 8.5%,
+    #6638c3 11.9%,
+    #824fc7 11.9%,
+    #824fc7 16.9%,
+    #9740c3 16.9%,
+    #9740c3 20.3%,
+    #a941c3 20.3%,
+    #a941c3 25.4%,
+    #bd6bcf 25.4%,
+    #bd6bcf 28.8%,
+    #c98adb 28.8%,
+    #c98adb 33.9%,
+    #d4a3e3 33.9%,
+    #d4a3e3 37.3%,
+    #debae9 37.3%,
+    #debae9 42.4%,
+    #e8d0ef 42.4%,
+    #e8d0ef 45.8%,
+    #f5eaf7 45.8%,
+    #f5eaf7 49.2%,
+    #fcfbfd 49.2%,
+    #fcfbfd 57.6%,
+    #f5ebf7 57.6%,
+    #f5ebf7 62.7%,
+    #ead1ef 62.7%,
+    #ead1ef 66.1%,
+    #deb9e7 66.1%,
+    #deb9e7 71.2%,
+    #d3a1e3 71.2%,
+    #d3a1e3 74.6%,
+    #c886d9 74.6%,
+    #c886d9 79.7%,
+    #b963cf 79.7%,
+    #b963cf 83.1%,
+    #a339c1 83.1%,
+    #a339c1 86.4%,
+    #9547c5 86.4%,
+    #9547c5 91.5%,
+    #804ec7 91.5%,
+    #804ec7 94.9%,
+    #6434bf 94.9%,
+    #6434bf 100%
+  );
 }
 
 @keyframes gift-gradient-rotate {
