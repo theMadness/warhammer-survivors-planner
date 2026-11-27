@@ -703,114 +703,121 @@ export const PASSIVES = {
   // 40K-specific passives
   dls: {
     name: "Da Lucky Stikk",
-    description: "Ork luck-based passive. Increases critical damage.",
+    description:
+      "Increases Chance and Bait as it levels up, attracting more enemies.",
     universe: "40k",
   },
   ca: {
     name: "Codex Astartes",
-    description: "Space Marine discipline. Increases attack speed.",
+    description:
+      "Improves combat effectiveness and reduces Corruption. At max level, adds 2 projectiles and 3 Redeployments.",
     universe: "40k",
   },
   // AoS-specific passives
   kmr: {
     name: "Kragg Blackhammer's Master Rune",
-    description: "Dwarf rune that enhances fire damage and burning effects.",
+    description: "Raises the level of every other held passive by one.",
     universe: "aos",
   },
   np: {
     name: "Null Pendant",
-    description: "Reduces enemy magic and special ability effects.",
+    description:
+      "Weakens enemy magic, healing, and magical attacks; higher ranks further reduce their effects.",
     universe: "aos",
   },
   // Shared passives
   wd: {
     name: "White Dwarf",
-    description: "Increases weapon damage based on magazine size.",
+    description: "Increases experience gained from Gems by 8% per rank.",
     universe: "shared",
   },
   gn: {
     name: "Gauntlet",
-    description: "Increases damage against the target's weak point.",
+    description: "Increases inflicted damage by 10% per rank.",
     universe: "shared",
   },
   gl: {
     name: "Glue",
-    description: "Increases the duration of status effects on enemies.",
+    description:
+      "Reduces incoming damage by 1 and increases retaliatory damage by 10%.",
     universe: "shared",
   },
   bd: {
     name: "Bandolier",
-    description: "Increases the number of projectiles fired.",
+    description: "Reduces weapon reload time by 8% per rank.",
     universe: "shared",
   },
   lgs: {
     name: "Liquid Green Stuff",
-    description: "Increases the area of effect for weapons.",
+    description: "Increases maximum Wounds by 20% per rank.",
     universe: "shared",
   },
   bt: {
     name: "Bugman's Tankard",
-    description: "Increases the chance of applying status effects.",
+    description: "Restores 0.2 Wounds per second per rank.",
     universe: "shared",
   },
   tm: {
     name: "Tape Measure",
-    description: "Increases weapon range.",
+    description: "Increases attack size by 10% per rank.",
     universe: "shared",
   },
   hg: {
     name: "Hourglass",
-    description: "Reduces weapon cooldown.",
+    description: "Increases attack and effect duration by 10% per rank.",
     universe: "shared",
   },
   dc: {
     name: "Dice Cube",
-    description: "Increases critical hit chance.",
+    description: "Adds extra projectiles to weapons.",
     universe: "shared",
   },
   lb: {
     name: "Lightning Bolt",
-    description: "Adds a chain lightning effect to weapons.",
+    description: "Increases projectile speed by 10% per rank.",
     universe: "shared",
   },
   sa: {
     name: "Sabaton",
-    description: "Increases movement speed and melee damage.",
+    description: "Increases movement speed by 10% per rank.",
     universe: "shared",
   },
   mt: {
     name: "Magnet",
-    description: "Increases pickup range for items.",
+    description: "Increases the distance from which items can be collected.",
     universe: "shared",
   },
   sc: {
     name: "Scatter Die",
-    description: "Adds random stat boosts to weapons.",
+    description: "Increases Chance by 10% per rank.",
     universe: "shared",
   },
   gd: {
     name: "Golden Demon",
-    description: "Increases coin and XP drop rates.",
+    description: "Increases Coins earned by 10% per rank.",
     universe: "shared",
   },
   co: {
     name: "Chaos Sigil",
-    description: "Increases corruption-based effects.",
+    description:
+      "Increases enemy speed, health, quantity, and spawn frequency by 10%; higher ranks add Corruption.",
     universe: "shared",
   },
   rc: {
     name: "Figure Case",
-    description: "Increases save and defense stats.",
+    description:
+      "Adds one Redeployment per rank; redeploy with 50% of your Wounds.",
     universe: "shared",
   },
   av: {
     name: "Ardcoat",
-    description: "Reduces incoming damage.",
+    description: "Increases the invulnerability time after taking damage.",
     universe: "shared",
   },
   tk: {
     name: "Tactical Rock",
-    description: "Increases damage against armored enemies.",
+    description:
+      "Increases Strength, Skill, Sustain, and Aura, but attracts tougher enemies and adds Corruption at higher ranks.",
     universe: "shared",
   },
 };

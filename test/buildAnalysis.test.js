@@ -520,6 +520,18 @@ describe("computeBuildAnalysis", () => {
       expect(report.items.charActive).toContain("mg");
     });
 
+    it("does not mark a base upgradeable when its evolution is already picked", () => {
+      const build = emptyBuild();
+      build.character = "bva";
+      build.grantEvo = "tr";
+      build.weapons = ["sp"];
+
+      const report = computeBuildAnalysis(build);
+
+      expect(report.items.charActive).toContain("tr");
+      expect(report.upgradeableWeapons).not.toContain("sp");
+    });
+
     it("does not accumulate grantEvo across multiple calls", () => {
       // Changing grantEvo should replace the old value, not accumulate
       const build = emptyBuild();

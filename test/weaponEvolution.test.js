@@ -50,19 +50,37 @@ describe("weapon evolution build analysis", () => {
     expect(tile.hinted).toBe(true);
   });
 
-  it("marks unselected items as sealed when their slot limit is full", () => {
+  it("does not hint Chaos Sigil for Spear of the Faithful with Reliquary's Thorn", () => {
+    const build = emptyBuild();
+    build.character = "bva";
+    build.grantEvo = "tr";
+    build.weapons = ["sp"];
+
+    const tile = deriveItemTileData(
+      "passive",
+      "co",
+      computeBuildAnalysis(build),
+    );
+
+    expect(tile.hinted).toBe(false);
+  });
+
+  it("makes sealed unselected items non-toggleable", () => {
     const buildAnalysis = {
       ...computeBuildAnalysis(emptyBuild()),
       weaponsUsed: CONFIG.SLOTS.MAX_WEAPONS,
       passivesUsed: CONFIG.SLOTS.MAX_PASSIVES,
     };
 
-    expect(deriveItemTileData("weapon", "cs", buildAnalysis).isSealed).toBe(
-      true,
-    );
-    expect(deriveItemTileData("passive", "tm", buildAnalysis).isSealed).toBe(
-      true,
-    );
+    const weaponTile = deriveItemTileData("weapon", "cs", buildAnalysis);
+    expect(weaponTile.selected).toBe("no");
+    expect(weaponTile.isSealed).toBe(true);
+    expect(weaponTile.toggleable).toBe(false);
+
+    const passiveTile = deriveItemTileData("passive", "tm", buildAnalysis);
+    expect(passiveTile.selected).toBe("no");
+    expect(passiveTile.isSealed).toBe(true);
+    expect(passiveTile.toggleable).toBe(false);
   });
 
   it("marks a manual base as surpassed when its evolution is active", () => {

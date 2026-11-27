@@ -47,7 +47,8 @@
     color-mix(in srgb, #10b981 3%, transparent) 0 1px,
     transparent 1px 3px
   );
-  --bd-header: #c3ff8b;
+  --bd-header: #6abe30;
+  --bd-header-2: #17724d;
   --header-top: #292a29;
   --bg-panel: #0b110d;
   --bd-panel: #1c3326;
@@ -137,7 +138,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 [data-universe="aos"] button:where(:not(.btn, .seg-btn, .tile)) {
-  background-color: #291c0e;
+  background-color: #0d1628;
 
   &:hover {
     background-color: #9d6f1f;
@@ -186,7 +187,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   border-image-width: calc(var(--slice-t) * var(--u))
     calc(var(--slice-x) * var(--u)) calc(var(--slice-b) * var(--u));
   border-image-repeat: stretch;
-  image-rendering: pixelated;
+  /*image-rendering: pixelated;*/
   background: var(--fill) center / calc(100% - 2 * var(--inset) * var(--u))
     calc(100% - 2 * var(--inset) * var(--u)) no-repeat border-box;
   outline: none;
@@ -200,6 +201,10 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --inset: 3;
   --fill: linear-gradient(#291c0e, #291c0e);
   --fg: #ffffff;
+}
+
+:where([data-universe="aos"]) :is(.btn, .seg-btn) {
+  --fill: linear-gradient(#0d1628, #0d1628);
 }
 
 .btn-danger {
@@ -558,6 +563,7 @@ button:disabled:not(.tile) {
   z-index: 30;
   background: var(--bg-header);
   border-bottom: 1px solid var(--bd-header);
+  box-shadow: 2px 2px 2px var(--bd-header-2);
   border-top: 2px solid var(--header-top);
   backdrop-filter: blur(6px);
 }
@@ -923,7 +929,7 @@ button:disabled:not(.tile) {
   border: calc(4 * var(--u)) solid transparent;
   border-radius: 0;
   border-image: var(--frame) 4 / calc(4 * var(--u)) stretch;
-  image-rendering: pixelated;
+  /*image-rendering: pixelated;*/
   background-color: var(--fill);
   color: var(--sub-fg);
 }
@@ -1216,20 +1222,137 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 .tile {
-  aspect-ratio: 1 / 1;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
+  --bg-image: url("../i/tile/40k/outline.webp");
+  --content-opacity: 1;
   --tile-overlay-content: none;
-  --tile-overlay-inset: -2px;
+  --tile-overlay-inset: 0px;
   --tile-overlay-z: 15;
   --tile-overlay-border: 0;
   --tile-overlay-border-image: none;
   --tile-overlay-background: none;
   --tile-overlay-mask: none;
   --tile-overlay-animation: none;
+  aspect-ratio: 1 / 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  background: var(--bg-image) center / 100% 100% no-repeat;
+  /*image-rendering: pixelated;*/
+
+  .tile-sprite {
+    opacity: var(--content-opacity, 1);
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.tile {
+  &:is(div) {
+    --bg-image: url("../i/tile/40k/muted.webp");
+    --content-opacity: 0.4;
+  }
+
+  &:is(button):hover {
+    --bg-image: url("../i/tile/40k/hover2.webp");
+    opacity: 1;
+  }
+
+  &:is([data-selected="manual"]) {
+    --bg-image: url("../i/tile/40k/selected-live.webp");
+  }
+
+  &:is(
+    [data-selected="char"],
+    [data-selected="stage"],
+    [data-selected="upgrade"]
+  ) {
+    --bg-image: url("../i/tile/40k/autoglow-live.webp");
+    --content-opacity: 1;
+  }
+
+  &:is([data-hinted="true"]):not([data-is-sealed="true"]) {
+    --tile-overlay-background: url("../i/tile/40k/reticulate.webp") center /
+      100% 100% no-repeat;
+    --tile-overlay-content: "";
+  }
+
+  &:not([data-selected="no"])[data-upgrade-type="evolution"] {
+    --tile-overlay-background: url("../i/tile/evoringani.gif") center / 100%
+      100% no-repeat;
+    --tile-overlay-content: "";
+  }
+
+  &:not([data-selected="no"])[data-upgrade-type="gift"] {
+    --tile-overlay-background: url("../i/tile/giftringani.gif") center / 100%
+      100% no-repeat;
+    --tile-overlay-content: "";
+    image-rendering: pixelated;
+  }
+
+  &[data-surpassed="true"] {
+    --bg-image: url("../i/tile/40k/selected.webp");
+    opacity: 0.5;
+  }
+
+  &:is(
+      [data-selected="char"],
+      [data-selected="stage"],
+      [data-selected="upgrade"]
+    )[data-surpassed="true"] {
+    --bg-image: url("../i/tile/40k/autoglow.webp") !important;
+  }
+
+  &[data-is-sealed="true"] {
+    --tile-overlay-background: url("../i/tile/waxseal.webp") center / 100% 100%
+      no-repeat;
+    --tile-overlay-content: "";
+  }
+}
+
+:where([data-universe="aos"]) .tile {
+  &:is(div) {
+    --bg-image: url("../i/tile/aos/muted.webp");
+  }
+
+  &:is(button):hover {
+    --bg-image: url("../i/tile/aos/hover2.webp");
+  }
+
+  &:is([data-selected="manual"]) {
+    --bg-image: url("../i/tile/aos/selected-live.webp");
+  }
+
+  &:is(
+    [data-selected="char"],
+    [data-selected="stage"],
+    [data-selected="upgrade"]
+  ) {
+    --bg-image: url("../i/tile/aos/autoglow-live.webp");
+  }
+
+  &:is([data-hinted="true"]):not([data-is-sealed="true"]) {
+    --tile-overlay-background: url("../i/tile/aos/reticulate.png") center /
+      100% 100% no-repeat;
+  }
+
+  &[data-surpassed="true"] {
+    --bg-image: url("../i/tile/aos/selected.webp");
+  }
+
+  &:is(
+      [data-selected="char"],
+      [data-selected="stage"],
+      [data-selected="upgrade"]
+    )[data-surpassed="true"] {
+    --bg-image: url("../i/tile/aos/autoglow.webp") !important;
+  }
 }
 
 .tile::after {
@@ -1246,41 +1369,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   animation: var(--tile-overlay-animation);
 }
 
-div.tile {
-  cursor: default;
-}
-
-.tile[data-selected="upgrade"] {
-  --tile-overlay-content: "";
-  --tile-overlay-background:
-    url("../cursoroutline.webp") center / 100% 100% no-repeat,
-    var(--tile-upgrade-gradient, transparent);
-  --tile-overlay-mask: url("../cursormask.webp") center / 100% 100% no-repeat;
-  animation: gift-gradient-rotate 4s linear infinite;
-}
-
-.tile[data-selected="upgrade"][data-upgrade-type="evolution"] {
-  --tile-upgrade-gradient: linear-gradient(
-    var(--gift-gradient-angle),
-    #e18923 0%,
-    #fdfdfb 50%,
-    #e18923 100%
-  );
-}
-
-.tile[data-selected="upgrade"][data-upgrade-type="gift"] {
-  --tile-upgrade-gradient: linear-gradient(
-    var(--gift-gradient-angle),
-    #5382cb 0%,
-    #6638c3 12.5%,
-    #9740c3 20%,
-    #fcfbfd 50%,
-    #9740c3 80%,
-    #6638c3 87.5%,
-    #5382cb 100%
-  );
-}
-
 @keyframes gift-gradient-rotate {
   from {
     --gift-gradient-angle: 180deg;
@@ -1294,32 +1382,6 @@ div.tile {
   .tile[data-selected="upgrade"] {
     animation: none;
   }
-}
-
-button.tile[data-selected="no"] {
-  --tile-overlay-content: "";
-  --tile-overlay-background: url("../frame40k-rest.webp") center / 100% 100% no-repeat;
-}
-
-.tile[data-selected="char"],
-.tile[data-selected="stage"] {
-  --tile-overlay-content: "";
-  --tile-overlay-background: url("../aoscursor.webp") center / 100% 100% no-repeat;
-}
-
-.tile[data-selected="manual"] {
-  --tile-overlay-content: "";
-  --tile-overlay-background: url("../frameselected.webp") center / 100% 100% no-repeat;
-}
-
-.tile-sprite {
-  position: relative;
-  z-index: 10;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* Individual WebP Sprite Icons (from references/sprites.css) */
@@ -1736,7 +1798,7 @@ button.tile[data-selected="no"] {
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  image-rendering: pixelated;
+  /*image-rendering: pixelated;*/
   pointer-events: none;
 }
 
@@ -1981,7 +2043,6 @@ button.tile[data-selected="no"] {
   --border-image: url("data:image/webp;base64,UklGRjwBAABXRUJQVlA4TDABAAAvKQAXEJegKJKk5va+EXhmBKAG+djAjKJIkprL6XUCOCSgAFW456cmkqTodsP70zMAyMI7MkjmPwgEgfz/WftgIiaSKkAAAhD2pRhVFtT+ztmSLUrjzXVfM0CQbFuJM65fYPa/2/+DQzw5J6L/E7AfcFfdT3KMaCJDI2WXqIlMowBTC0YTZBJql6DRRIaETmvHnrY82ArsOu5B9aCtsGPhXlR6Fi+Yx9NQRp96As6cAMtQRuegqV65ePVOJZrq87t6c6RMB+2UYRlubiVdocYONzs1OsZFHSUzVIa5qEPpCgQHC77DdN0ubqGjnylHp1FO41L9xpEYinLZnmVQ+5WhnENbvtAHdAFa9QU6Pz2ha7HnWQ91Oj7roQ7T0miCTCr37Kp7gkYTGRIwtf5vTXE4");
   --border-slice-size: 25 20 66 20;
 }
-
 
 /* ==========================================================================
    8. UTILITY CLASSES (extracted from inline styles)

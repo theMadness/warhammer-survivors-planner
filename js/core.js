@@ -713,7 +713,7 @@ const computeBuildAnalysis = (build) => {
             state.upgradeableWeapons.add(weapon.evolution);
           }
         }
-      } else {
+      } else if (!allItems.has(weapon.evolution)) {
         state.upgradeableWeapons.add(w);
       }
     }
@@ -823,18 +823,21 @@ export const deriveItemTileData = (type, id, buildAnalysis) => {
         return "no";
     }
   })({ id, buildAnalysis });
+  const isSealed =
+    selected === "no" &&
+    (type === "weapon"
+      ? buildAnalysis.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
+      : buildAnalysis.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES);
 
   return {
     id,
     selected,
     toggleable:
-      ["no", "manual"].includes(selected) &&
+      (selected === "manual" || (selected === "no" && !isSealed)) &&
       (type === "passive" || item.type === "base"),
     hinted:
       buildAnalysis.upgradesReadyForWeapons.has(item.passive) ||
-      buildAnalysis.upgradeableWeapons.some(
-        (w) => WEAPONS[w]?.passive === id && true,
-      ),
+      buildAnalysis.upgradeableWeapons.some((w) => WEAPONS[w]?.passive === id),
     surpassed:
       selected !== "no" &&
       WEAPONS[item?.evolution]?.type === "evol" &&
@@ -842,11 +845,7 @@ export const deriveItemTileData = (type, id, buildAnalysis) => {
       !buildAnalysis.items.charActive.has(item?.evolution),
     upgradeType:
       item.type === "gift" ? "gift" : item.type === "evol" ? "evolution" : null,
-    isSealed:
-      selected === "no" &&
-      (type === "weapon"
-        ? buildAnalysis.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
-        : buildAnalysis.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES),
+    isSealed,
   };
 };
 
