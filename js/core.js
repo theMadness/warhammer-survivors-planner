@@ -851,6 +851,48 @@ export const deriveItemTileData = (type, id, buildAnalysis) => {
 };
 
 /**
+ * Get the other grid items that share an evolution recipe with a tile.
+ * @param {string} tileId Namespaced grid tile ID.
+ * @param {UniverseKey} universe Active universe.
+ * @param {Record<string, Weapon>} [weapons] Weapon lookup to use instead of the shared table.
+ * @param {Record<string, Passive>} [passives] Passive lookup to use instead of the shared table.
+ * @returns {string[]} Namespaced IDs for the recipe's other items.
+ */
+export const deriveSynergyItemIds = (
+  tileId,
+  universe,
+  weapons = WEAPONS,
+  passives = PASSIVES,
+) => {
+  const partners = new Set();
+  for (const [weapon, data] of Object.entries(weapons)) {
+    const evolution = weapons[data.evolution];
+    if (
+      (data.universe !== universe && data.universe !== "shared") ||
+      !data.evolution ||
+      data.type === "grant" ||
+      data.type === "grant_evolved" ||
+      evolution?.type === "grant" ||
+      evolution?.type === "grant_evolved" ||
+      (!data.passive && data.passive !== null) ||
+      (data.passive && !passives[data.passive])
+    )
+      continue;
+
+    const recipeItems = [
+      `weapon:${weapon}`,
+      ...(data.passive ? [`passive:${data.passive}`] : []),
+      `weapon:${data.evolution}`,
+    ];
+    if (!recipeItems.includes(tileId)) continue;
+    for (const itemId of recipeItems) {
+      if (itemId !== tileId) partners.add(itemId);
+    }
+  }
+  return [...partners];
+};
+
+/**
  * Derive complete and partial evolution recipes for the synergy matrix.
  * @param {Object} options Inputs used to derive the matrix.
  * @param {Build} [options.build] Current build state, when available.

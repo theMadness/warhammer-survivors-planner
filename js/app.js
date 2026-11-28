@@ -12,6 +12,7 @@ import computeBuildAnalysis, {
   decodeBuildInput,
   deriveBaneListData,
   deriveItemTileData,
+  deriveSynergyItemIds,
   deriveSynergyMatrixData,
   emptyBuild,
   encodeBuildHash,
@@ -707,6 +708,26 @@ const render = () => {
   }
 };
 
+/** Highlight visible grid tiles that share an evolution recipe with the hovered tile. */
+const updateSynergyHighlights = (tileEl) => {
+  const partners = new Set(
+    deriveSynergyItemIds(tileEl.dataset.tileId, state.universe),
+  );
+  appEl
+    .querySelectorAll(".tile-synergy-highlight")
+    .forEach((el) => el.classList.remove("tile-synergy-highlight"));
+  appEl.querySelectorAll(".tile[data-tile-id]").forEach((el) => {
+    if (partners.has(el.dataset.tileId))
+      el.classList.add("tile-synergy-highlight");
+  });
+};
+
+const clearSynergyHighlights = () => {
+  appEl
+    .querySelectorAll(".tile-synergy-highlight")
+    .forEach((el) => el.classList.remove("tile-synergy-highlight"));
+};
+
 /* ==========================================================================
   6. DELEGATED EVENT LISTENERS
   ========================================================================== */
@@ -897,6 +918,7 @@ appEl.addEventListener("mouseover", (e) => {
         inspectorDescriptions,
       );
     }
+    if (!tileEl.contains(e.relatedTarget)) updateSynergyHighlights(tileEl);
     return;
   }
   const ddItem = e.target.closest("[data-action='select-char']");
@@ -909,6 +931,11 @@ appEl.addEventListener("mouseover", (e) => {
       });
     }
   }
+});
+
+appEl.addEventListener("mouseout", (e) => {
+  const tileEl = e.target.closest("[data-tile-id]");
+  if (tileEl && !tileEl.contains(e.relatedTarget)) clearSynergyHighlights();
 });
 
 document.addEventListener("mousedown", (e) => {

@@ -1333,7 +1333,9 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
     --content-opacity: 1;
   }
 
-  &:is([data-hinted="true"]):not([data-is-sealed="true"]) {
+  &:is([data-hinted="true"], .tile-synergy-highlight):not(
+      [data-is-sealed="true"]
+    ) {
     --tile-overlay-background: url("../i/tile/40k/reticulate.webp") center /
       100% 100% no-repeat;
     --tile-overlay-content: "";
@@ -1396,9 +1398,11 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
     --bg-image: url("../i/tile/aos/autoglow-live.webp");
   }
 
-  &:is([data-hinted="true"]):not([data-is-sealed="true"]) {
-    --tile-overlay-background: url("../i/tile/aos/reticulate.webp") center / 100%
-      100% no-repeat;
+  &:is([data-hinted="true"], .tile-synergy-highlight):not(
+      [data-is-sealed="true"]
+    ) {
+    --tile-overlay-background: url("../i/tile/aos/reticulate.webp") center /
+      100% 100% no-repeat;
   }
 
   &[data-surpassed="true"] {
@@ -1416,6 +1420,10 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   &[data-is-sealed="true"] {
     --bg-image: url("../i/tile/aos/red.webp");
   }
+}
+
+.tile.tile-synergy-highlight:not([data-is-sealed="true"]), [data-hinted="true"] {
+  --tile-overlay-border: 1px solid var(--accent-2);
 }
 
 .tile::after {
