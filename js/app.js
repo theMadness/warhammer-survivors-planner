@@ -261,28 +261,33 @@ const computeDerived = () => {
 const appEl = document.getElementById("app");
 /** @type {Map<string, InspectorItem>} Grid tile lookup used by the inspector. */
 let tileIndex = new Map();
+/** @type {InspectorItem[]} All item descriptions for the active universe. */
+let inspectorDescriptions = [];
 /** @type {UniverseKey|null} */
 let lastUniverseRendered = null;
 
 /**
  *  @param {TileData} t Fully composed grid tile.
+ *  @param {"weapon"|"passive"} kind Tile category.
  *  @returns {string} Tile HTML.
  */
-const renderCell = ({
-  id,
-  selected,
-  toggleable,
-  hinted,
-  surpassed,
-  upgradeType,
-  isSealed,
-}) => {
+const renderCell = (
+  { id, selected, toggleable, hinted, surpassed, upgradeType, isSealed },
+  kind,
+) => {
   const tileElement = toggleable ? "button" : "div";
   const actionAttr = toggleable
     ? `type="button" data-action="toggle" data-name="${id}"`
     : `aria-disabled="true"`;
+  const tileId = `${kind}:${id}`;
+  tileIndex.set(tileId, {
+    id: tileId,
+    name: id,
+    detail: Utils.getDescription(id) || "",
+  });
   const tileData = {
     id,
+    tileId,
     selected,
     hinted,
     surpassed,
@@ -297,21 +302,36 @@ const renderCell = ({
   );
 };
 
-/** @param {InspectorItem|null} item Inspected item, or null for the empty state. @returns {string} Inspector HTML. */
-const renderInspector = (item) => {
-  if (!item) {
-    return `<p class="meta inspector-empty-msg">Click base weapons &amp; passives to toggle your <strong class="inspector-highlight-green">${CONFIG.SLOTS.MAX_WEAPONS}+${CONFIG.SLOTS.MAX_PASSIVES} slots</strong>. <strong class="inspector-highlight-cyan">Archeotech</strong>, <strong class="inspector-highlight-amber">Reliquary</strong> &amp; <strong class="inspector-highlight-cyan">Exotic Weaponry</strong> use <strong class="inspector-highlight-zinc">0 slots</strong>.</p>`;
-  }
-
-  return (
-    `<div class="row min-0 gap-md">` +
-    `<div class="inspector-thumb">${spriteHtml(item.name)}</div>` +
-    `<div class="min-0">` +
-    `<div class="truncate inspector-name">${esc(Utils.resolveName(item.name))}</div>` +
-    `<div class="truncate meta">${esc(item.detail)}</div>` +
+/**
+ *  @param {InspectorItem|null} item Inspected item, or null for the empty state.
+ *  @param {InspectorItem[]} descriptions All descriptions that can be inspected.
+ *  @returns {string} Inspector HTML.
+ */
+const renderInspector = (item, descriptions) => {
+  const names = descriptions
+    .map((candidate) => {
+      const active = candidate.id === item?.id;
+      return `<div class="inspector-name" data-active="${active}" aria-hidden="${!active}">${esc(Utils.resolveName(candidate.name))}</div>`;
+    })
+    .join("");
+  const details = descriptions
+    .map((candidate) => {
+      const active = candidate.id === item?.id;
+      return `<div class="meta" data-active="${active}" aria-hidden="${!active}">${esc(candidate.detail)}</div>`;
+    })
+    .join("");
+  const content =
+    `<div class="row min-0 gap-md inspector-content${item ? "" : " inspector-content-reserve"}"${item ? "" : ` aria-hidden="true"`}>` +
+    `<div class="inspector-thumb">${item ? spriteHtml(item.name) : ""}</div>` +
+    `<div class="min-0 flex-1 inspector-copy">` +
+    `<div class="inspector-names">${names}</div>` +
+    `<div class="inspector-descriptions">${details}</div>` +
     `</div>` +
-    `</div>`
-  );
+    `</div>`;
+
+  return item
+    ? content
+    : `<div class="inspector-empty-state">${content}<p class="meta inspector-empty-msg">Pick your weapons and passives to assemble your in-game build.</p></div>`;
 };
 
 /** @param {AppSynergyRecipe} recipe Recipe to display. @returns {string} Recipe row HTML. */
@@ -371,6 +391,18 @@ const render = () => {
       PASSIVES[id].universe === state.universe ||
       PASSIVES[id].universe === "shared",
   );
+  inspectorDescriptions = [
+    ...allWeaponsOrder.map((id) => ({
+      id: `weapon:${id}`,
+      name: id,
+      detail: Utils.getDescription(id) || "",
+    })),
+    ...universePassives.map((id) => ({
+      id: `passive:${id}`,
+      name: id,
+      detail: Utils.getDescription(id) || "",
+    })),
+  ];
   const matrix = deriveSynergyMatrixData({
     build,
     buildAnalysis,
@@ -605,12 +637,6 @@ const render = () => {
   const weaponsAtCap = buildAnalysis.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS;
   const passivesAtCap = buildAnalysis.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
 
-  if (state.inspected)
-    state.inspected = tileIndex.get(state.inspected.id) || null;
-  document.getElementById("inspector").innerHTML = renderInspector(
-    state.inspected,
-  );
-
   const tabs = [
     { id: "all", label: "All" },
     { id: "base", label: "Base" },
@@ -636,7 +662,7 @@ const render = () => {
       ? `<div class="grid-empty">No sealed weapons — weapon slots are not yet full.</div>`
       : `<div class="grid-empty">No weapon or evolution tiles match the current filter.</div>`;
   document.getElementById("weapons-grid").innerHTML = filteredWeapons.length
-    ? `<div class="grid">${filteredWeapons.map((w) => renderCell(deriveItemTileData("weapon", w, buildAnalysis))).join("")}</div>`
+    ? `<div class="grid">${filteredWeapons.map((w) => renderCell(deriveItemTileData("weapon", w, buildAnalysis), "weapon")).join("")}</div>`
     : weaponsEmpty;
 
   const pExtras = bonusP.length ? `<span>+${bonusP.length} Stage</span>` : "";
@@ -651,8 +677,15 @@ const render = () => {
       ? `<div class="grid-empty">No sealed passives — passive slots are not yet full.</div>`
       : `<div class="grid-empty">No passives match the current filter.</div>`;
   document.getElementById("passives-grid").innerHTML = filteredPassives.length
-    ? `<div class="grid">${filteredPassives.map((p) => renderCell(deriveItemTileData("passive", p, buildAnalysis))).join("")}</div>`
+    ? `<div class="grid">${filteredPassives.map((p) => renderCell(deriveItemTileData("passive", p, buildAnalysis), "passive")).join("")}</div>`
     : passivesEmpty;
+
+  if (state.inspected)
+    state.inspected = tileIndex.get(state.inspected.id) || null;
+  document.getElementById("inspector").innerHTML = renderInspector(
+    state.inspected,
+    inspectorDescriptions,
+  );
 
   const modalEl = document.getElementById("modal");
   modalEl.hidden = !state.shareOpen;
@@ -859,7 +892,10 @@ appEl.addEventListener("mouseover", (e) => {
     const item = tileIndex.get(tileEl.dataset.tileId);
     if (item && state.inspected?.id !== item.id) {
       state.inspected = item;
-      document.getElementById("inspector").innerHTML = renderInspector(item);
+      document.getElementById("inspector").innerHTML = renderInspector(
+        item,
+        inspectorDescriptions,
+      );
     }
     return;
   }

@@ -26,9 +26,11 @@
     "Segoe UI", Roboto, sans-serif;
   --font-fancy: "Alagard", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
+
+  --grid-cols: 8;
+  --max-cell-size: 50px;
 
   --zinc-950: #09090b;
   --zinc-900: #18181b;
@@ -543,7 +545,6 @@ button:disabled:not(.tile) {
   font-style: italic;
   background: var(--bg-subpanel);
   border: 1px solid var(--bd-panel);
-  border-radius: var(--radius-sm);
 }
 
 .grid-empty {
@@ -1124,7 +1125,6 @@ button:disabled:not(.tile) {
 
 .evo-op {
   font-size: 1.375rem;
-  font-weight: 700;
   line-height: 1;
   color: #c9a24a;
 }
@@ -1192,10 +1192,42 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   gap: 0.75rem;
 }
 
+.inspector-names,
+.inspector-descriptions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.inspector-names > *,
+.inspector-descriptions > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.inspector-names > [data-active="true"],
+.inspector-descriptions > [data-active="true"] {
+  visibility: visible;
+}
+
+.inspector-empty-state {
+  position: relative;
+  width: 100%;
+}
+
+.inspector-content-reserve {
+  visibility: hidden;
+}
+
+.inspector-empty-state .inspector-empty-msg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+}
+
 .inspector-thumb {
   width: 2rem;
   height: 2rem;
-  border-radius: var(--radius-sm);
   background: var(--zinc-900);
   border: 1px solid var(--zinc-700);
   display: flex;
@@ -1210,19 +1242,36 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 .grid {
+  --grid-gap: 0.5rem;
   display: grid;
-  grid-template-columns: repeat(var(--grid-cols, 8), minmax(0, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  gap: var(--grid-gap);
+  max-width: calc(
+    ((var(--grid-cols) - 1) * var(--grid-gap)) +
+      (var(--grid-cols) * var(--max-cell-size))
+  );
 }
 
 @media (min-width: 640px) {
   .grid {
-    gap: 0.625rem;
+    --grid-gap: 0.625rem;
   }
+}
+
+.sprite-icon {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  /*image-rendering: pixelated;*/
+  pointer-events: none;
 }
 
 .tile {
   --bg-image: url("../i/tile/40k/outline.webp");
+  --bg-zoom: 96%;
   --content-opacity: 1;
   --tile-overlay-content: none;
   --tile-overlay-inset: 0px;
@@ -1238,7 +1287,7 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   align-items: center;
   justify-content: center;
   user-select: none;
-  background: var(--bg-image) center / 100% 100% no-repeat;
+  background: var(--bg-image) center / var(--bg-zoom) var(--bg-zoom) no-repeat;
   /*image-rendering: pixelated;*/
 
   .tile-sprite {
@@ -1250,6 +1299,12 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .sprite-icon {
+    width: 60%;
+    height: 60%;
+    image-rendering: pixelated;
   }
 }
 
@@ -1274,6 +1329,7 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
     [data-selected="upgrade"]
   ) {
     --bg-image: url("../i/tile/40k/autoglow-live.webp");
+    --bg-zoom: 100%;
     --content-opacity: 1;
   }
 
@@ -1307,12 +1363,15 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
       [data-selected="upgrade"]
     )[data-surpassed="true"] {
     --bg-image: url("../i/tile/40k/autoglow.webp") !important;
+    --bg-zoom: 100%;
   }
 
   &[data-is-sealed="true"] {
     --tile-overlay-background: url("../i/tile/waxseal.webp") center / 100% 100%
       no-repeat;
     --tile-overlay-content: "";
+    --tile-overlay-z: 30;
+    --bg-image: url("../i/tile/40k/red.webp");
   }
 }
 
@@ -1338,8 +1397,8 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   }
 
   &:is([data-hinted="true"]):not([data-is-sealed="true"]) {
-    --tile-overlay-background: url("../i/tile/aos/reticulate.png") center /
-      100% 100% no-repeat;
+    --tile-overlay-background: url("../i/tile/aos/reticulate.webp") center / 100%
+      100% no-repeat;
   }
 
   &[data-surpassed="true"] {
@@ -1352,6 +1411,10 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
       [data-selected="upgrade"]
     )[data-surpassed="true"] {
     --bg-image: url("../i/tile/aos/autoglow.webp") !important;
+  }
+
+  &[data-is-sealed="true"] {
+    --bg-image: url("../i/tile/aos/red.webp");
   }
 }
 
@@ -1791,24 +1854,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   background-image: url(data:image/webp;base64,UklGRkwBAABXRUJQVlA4TEABAAAvEUAEEBfBqLZtJd+H/j8N6EVIb0AGHbrriEUOtpFtK/mOe+iRtUGxFEJGB+SWufuwCQAwydwH3PQlAn00AAX08s+d+Q8AwKubsZFACGjKSdt2rBgh4AFeIA8bPBhwPbSmmeKd/Ojw3guvMkLWwMuCWAsGmNPOvVpr2h6+53GSZRIF/QJARFb4zqyA0emDP8h+QR6Aw9pW24YoyDUKKCHuJkX7L1lPRojov9q2bRjZTlmTL0ImyBQqAvjKc976ygBfmZZjmNNQZNoX+ugwv7SFIiQiqsMs2kAkBp2I02N2EoHvznhB5yyaYRbqACZPFo2xaErWiLEWrwaPWe6UELYmCrkKWUTLfJ6zu2WLMJF6Pn9jIsBKKsxe/fn7zQ5C5Eb6VlU/n2fqyUQp/nbMWUKAGxE9Unzl6Gk4jjn/zB+fCg==);
 }
 
-.sprite-icon {
-  display: inline-block;
-  width: 2rem;
-  height: 2rem;
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  /*image-rendering: pixelated;*/
-  pointer-events: none;
-}
-
-@media (min-width: 640px) {
-  .tile .sprite-icon {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-}
-
 .evo-lock {
   position: absolute;
   top: 2px;
@@ -2058,7 +2103,7 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 .inspector-name {
-  font-size: 12px;
+  font-size: 24px;
   color: var(--zinc-100);
 }
 
@@ -2165,7 +2210,7 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
   line-height: 1.4;
 }
 
@@ -2210,15 +2255,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   width: 1.5rem;
   height: 1.5rem;
   flex-shrink: 0;
-}
-
-.bane-weapon-name {
-  font-weight: 600;
-}
-
-.bane-boss-name {
-  font-weight: 600;
-  opacity: 0.85;
 }
 
 .bane-check {
