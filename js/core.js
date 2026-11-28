@@ -825,6 +825,7 @@ export const deriveItemTileData = (type, id, buildAnalysis) => {
   })({ id, buildAnalysis });
   const isSealed =
     selected === "no" &&
+    (type === "passive" || item.type === "base") &&
     (type === "weapon"
       ? buildAnalysis.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
       : buildAnalysis.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES);
