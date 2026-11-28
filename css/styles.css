@@ -967,93 +967,30 @@ button:disabled:not(.tile) {
   display: flex;
   align-items: center;
   flex-shrink: 0;
+  width: 10rem;
+  height: 1.5rem;
 }
 
 .slot-bar-track {
-  width: 10rem;
-  height: 1.5rem;
-  padding: 3px;
-  background-color: var(--zinc-950);
-  --radius: 2px;
-  --ring-width: 1px;
-  --border-width: 2px;
-  --outer-radius: calc(var(--radius) + var(--ring-width));
-  --corner-box: calc(var(--outer-radius) + 4px);
-  border: var(--border-width) solid transparent;
-  background-repeat: no-repeat;
-  background-image:
-    radial-gradient(
-      circle at top left,
-      #01ff60 0 var(--radius),
-      #00cd4e var(--radius) var(--outer-radius),
-      transparent var(--outer-radius)
-    ),
-    radial-gradient(
-      circle at top right,
-      #01ff60 0 var(--radius),
-      #00cd4e var(--radius) var(--outer-radius),
-      transparent var(--outer-radius)
-    ),
-    radial-gradient(
-      circle at bottom left,
-      #01ff60 0 var(--radius),
-      #00cd4e var(--radius) var(--outer-radius),
-      transparent var(--outer-radius)
-    ),
-    radial-gradient(
-      circle at bottom right,
-      #01ff60 0 var(--radius),
-      #00cd4e var(--radius) var(--outer-radius),
-      transparent var(--outer-radius)
-    ),
-    linear-gradient(#008b35, #008b35);
-  background-size:
-    var(--corner-box) var(--corner-box),
-    var(--corner-box) var(--corner-box),
-    var(--corner-box) var(--corner-box),
-    var(--corner-box) var(--corner-box),
-    100% 100%;
-  background-origin: border-box;
-  background-position:
-    top left,
-    top right,
-    bottom left,
-    bottom right,
-    center;
-  -webkit-mask:
-    linear-gradient(#fff 0 0) padding-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  --bar-frame: url("../i/others/40k/progressbarframe.webp");
+  --bar-fill: url("../i/others/40k/progressbar.webp");
+  position: absolute;
+  inset: 0;
+  border: 3px solid transparent;
+  border-image: var(--bar-frame) 3 / 3px stretch;
 }
 
 .slot-bar-fill {
-  --margin: 2px;
   position: absolute;
-  top: 3px;
-  left: 3px;
-  height: calc(100% - 6px);
+  top: 0;
+  left: 0;
+  height: 100%;
   width: 0%;
-  background: radial-gradient(
-    circle at 100% 50%,
-    #fff 4px,
-    color-mix(in lch, #fff 30%, var(--accent-1)) 4px,
-    rgba(1, 255, 96, 1) 7px,
-    var(--accent-1) 7px,
-    var(--accent-1) calc(100% - 4px),
-    rgba(0, 150, 57, 1) calc(100% - 4px)
-  );
+  border: 2px solid transparent;
+  border-width: 2px 3px;
+  border-image: var(--bar-fill) 2 3 fill / 2px 3px stretch;
   transition: width 0.25s ease;
   z-index: 0;
-}
-
-.slot-bar-fill::after {
-  height: calc(100% - (2 * var(--margin)));
-  width: calc(100% - (2 * var(--margin)));
-  content: "";
-  background: var(--accent-1);
-  display: block;
-  margin: var(--margin);
 }
 
 .slot-bar-label {
@@ -1076,8 +1013,9 @@ button:disabled:not(.tile) {
   white-space: nowrap;
 }
 
-[data-universe="aos"] .slot-bar-fill {
-  background: #38bdf8;
+[data-universe="aos"] .slot-bar-track {
+  --bar-frame: url("../i/others/aos/progressbarframe.webp");
+  --bar-fill: url("../i/others/aos/progressbar.webp");
 }
 
 /* Synergy matrix cards are sprite recipe rows (weapon + passive = evolution).

@@ -358,13 +358,17 @@ const renderEvoRow = (recipe) => {
  *  @param {string} extras Additional inline markup.
  *  @returns {string} Slot meter HTML.
  */
-const renderSlotBar = (count, max, extras) =>
-  `<span class="slot-bar">` +
-  `<span class="slot-bar-track"></span>` +
-  `<span class="slot-bar-fill" style="width: ${Math.round((count / max) * 100)}%"></span>` +
-  `<span class="slot-bar-label">${count}/${max}</span>` +
-  `</span>` +
-  extras;
+const renderSlotBar = (count, max, extras) => {
+  const progress =
+    max > 0 ? Math.max(0, Math.min(100, Math.round((count / max) * 100))) : 0;
+  return (
+    `<span class="slot-bar">` +
+    `<span class="slot-bar-track"><span class="slot-bar-fill" style="width: ${progress}%"></span></span>` +
+    `<span class="slot-bar-label">${count}/${max}</span>` +
+    `</span>` +
+    extras
+  );
+};
 
 /**
  *  @param {AppSynergyRecipe} recipe Completed recipe to display.
