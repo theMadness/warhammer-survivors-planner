@@ -415,10 +415,11 @@ const render = () => {
   });
   const { complete, missingPassive, missingWeapon } = matrix;
 
-  const hasGrantBase = buildAnalysis.items.charActive.some(
+  const activeCharacterItems = [...buildAnalysis.items.charActive];
+  const hasGrantBase = activeCharacterItems.some(
     (i) => WEAPONS[i]?.type === "grant",
   );
-  const hasGrantEvo = buildAnalysis.items.charActive.some(
+  const hasGrantEvo = activeCharacterItems.some(
     (i) => WEAPONS[i]?.type === "grant_evolved",
   );
   const hasGrantAny = hasGrantBase || hasGrantEvo;
@@ -480,9 +481,7 @@ const render = () => {
   }
 
   const charCallout = document.getElementById("char-callout");
-  const calloutIcons = [...buildAnalysis.items.charActive].map((wId) =>
-    spriteHtml(wId),
-  );
+  const calloutIcons = activeCharacterItems.map((wId) => spriteHtml(wId));
   charCallout.innerHTML = selectedCharacter
     ? `<div class="callout char-callout" data-tone="char">` +
       (selectedCharacter.passive

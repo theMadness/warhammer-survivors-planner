@@ -189,7 +189,6 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   border-image-width: calc(var(--slice-t) * var(--u))
     calc(var(--slice-x) * var(--u)) calc(var(--slice-b) * var(--u));
   border-image-repeat: stretch;
-  /*image-rendering: pixelated;*/
   background: var(--fill) center / calc(100% - 2 * var(--inset) * var(--u))
     calc(100% - 2 * var(--inset) * var(--u)) no-repeat border-box;
   outline: none;
@@ -511,12 +510,6 @@ button:disabled:not(.tile) {
   gap: 0.75rem;
 }
 
-.truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .min-0 {
   min-width: 0;
 }
@@ -590,7 +583,6 @@ button:disabled:not(.tile) {
 @media (min-width: 640px) {
   .title {
     font-size: 1.5rem;
-    font-weight: normal;
   }
 }
 
@@ -930,7 +922,6 @@ button:disabled:not(.tile) {
   border: calc(4 * var(--u)) solid transparent;
   border-radius: 0;
   border-image: var(--frame) 4 / calc(4 * var(--u)) stretch;
-  /*image-rendering: pixelated;*/
   background-color: var(--fill);
   color: var(--sub-fg);
 }
@@ -1098,11 +1089,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 /* ==========================================================================
    6. BIT BOX INSPECTOR, GRID, UNIFIED TILE & SINGLE-ATLAS SPRITE
    ========================================================================== */
-@property --gift-gradient-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 180deg;
-}
 
 .toolbar {
   display: flex;
@@ -1203,7 +1189,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  /*image-rendering: pixelated;*/
   pointer-events: none;
 }
 
@@ -1212,13 +1197,9 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   --bg-zoom: 96%;
   --content-opacity: 1;
   --tile-overlay-content: none;
-  --tile-overlay-inset: 0px;
   --tile-overlay-z: 15;
   --tile-overlay-border: 0;
-  --tile-overlay-border-image: none;
   --tile-overlay-background: none;
-  --tile-overlay-mask: none;
-  --tile-overlay-animation: none;
   aspect-ratio: 1 / 1;
   position: relative;
   display: flex;
@@ -1226,7 +1207,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   justify-content: center;
   user-select: none;
   background: var(--bg-image) center / var(--bg-zoom) var(--bg-zoom) no-repeat;
-  /*image-rendering: pixelated;*/
 
   .tile-sprite {
     opacity: var(--content-opacity, 1);
@@ -1367,30 +1347,11 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 .tile::after {
   content: var(--tile-overlay-content);
   position: absolute;
-  inset: var(--tile-overlay-inset);
+  inset: 0;
   border: var(--tile-overlay-border);
-  border-image: var(--tile-overlay-border-image);
   pointer-events: none;
   z-index: var(--tile-overlay-z);
   background: var(--tile-overlay-background);
-  mask: var(--tile-overlay-mask);
-  -webkit-mask: var(--tile-overlay-mask);
-  animation: var(--tile-overlay-animation);
-}
-
-@keyframes gift-gradient-rotate {
-  from {
-    --gift-gradient-angle: 180deg;
-  }
-  to {
-    --gift-gradient-angle: 540deg;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tile[data-selected="upgrade"] {
-    animation: none;
-  }
 }
 
 /* Individual WebP Sprite Icons (from references/sprites.css) */
@@ -1800,21 +1761,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   background-image: url(data:image/webp;base64,UklGRkwBAABXRUJQVlA4TEABAAAvEUAEEBfBqLZtJd+H/j8N6EVIb0AGHbrriEUOtpFtK/mOe+iRtUGxFEJGB+SWufuwCQAwydwH3PQlAn00AAX08s+d+Q8AwKubsZFACGjKSdt2rBgh4AFeIA8bPBhwPbSmmeKd/Ojw3guvMkLWwMuCWAsGmNPOvVpr2h6+53GSZRIF/QJARFb4zqyA0emDP8h+QR6Aw9pW24YoyDUKKCHuJkX7L1lPRojov9q2bRjZTlmTL0ImyBQqAvjKc976ygBfmZZjmNNQZNoX+ugwv7SFIiQiqsMs2kAkBp2I02N2EoHvznhB5yyaYRbqACZPFo2xaErWiLEWrwaPWe6UELYmCrkKWUTLfJ6zu2WLMJF6Pn9jIsBKKsxe/fn7zQ5C5Eb6VlU/n2fqyUQp/nbMWUKAGxE9Unzl6Gk4jjn/zB+fCg==);
 }
 
-.evo-lock {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  z-index: 20;
-  width: 0.875rem;
-  height: 0.875rem;
-  background: rgba(24, 24, 27, 0.95);
-  border: 1px solid var(--zinc-700);
-  color: var(--zinc-500);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 /* ==========================================================================
    6b. 40K COGITATOR TERMINAL SKIN
    * Mirrors the in-game achievement list: solid green outer frame, a dark gap
@@ -2013,10 +1959,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 .modal {
   --border-image: url("data:image/webp;base64,UklGRmoBAABXRUJQVlA4TF4BAAAvbQAVEFdgtLaNv8H/SJqqOzZXzakokqTmkoCsIPDGNS88qmkjyTkGubwuAzjKz+VhzX8AABX3WWYslGSZ6jD3rHz/nvvOADnb/7aJ2SCiw41/yr0tUMQATR4gRWyAV8iVo7lxxGuSCLnRy/+L6L/Ctm0bKp2nmFeCJDbKVSkP91mo2CELdeehPgkWAJwnXUPkkHnSNTgLACapj+IBkMBEFFgCACZpIWVqAcStfeoAUZ1ZwAH0RNWDW5M6sQCHL6tO2rlYeECu1+AUBhJu4XEKaV8ABvt7W6tWV32xQG9nACBTBWB3zSwg10ctdmnFAEyti41DAyD2tiHMJlfVM2NjMw+qqhvTHHkBPKqJTZ8LQBvFwFORx8a5gTcDFLEZGqhkH1xTWyEO6/bufQ/nFZocfAqNqcyYH2UqqFE2eRXRHGKqSdutK+NgcxtsMg4no9ptP6sq+K6Tdkx1hVY9AA==");
   --font-size: 1rem;
-  --btn-h: calc(
-    var(--font-size) + (2 * var(--padding-h) + (2 * var(--border-width)))
-  );
-  --btn-border-w: min(20px, calc(var(--btn-h) / 3));
   --border-slice-size: 38 54 45 54;
   border: var(--border-width) solid transparent;
   border-image: var(--border-image) var(--border-slice-size) fill / auto;
@@ -2083,12 +2025,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   min-width: 0;
 }
 
-[data-universe="40k"] .char-callout {
-  border: none;
-  box-shadow: none;
-  background: transparent;
-}
-
 .char-locked-icons {
   display: flex;
   gap: 0.5rem;
@@ -2133,19 +2069,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 
 .inspector-empty-msg {
   margin: 0;
-}
-
-.inspector-highlight-green {
-  color: #34d399;
-}
-.inspector-highlight-cyan {
-  color: #5eead4;
-}
-.inspector-highlight-amber {
-  color: #fde047;
-}
-.inspector-highlight-zinc {
-  color: var(--zinc-200);
 }
 
 /* Bane block: colored container that highlights bane availability */

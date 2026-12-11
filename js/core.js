@@ -1,23 +1,5 @@
 "use strict";
 
-if (!Set.prototype.some) {
-  Object.defineProperty(Set.prototype, "some", {
-    value(predicate, thisArg) {
-      if (typeof predicate !== "function") {
-        throw new TypeError(`${predicate} is not a function`);
-      }
-      for (const item of this) {
-        if (predicate.call(thisArg, item, item, this)) {
-          return true;
-        }
-      }
-      return false;
-    },
-    configurable: true,
-    writable: true,
-  });
-}
-
 /* ==========================================================================
    Core Logic Module — Pure functions for Warhammer Survivors Planner
    Data tables are imported from ./data.js
@@ -719,10 +701,12 @@ const computeBuildAnalysis = (build) => {
     }
   }
 
+  const allWeaponIds = [...allWeapons];
+  const upgradedActiveIds = [...state.items.upgradedActive];
   for (const p of allPassives) {
     if (
-      !allWeapons.some((w) => WEAPONS[w]?.passive === p) &&
-      !state.items.upgradedActive.some((w) => WEAPONS[w]?.passive === p)
+      !allWeaponIds.some((w) => WEAPONS[w]?.passive === p) &&
+      !upgradedActiveIds.some((w) => WEAPONS[w]?.passive === p)
     ) {
       state.upgradesReadyForWeapons.add(p);
     }
@@ -838,7 +822,9 @@ export const deriveItemTileData = (type, id, buildAnalysis) => {
       (type === "passive" || item.type === "base"),
     hinted:
       buildAnalysis.upgradesReadyForWeapons.has(item.passive) ||
-      buildAnalysis.upgradeableWeapons.some((w) => WEAPONS[w]?.passive === id),
+      [...buildAnalysis.upgradeableWeapons].some(
+        (w) => WEAPONS[w]?.passive === id,
+      ),
     surpassed:
       selected !== "no" &&
       WEAPONS[item?.evolution]?.type === "evol" &&
