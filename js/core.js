@@ -400,7 +400,7 @@ export const computeCharacterSelection = (build, charKey) => {
   const newLockedObjs = [];
   for (const wId of nextChar.weapons) {
     const w = WEAPONS[wId];
-    if (!w || w.type === "grant") continue;
+    if (!w || w.type === "grant" || w.type === "grant_evolved") continue;
     newLockedObjs.push({
       name: wId,
       passive: w.passive ?? null,
@@ -412,7 +412,11 @@ export const computeCharacterSelection = (build, charKey) => {
   /** @type {WeaponSelection[]} */
   let kept = [];
   for (const weapon of build.weapons || []) {
-    if (!oldLocked.has(weapon.name) && !newLockedSet.has(weapon.name)) {
+    if (
+      !oldLocked.has(weapon.name) &&
+      !newLockedSet.has(weapon.name) &&
+      !["grant", "grant_evolved"].includes(WEAPONS[weapon.name]?.type)
+    ) {
       kept.push(weapon);
     }
   }
@@ -717,7 +721,7 @@ const computeBuildAnalysis = (build) => {
       ? selectedStage.endboss
       : [selectedStage.endboss];
     for (const boss of bosses) {
-      const found = [...state.items.upgradedActive].find(
+      const found = [...state.items.upgradedActive, ...allWeapons].find(
         (w) => WEAPONS[w]?.baneOf === boss,
       );
       if (found) {
@@ -752,8 +756,16 @@ export const deriveBaneListData = (
   if (!stage || !stage.endboss) return [];
 
   const activeWeaponIds = new Set(
-    (build.weapons || []).map((weapon) => weapon.name),
+    (build.weapons || []).map((weapon) =>
+      typeof weapon === "string" ? weapon : weapon.name,
+    ),
   );
+  for (const id of buildAnalysis.items.charActive || []) {
+    activeWeaponIds.add(id);
+  }
+  for (const id of buildAnalysis.items.stageActive || []) {
+    activeWeaponIds.add(id);
+  }
   const upgradedActive = buildAnalysis.items.upgradedActive;
   const bosses = Array.isArray(stage.endboss) ? stage.endboss : [stage.endboss];
 

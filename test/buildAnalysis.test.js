@@ -298,6 +298,21 @@ describe("computeBuildAnalysis", () => {
       expect(report.bane.covered).not.toContain("gu");
     });
 
+    it("covers the stage boss with a Reliquary-granted bane evolution", () => {
+      const build = emptyBuild();
+      build.character = "bva";
+      build.map = "dwi";
+      build.grantEvo = "gu";
+      const report = computeBuildAnalysis(build);
+
+      expect(report.bane.covered).toContain("gu");
+      expect(
+        deriveBaneListData(build, { endboss: ["norn"] }, report).find(
+          ({ weaponId }) => weaponId === "gu",
+        )?.selected,
+      ).toBe(true);
+    });
+
     it("returns empty bane for stage with no bane boss", () => {
       // Perils of the Warp has endboss "mort" (Mortarion) — no bane weapon
       const build = emptyBuild();
