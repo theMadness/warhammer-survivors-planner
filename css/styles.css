@@ -40,7 +40,6 @@
   --red-400: #f87171;
   --bg-selection-control: #101410;
   --bd-selection-control: #48524a;
-  --bg-character-option: #171717;
   --bd-character-option-inset: #252925;
   --bd-character-option-shadow: #101310;
   --accent-character-option-selected: #77c84a;
@@ -198,7 +197,9 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   line-height: 1;
   white-space: nowrap;
   color: var(--fg);
-  border: calc(3 * var(--u)) solid transparent;
+  border-width: calc(3 * var(--u));
+  border-style: solid;
+  border-color: transparent;
   border-radius: 0;
   border-image-source: var(--frame);
   border-image-slice: var(--slice-t) var(--slice-x) var(--slice-b);
@@ -936,7 +937,9 @@ button:disabled:not(.tile) {
   flex-shrink: 0;
   gap: 0.125rem;
   padding: 0.25rem 0.5rem;
-  border: calc(4 * var(--u)) solid transparent;
+  border-width: calc(4 * var(--u));
+  border-style: solid;
+  border-color: transparent;
   border-radius: 0;
   border-image: var(--frame) 4 / calc(4 * var(--u)) stretch;
   background-color: var(--fill);
@@ -984,7 +987,9 @@ button:disabled:not(.tile) {
   --bar-fill: url("../i/others/40k/progressbar.webp");
   position: absolute;
   inset: 0;
-  border: 3px solid transparent;
+  border-width: 3px;
+  border-style: solid;
+  border-color: transparent;
   border-image: var(--bar-frame) 3 / 3px stretch;
 }
 
@@ -994,8 +999,9 @@ button:disabled:not(.tile) {
   left: 0;
   height: 100%;
   width: 0%;
-  border: 2px solid transparent;
   border-width: 2px 3px;
+  border-style: solid;
+  border-color: transparent;
   border-image: var(--bar-fill) 2 3 fill / 2px 3px stretch;
   transition: width 0.25s ease;
   z-index: 0;
@@ -1371,11 +1377,14 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 [data-universe="40k"] .col-left > .panel {
-  border: 3px solid transparent;
+  border-width: 3px;
+  border-style: solid;
+  border-color: transparent;
   border-image-source: url("../i/tile/40k/frameborder.webp");
   border-image-slice: 96 95 fill;
   border-image-width: auto;
   border-image-repeat: repeat;
+  background: var(--t40-scan);
 }
 
 /* Shared row frame: character list rows, synergy cards, callouts,
@@ -1492,7 +1501,8 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   --border-image: url("data:image/webp;base64,UklGRmoBAABXRUJQVlA4TF4BAAAvbQAVEFdgtLaNv8H/SJqqOzZXzakokqTmkoCsIPDGNS88qmkjyTkGubwuAzjKz+VhzX8AABX3WWYslGSZ6jD3rHz/nvvOADnb/7aJ2SCiw41/yr0tUMQATR4gRWyAV8iVo7lxxGuSCLnRy/+L6L/Ctm0bKp2nmFeCJDbKVSkP91mo2CELdeehPgkWAJwnXUPkkHnSNTgLACapj+IBkMBEFFgCACZpIWVqAcStfeoAUZ1ZwAH0RNWDW5M6sQCHL6tO2rlYeECu1+AUBhJu4XEKaV8ABvt7W6tWV32xQG9nACBTBWB3zSwg10ctdmnFAEyti41DAyD2tiHMJlfVM2NjMw+qqhvTHHkBPKqJTZ8LQBvFwFORx8a5gTcDFLEZGqhkH1xTWyEO6/bufQ/nFZocfAqNqcyYH2UqqFE2eRXRHGKqSdutK+NgcxtsMg4no9ptP6sq+K6Tdkx1hVY9AA==");
   --font-size: 1rem;
   --border-slice-size: 38 54 45 54;
-  border: var(--border-width) solid transparent;
+  border-style: solid;
+  border-color: transparent;
   border-image: var(--border-image) var(--border-slice-size) fill / auto;
 
   width: 100%;

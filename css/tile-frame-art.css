@@ -15,7 +15,7 @@
 .stage-option,
 .character-trigger,
 .stage-trigger::before {
-  border-color: transparent;
+  background: transparent;
   border-image-source: var(--select-frame);
   border-image-slice: 17 fill;
   border-image-width: auto;
@@ -41,8 +41,13 @@
   box-shadow: none;
 }
 
-[data-universe="40k"] .character-option {
+.character-option {
+  border-width: 8px;
+  border-style: solid;
   border-color: transparent;
+}
+
+[data-universe="40k"] .character-option {
   border-image-source: url("../i/tile/40k/character-frame.webp");
   border-image-slice: 23 fill;
   border-image-width: auto;
@@ -53,7 +58,6 @@
 [data-universe="40k"] .character-option:hover:not([data-selected="true"]) {
   border-image-source: url("../i/tile/40k/character-frame-hover.webp");
   border-image-slice: 24 fill;
-  background-color: var(--bg-character-option);
 }
 
 [data-universe="40k"] .character-option:active:not([data-selected="true"]) {
@@ -68,7 +72,6 @@
 }
 
 [data-universe="aos"] .character-option {
-  border-color: transparent;
   border-image-source: url("../i/tile/aos/character-frame.webp");
   border-image-slice: 23 fill;
   border-image-width: auto;
@@ -79,7 +82,6 @@
 [data-universe="aos"] .character-option:hover:not([data-selected="true"]) {
   border-image-source: url("../i/tile/aos/character-frame-hover.webp");
   border-image-slice: 23 fill;
-  background-color: var(--bg-character-option);
 }
 
 [data-universe="aos"] .character-option:active:not([data-selected="true"]) {
