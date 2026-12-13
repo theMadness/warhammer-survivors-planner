@@ -258,6 +258,20 @@ describe("computeCharacterSelection", () => {
     expect(result.weapons[0].name).toBe("cs");
   });
 
+  it("selects both starting weapons for the Celestine and Greyfax combo", () => {
+    const result = computeCharacterSelection(emptyBuild(), "cig");
+
+    expect(result.character).toBe("cig");
+    expect(result.weapons.map((weapon) => weapon.name)).toEqual(["ab", "cb"]);
+  });
+
+  it("selects both starting weapons for the Greyfax and Celestine combo", () => {
+    const result = computeCharacterSelection(emptyBuild(), "igc");
+
+    expect(result.character).toBe("igc");
+    expect(result.weapons.map((weapon) => weapon.name)).toEqual(["cb", "ab"]);
+  });
+
   it("removes old character weapons when switching", () => {
     const build = emptyBuild();
     build.character = "mc";
@@ -291,6 +305,14 @@ describe("computeCharacterSelection", () => {
     build.grantBase = "lg";
     build.grantUnlocked = true;
     expect(computeCharacterSelection(build, "tda").grantBase).toBe("lg");
+  });
+
+  it("keeps evolved grant weapons in the variable starting-weapon picker", () => {
+    const build = emptyBuild();
+    build.weapons = [makeWeaponObj("rl")];
+    const result = computeCharacterSelection(build, "bva");
+    expect(result.weapons).toEqual([]);
+    expect(result.grantEvo).toBe("");
   });
 
   it("handles character with multiple locked weapons", () => {

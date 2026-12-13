@@ -3,6 +3,9 @@ import computeBuildAnalysis, {
   CHARACTERS,
   deriveBaneListData,
   emptyBuild,
+  PASSIVES,
+  STAGES,
+  WEAPONS,
 } from "../js/core.js";
 
 describe("computeBuildAnalysis", () => {
@@ -80,6 +83,19 @@ describe("computeBuildAnalysis", () => {
   /* === Stage bonuses === */
 
   describe("stage bonuses", () => {
+    it("only lists pickup IDs from the correct item table and universe", () => {
+      for (const stage of Object.values(STAGES)) {
+        for (const id of stage.weapons) {
+          expect(WEAPONS[id]).toBeDefined();
+          expect([stage.universe, "shared"]).toContain(WEAPONS[id].universe);
+        }
+        for (const id of stage.passives) {
+          expect(PASSIVES[id]).toBeDefined();
+          expect([stage.universe, "shared"]).toContain(PASSIVES[id].universe);
+        }
+      }
+    });
+
     it("includes stage bonus weapons and passives in stageActive", () => {
       // Imperial Bastion has weapons: ["no"], passives: ["hg", "mt"]
       const build = emptyBuild();

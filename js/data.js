@@ -51,7 +51,7 @@ export const CONFIG = {
 /* ==========================================================================
    1a. UNIFIED WEAPON LOOKUP TABLE
    All weapon data in a single structured object keyed by short ID.
-   Each entry: { name, description, type, passive, evolution?, universe, baneOf? }
+   Each entry: { name, description, type, passive, evolution?, universe, baneOf?, expansion? }
    ========================================================================== */
 
 /**
@@ -63,6 +63,7 @@ export const CONFIG = {
  * @property {string} [evolution] - Short ID of the evolved weapon.
  * @property {DataUniverse} universe - Universe this weapon belongs to.
  * @property {string} [baneOf] - Boss ID this weapon is bane of.
+ * @property {boolean} [expansion] - Whether the weapon is from an expansion.
  */
 
 /** @type {Record<string, Weapon>} */
@@ -376,6 +377,41 @@ export const WEAPONS = {
     type: "evol",
     universe: "40k",
   },
+  na: {
+    name: "Narthecium",
+    description: "Restores Wounds based on Skill and Toughness.",
+    type: "base",
+    expansion: true,
+    passive: null,
+    evolution: "vs",
+    universe: "40k",
+  },
+  vs: {
+    name: "Vivispectrum",
+    description:
+      "Gift of Narthecium. Scanned enemies generate stat-boosting pickups and additional Redeployments.",
+    type: "gift",
+    expansion: true,
+    universe: "40k",
+  },
+  cb: {
+    name: "Condemnor Boltgun",
+    description:
+      "Prepares projectiles while moving, unleashing them when stopping. Deals critical damage at max range.",
+    type: "base",
+    expansion: true,
+    passive: null,
+    evolution: "vgr",
+    universe: "40k",
+  },
+  vgr: {
+    name: "Vortex Grenade",
+    description:
+      "Gift of Condemnor Boltgun. Grenades create vortexes pulling enemies into their area.",
+    type: "gift",
+    expansion: true,
+    universe: "40k",
+  },
   ta: {
     name: "Tempest Axes",
     description: "Makes a series of horizontal slashes at increasing distance.",
@@ -683,6 +719,62 @@ export const WEAPONS = {
     type: "evol",
     universe: "shared",
   },
+  wi: {
+    name: "War-Iron",
+    description: "Vertical War-Iron attacks.",
+    type: "base",
+    passive: null,
+    evolution: "rnp",
+    universe: "aos",
+  },
+  rnp: {
+    name: "Runic Power",
+    description:
+      "Evolved War-Iron. Damaging War-Irons and runes cover a large area. May trigger retaliatory damage.",
+    type: "evol",
+    universe: "aos",
+  },
+  hsb: {
+    name: "Heartseeker Bow",
+    description:
+      "Shoots lethal arrows in the faced direction. Charges heavy attack faster when stationary. Critical hits can create Blood Drops.",
+    type: "base",
+    passive: "lb",
+    evolution: "ba",
+    universe: "aos",
+  },
+  ba: {
+    name: "Blood Arrows",
+    description:
+      "Gift of Heartseeker Bow. A hail of arrows rains down from the skies, inflicting Bleeding and Critical Hits.",
+    type: "gift",
+    universe: "aos",
+  },
+  bhn: {
+    name: "Battle Horn",
+    description: "Fires growing pulses of sound in the faced direction.",
+    type: "base",
+    passive: null,
+    evolution: "boa",
+    universe: "aos",
+  },
+  boa: {
+    name: "Banner of Apotheosis",
+    description:
+      "Gift of Battle Horn. Heals and protects against negative status effects. Causes enemies to become Vulnerable.",
+    type: "gift",
+    universe: "aos",
+  },
+};
+
+/** @type {Record<string, {name: string, universe: DataUniverse}>} Weapon art without a playable weapon record. */
+export const NON_ROSTER_WEAPON_ART = {
+  bhf: { name: "Brazier of Holy Fire", universe: "40k" },
+  rb: { name: "Retaliatory Bite", universe: "40k" },
+  sq: { name: "Squish", universe: "40k" },
+  psy: { name: "Psyoculum", universe: "40k" },
+  cbb: { name: "Cinderblast Bomb", universe: "aos" },
+  qs: { name: "Quicksilver Swords", universe: "aos" },
 };
 
 /* ==========================================================================
@@ -877,6 +969,20 @@ export const ENEMY_IDS = {
  * @property {string | string[]} endboss - Boss ID or IDs for the stage endboss.
  * @property {UniverseKey} universe - Universe this stage belongs to.
  * @property {string} [note] - Optional note about stage mechanics.
+ * @property {StageDetails} [details] - Stage metadata from the game data export.
+ */
+
+/**
+ * @typedef {Object} StageDetails
+ * @property {string} stageNumber
+ * @property {string} [description]
+ * @property {string} [tips]
+ * @property {string} [hyperTips]
+ * @property {number} timeLimit
+ * @property {number} enemySpeed
+ * @property {number} enemyHealth
+ * @property {number} gold
+ * @property {number} xp
  */
 
 /** @type {Record<string, Character>} Characters keyed by short ID. */
@@ -978,6 +1084,14 @@ export const CHARACTERS = {
     passive: "Grows in Chance and Strength every level. Redeploys stronger.",
     universe: "40k",
   },
+  cig: {
+    name: "Saint Celestine & Inquisitor Katarinya Greyfax",
+    weapons: ["ab", "cb"],
+    passive:
+      "Grows in Chance and Strength every level. Redeploys stronger. Starts with an additional Condemnor Boltgun.",
+    alt: true,
+    universe: "40k",
+  },
   sfu: {
     name: "Sergeant Furan",
     weapons: ["sb"],
@@ -1043,6 +1157,34 @@ export const CHARACTERS = {
     name: "High Abbess Morvenn Vahl",
     weapons: ["fi"],
     passive: "All stats improve for every Adepta Sororitas follower.",
+    universe: "40k",
+  },
+  agv: {
+    name: "Apothecary Gallan Vesparin",
+    weapons: ["na"],
+    passive:
+      "Gains +20 Wounds every 10 levels (max +100). Gains +1% Veterancy at critically low Wounds.",
+    universe: "40k",
+  },
+  ikg: {
+    name: "Inquisitor Katarinya Greyfax",
+    weapons: ["cb"],
+    passive: "Deals +25% extra damage to Psykers. Psykers explode on death.",
+    universe: "40k",
+  },
+  igc: {
+    name: "Inquisitor Katarinya Greyfax & Saint Celestine",
+    weapons: ["cb", "ab"],
+    passive:
+      "Deals +25% extra damage to Psykers. Psykers explode on death. Starts with an additional Ardent Blade.",
+    alt: true,
+    universe: "40k",
+  },
+  kpb: {
+    name: "Knight-Commander Pask",
+    weapons: ["bc"],
+    passive: "Gains +0.1 Toughness every level. Crushes enemies while moving.",
+    alt: true,
     universe: "40k",
   },
   nbt: {
@@ -1216,6 +1358,24 @@ export const CHARACTERS = {
     passive: "All stats increase for every 1000 enemies defeated.",
     universe: "aos",
   },
+  kyr: {
+    name: "Kyrae",
+    weapons: ["hsb"],
+    passive: "Consuming Blood Drops applies the Berserk status effect.",
+    universe: "aos",
+  },
+  lug: {
+    name: "Lugash",
+    weapons: ["wi"],
+    passive:
+      "Gains a random stat buff for every Ur-Gold Rune collected (max +20%). Temporarily gains the Berserk status effect at critically low Wounds.",
+    universe: "aos",
+  },
+};
+
+/** @type {Record<string, {name: string, universe: DataUniverse}>} Artwork not used by a playable roster entry. */
+export const NON_ROSTER_CHARACTER_ART = {
+  bel: { name: "Belrig Boldhand", universe: "aos" },
 };
 
 /** @type {string[]} Shared passive IDs, derived from the PASSIVES lookup. */
@@ -1227,6 +1387,14 @@ export const SHARED_PASSIVES = Object.keys(PASSIVES).filter(
 export const STAGES = {
   ib: {
     name: "Imperial Bastion",
+    details: {
+      stageNumber: "Stage 1",
+      timeLimit: 1500,
+      enemySpeed: 1.35,
+      enemyHealth: 1,
+      gold: 1.3,
+      xp: 1,
+    },
     weapons: ["no"],
     passives: ["hg", "mt"],
     enemies: ["tyr"],
@@ -1235,6 +1403,14 @@ export const STAGES = {
   },
   gld: {
     name: "Gallowdark",
+    details: {
+      stageNumber: "Stage 2",
+      timeLimit: 1500,
+      enemySpeed: 1.25,
+      enemyHealth: 1,
+      gold: 1,
+      xp: 1,
+    },
     weapons: ["d6"],
     passives: ["dc", "gl", "sa", "sc"],
     enemies: ["dgd"],
@@ -1243,6 +1419,14 @@ export const STAGES = {
   },
   os: {
     name: "Ork Stronghold",
+    details: {
+      stageNumber: "Stage 3",
+      timeLimit: 1500,
+      enemySpeed: 1.25,
+      enemyHealth: 1,
+      gold: 1.2,
+      xp: 1,
+    },
     weapons: ["no"],
     passives: ["bt", "hg", "lb", "lgs"],
     note: "Finding Makari with Auspex unlocks Da Lucky Stikk.",
@@ -1252,6 +1436,15 @@ export const STAGES = {
   },
   isy: {
     name: "Imperial Shipyard",
+    details: {
+      stageNumber: "Stage 4",
+      tips: "Elevators aid navigation",
+      timeLimit: 1500,
+      enemySpeed: 1.25,
+      enemyHealth: 1,
+      gold: 1.3,
+      xp: 1,
+    },
     weapons: [],
     passives: ["co", "lgs", "sa", "tk"],
     enemies: ["dgd"],
@@ -1260,14 +1453,32 @@ export const STAGES = {
   },
   dwi: {
     name: "Death World Invasion",
+    details: {
+      stageNumber: "Stage 5",
+      timeLimit: 1500,
+      enemySpeed: 1.4,
+      enemyHealth: 1,
+      gold: 1.4,
+      xp: 1,
+    },
     weapons: ["se"],
-    passives: ["ca", "fc", "wd"],
+    passives: ["ca", "wd"],
     enemies: ["tyr"],
     endboss: ["norn"],
     universe: "40k",
   },
   dwt: {
     name: "Desert Wasteland",
+    details: {
+      stageNumber: "Challenge",
+      description: "No healing items can be found here.",
+      tips: "No health drops. Enemies get stronger and faster over time.",
+      timeLimit: 1500,
+      enemySpeed: 1.25,
+      enemyHealth: 1,
+      gold: 1.25,
+      xp: 1,
+    },
     weapons: ["se"],
     passives: [...SHARED_PASSIVES].sort(),
     note: "Storm Eagle Rocket (50% × Chance).",
@@ -1277,6 +1488,15 @@ export const STAGES = {
   },
   ht40: {
     name: "Hobby Table (40K)",
+    details: {
+      stageNumber: "Challenge",
+      tips: "Random enemy waves from normal stages",
+      timeLimit: 1500,
+      enemySpeed: 1.25,
+      enemyHealth: 1.5,
+      gold: 1.5,
+      xp: 1,
+    },
     weapons: ["d6"],
     passives: ["av", "dc", "gd", "sc", "tm"],
     enemies: ["tyr", "dgd", "ork"],
@@ -1285,6 +1505,14 @@ export const STAGES = {
   },
   ptw: {
     name: "Perils of the Warp",
+    details: {
+      stageNumber: "Special",
+      timeLimit: 1800,
+      enemySpeed: 1,
+      enemyHealth: 1,
+      gold: 1,
+      xp: 1,
+    },
     weapons: [],
     passives: [],
     enemies: ["dgd"],
@@ -1293,6 +1521,15 @@ export const STAGES = {
   },
   tgp: {
     name: "The Great Parch",
+    details: {
+      stageNumber: "Stage 1",
+      description: "Aqshy Great Parch",
+      timeLimit: 1500,
+      enemySpeed: 1.1,
+      enemyHealth: 1,
+      gold: 1,
+      xp: 1,
+    },
     weapons: ["no"],
     passives: ["av", "bd", "bt", "hg", "sa", "tm"],
     enemies: ["ska"],
@@ -1301,6 +1538,14 @@ export const STAGES = {
   },
   ssp: {
     name: "Skrappa Spill",
+    details: {
+      stageNumber: "Stage 2",
+      timeLimit: 1500,
+      enemySpeed: 1.25,
+      enemyHealth: 1,
+      gold: 1.3,
+      xp: 1,
+    },
     weapons: ["d6"],
     passives: ["dc", "gn", "kmr", "sc", "tm"],
     enemies: ["gob"],
@@ -1309,6 +1554,14 @@ export const STAGES = {
   },
   bws: {
     name: "Bloodwind Spoil",
+    details: {
+      stageNumber: "Stage 3",
+      timeLimit: 1500,
+      enemySpeed: 1.25,
+      enemyHealth: 1,
+      gold: 1.2,
+      xp: 1,
+    },
     weapons: ["no"],
     passives: ["bt", "co", "hg", "tk"],
     enemies: ["krn"],
@@ -1317,6 +1570,14 @@ export const STAGES = {
   },
   ue: {
     name: "Under-Empire",
+    details: {
+      stageNumber: "Stage 4",
+      timeLimit: 1500,
+      enemySpeed: 1.25,
+      enemyHealth: 1,
+      gold: 1.3,
+      xp: 1,
+    },
     weapons: [],
     passives: ["lb", "lgs", "sa"],
     enemies: ["ska"],
@@ -1325,6 +1586,17 @@ export const STAGES = {
   },
   ttc: {
     name: "The Twin-Tailed City",
+    details: {
+      stageNumber: "Stage 5",
+      description:
+        "The Twin-Tailed City is centered around the Stormrift Realmgate that joins Hammerhal Aqshan and Hammerhal Ghyran.",
+      tips: "Travel by Realmgate between Aqshan and Ghyran",
+      timeLimit: 1500,
+      enemySpeed: 1.4,
+      enemyHealth: 1,
+      gold: 1.4,
+      xp: 1,
+    },
     weapons: [],
     passives: ["co", "rc", "gl", "gd", "sc"],
     enemies: ["krn"],
@@ -1333,6 +1605,15 @@ export const STAGES = {
   },
   gnw: {
     name: "Gnarlwood",
+    details: {
+      stageNumber: "Challenge",
+      tips: "No health drops. Enemies get stronger and faster over time.",
+      timeLimit: 1500,
+      enemySpeed: 1.25,
+      enemyHealth: 1,
+      gold: 1.25,
+      xp: 1,
+    },
     weapons: [],
     passives: [...SHARED_PASSIVES].sort(),
     enemies: ["gob"],
@@ -1341,6 +1622,15 @@ export const STAGES = {
   },
   htaos: {
     name: "Hobby Table (AoS)",
+    details: {
+      stageNumber: "Challenge",
+      tips: "Random enemy waves from normal stages",
+      timeLimit: 1500,
+      enemySpeed: 1.25,
+      enemyHealth: 1.5,
+      gold: 1.5,
+      xp: 1,
+    },
     weapons: ["d6"],
     passives: ["gl", "gd", "sc", "wd"],
     enemies: ["ska", ["gob"], "krn"],
@@ -1349,6 +1639,14 @@ export const STAGES = {
   },
   nec: {
     name: "Necropolis",
+    details: {
+      stageNumber: "Special",
+      timeLimit: 1500,
+      enemySpeed: 1,
+      enemyHealth: 1,
+      gold: 1,
+      xp: 1,
+    },
     weapons: [],
     passives: ["np"],
     note: "Null Pendant spawns on the ground (with Auspex).",
