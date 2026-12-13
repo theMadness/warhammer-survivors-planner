@@ -90,13 +90,14 @@ export const renderCharacterSummary = (charKey, spriteHtml) => {
   const weapons = character.weapons || [];
   const charName = `${character.name}${character.alt ? " (Alt Skin)" : ""}`;
   const artKeys = getCharacterArtKeys(charKey);
-  const portrait = artKeys.length > 1
-    ? `<span class="character-profile-sprite character-art-stack character-art-stack-sprite">${renderCharacterArtParts(charKey, "character-art-sprite")}</span>`
-    : artKeys.length
-      ? `<span class="character-profile-sprite character-art-sprite char-${artKeys[0]}"></span>`
-      : weapons.length
-        ? `<span class="character-profile-sprite">${spriteHtml(weapons[0])}</span>`
-        : `<span class="character-profile-initial">${esc(character.name.slice(0, 1))}</span>`;
+  const portrait =
+    artKeys.length > 1
+      ? `<span class="character-profile-sprite character-art-stack character-art-stack-sprite">${renderCharacterArtParts(charKey, "character-art-sprite")}</span>`
+      : artKeys.length
+        ? `<span class="character-profile-sprite character-art-sprite char-${artKeys[0]}"></span>`
+        : weapons.length
+          ? `<span class="character-profile-sprite">${spriteHtml(weapons[0])}</span>`
+          : `<span class="character-profile-initial">${esc(character.name.slice(0, 1))}</span>`;
   const weaponIcons = weapons
     .map(
       (weaponId) =>
@@ -149,11 +150,12 @@ export const renderCharacterPicker = ({
         ? `${charName}. ${character.passive}`
         : `${charName}. Ability not documented.`;
       const artKeys = getCharacterArtKeys(key);
-      const portraitMarkup = artKeys.length > 1
-        ? `<span class="character-option-portrait" aria-hidden="true"><span class="character-art-stack character-art-stack-portrait">${renderCharacterArtParts(key, "character-art-portrait")}</span></span>`
-        : artKeys.length
-          ? `<span class="character-option-portrait" aria-hidden="true"><span class="character-art-portrait char-${artKeys[0]}"></span></span>`
-          : `<span class="character-option-portrait" aria-hidden="true"><span class="character-option-initial">${esc(character.name.slice(0, 1))}</span></span>`;
+      const portraitMarkup =
+        artKeys.length > 1
+          ? `<span class="character-option-portrait" aria-hidden="true"><span class="character-art-stack character-art-stack-portrait">${renderCharacterArtParts(key, "character-art-portrait")}</span></span>`
+          : artKeys.length
+            ? `<span class="character-option-portrait" aria-hidden="true"><span class="character-art-portrait char-${artKeys[0]}"></span></span>`
+            : `<span class="character-option-portrait" aria-hidden="true"><span class="character-option-initial">${esc(character.name.slice(0, 1))}</span></span>`;
       const weaponMarkup = weapons.length
         ? `<span class="character-option-weapons" aria-hidden="true">${weapons
             .map(

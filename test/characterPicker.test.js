@@ -7,17 +7,24 @@ describe("character picker", () => {
       "css/features/character-selection/character-picker.css",
       "utf8",
     );
-    const characterArtStylesheet = await readFile("css/character-art.css", "utf8");
+    const characterArtStylesheet = await readFile(
+      "css/character-art.css",
+      "utf8",
+    );
     const portraitStyles = characterArtStylesheet.match(
       /\.character-art-portrait\s*\{([^}]*)\}/,
     )?.[1];
-    const pickerStyles = pickerStylesheet.match(/\.char-picker\s*\{([^}]*)\}/)?.[1];
-    const cardStyles = pickerStylesheet.match(/\.character-option\s*\{([^}]*)\}/)?.[1];
+    const pickerStyles = pickerStylesheet.match(
+      /\.char-picker\s*\{([^}]*)\}/,
+    )?.[1];
+    const cardStyles = pickerStylesheet.match(
+      /\.character-option\s*\{([^}]*)\}/,
+    )?.[1];
     const weaponStyles = pickerStylesheet.match(
       /\.character-option-weapons\s*\{([^}]*)\}/,
     )?.[1];
     const secondPortraitStyles = pickerStylesheet.match(
-      /\.character-art-stack-portrait \.character-art-portrait \+ \.character-art-portrait\s*\{([^}]*)\}/,
+      /\.character-art-stack-portrait\s+\.character-art-portrait\s+\+\s+\.character-art-portrait\s*\{([^}]*)\}/,
     )?.[1];
     const primaryPortraitStyles = pickerStylesheet.match(
       /\.character-art-stack-portrait \.character-art-portrait:first-child\s*\{([^}]*)\}/,
@@ -86,7 +93,9 @@ describe("character picker", () => {
     search.value = "malum";
     search.dispatchEvent(new Event("input", { bubbles: true }));
     expect(
-      dropdown.querySelectorAll(".character-option:not(.character-option-none)"),
+      dropdown.querySelectorAll(
+        ".character-option:not(.character-option-none)",
+      ),
     ).toHaveLength(1);
     expect(dropdown.querySelector('[data-key="mc"]').dataset.key).toBe("mc");
     expect(document.activeElement).toBe(dropdown.querySelector("#char-input"));
@@ -150,9 +159,9 @@ describe("character picker", () => {
     );
     expect(document.activeElement).toBe(keyboardOption);
     expect(trigger.textContent).toContain(otherName);
-    const gridStyle = vi
-      .spyOn(window, "getComputedStyle")
-      .mockReturnValue({ gridTemplateColumns: "100px 100px 100px 100px 100px" });
+    const gridStyle = vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      gridTemplateColumns: "100px 100px 100px 100px 100px",
+    });
     const allOptions = [...dropdown.querySelectorAll(".character-option")];
     keyboardOption.dispatchEvent(
       new KeyboardEvent("keydown", {
@@ -193,9 +202,9 @@ describe("character picker", () => {
       ".character-option-weapons .sprite-icon",
     );
     expect(itemIcon).not.toBeNull();
-    expect([...itemIcon.classList].some((name) => name.startsWith("item-"))).toBe(
-      true,
-    );
+    expect(
+      [...itemIcon.classList].some((name) => name.startsWith("item-")),
+    ).toBe(true);
     expect(itemIcon.hasAttribute("style")).toBe(false);
     expect(
       malumOption.querySelector(".character-option-weapons").nextElementSibling,
@@ -224,16 +233,24 @@ describe("character picker", () => {
       const option = dropdown.querySelector(`[data-key="${key}"]`);
       const portraits = [...option.querySelectorAll(".character-art-portrait")];
       expect(portraits).toHaveLength(2);
-      expect(portraits.map((portrait) =>
-        [...portrait.classList].find((className) => className.startsWith("char-")),
-      )).toEqual([`char-${firstKey}`, `char-${secondKey}`]);
+      expect(
+        portraits.map((portrait) =>
+          [...portrait.classList].find((className) =>
+            className.startsWith("char-"),
+          ),
+        ),
+      ).toEqual([`char-${firstKey}`, `char-${secondKey}`]);
 
       option.click();
       const sprites = [...trigger.querySelectorAll(".character-art-sprite")];
       expect(sprites).toHaveLength(2);
-      expect(sprites.map((sprite) =>
-        [...sprite.classList].find((className) => className.startsWith("char-")),
-      )).toEqual([`char-${firstKey}`, `char-${secondKey}`]);
+      expect(
+        sprites.map((sprite) =>
+          [...sprite.classList].find((className) =>
+            className.startsWith("char-"),
+          ),
+        ),
+      ).toEqual([`char-${firstKey}`, `char-${secondKey}`]);
     };
 
     verifyDualCharacterArt("mmk", "mm", "k9");
@@ -247,15 +264,14 @@ describe("character picker", () => {
     ].map((option) => option.dataset.key);
     expect(characterKeys[characterKeys.indexOf("cel") + 1]).toBe("cig");
     expect(characterKeys[characterKeys.indexOf("ikg") + 1]).toBe("igc");
-    const celestineGreyfaxOption = dropdown.querySelector(
-      '[data-key="cig"]',
-    );
+    const celestineGreyfaxOption = dropdown.querySelector('[data-key="cig"]');
     expect(
-      [...celestineGreyfaxOption.querySelectorAll(".character-art-portrait")].map(
-        (portrait) =>
-          [...portrait.classList].find((className) =>
-            className.startsWith("char-"),
-          ),
+      [
+        ...celestineGreyfaxOption.querySelectorAll(".character-art-portrait"),
+      ].map((portrait) =>
+        [...portrait.classList].find((className) =>
+          className.startsWith("char-"),
+        ),
       ),
     ).toEqual(["char-cel", "char-ikg"]);
     const celestineGreyfaxWeapons = [
@@ -269,7 +285,9 @@ describe("character picker", () => {
     celestineGreyfaxOption.click();
     expect(
       [...trigger.querySelectorAll(".character-art-sprite")].map((sprite) =>
-        [...sprite.classList].find((className) => className.startsWith("char-")),
+        [...sprite.classList].find((className) =>
+          className.startsWith("char-"),
+        ),
       ),
     ).toEqual(["char-cel", "char-ikg"]);
 

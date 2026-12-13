@@ -6,10 +6,7 @@ describe("stage artwork", () => {
   it("uses CSS mission-art classes in the dialog selector", async () => {
     const html = await readFile("index.html", "utf8");
     const missionArtCss = (
-      await readFile(
-        "css/features/mission-selection/mission-art.css",
-        "utf8",
-      )
+      await readFile("css/features/mission-selection/mission-art.css", "utf8")
     ).replace(/\r\n/g, "\n");
     const missionPickerCss = await readFile(
       "css/features/mission-selection/mission-picker.css",
@@ -22,9 +19,7 @@ describe("stage artwork", () => {
     document.close();
     await import("../js/app.js?stage-art");
     await import("../js/features/mission-selection/missionPicker.js?stage-art");
-    expect(
-      document.querySelector('link[href="css/main.css"]'),
-    ).not.toBeNull();
+    expect(document.querySelector('link[href="css/main.css"]')).not.toBeNull();
     expect(document.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(1);
 
     const stageTrigger = document.getElementById("stage-trigger");
@@ -212,10 +207,7 @@ describe("stage artwork", () => {
 
   it("maps AoS mission artwork classes to existing images", async () => {
     const missionArtCss = (
-      await readFile(
-        "css/features/mission-selection/mission-art.css",
-        "utf8",
-      )
+      await readFile("css/features/mission-selection/mission-art.css", "utf8")
     ).replace(/\r\n/g, "\n");
 
     for (const id of [

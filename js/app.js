@@ -428,7 +428,10 @@ const render = () => {
     });
     state.charHighlight = picker.highlight;
     state.charPreview = picker.preview;
-    updateCharacterTrigger(state.charPreview || build.character, !!state.charPreview);
+    updateCharacterTrigger(
+      state.charPreview || build.character,
+      !!state.charPreview,
+    );
     ddEl.innerHTML = picker.markup;
   }
 
@@ -880,7 +883,9 @@ appEl.addEventListener("click", async (e) => {
   } else if (action === "close-bitbox") {
     state.bitboxOpen = false;
     render();
-    appEl.querySelector('[data-action="open-bitbox"]')?.focus({ preventScroll: true });
+    appEl
+      .querySelector('[data-action="open-bitbox"]')
+      ?.focus({ preventScroll: true });
   } else if (action === "open-share") {
     state.importError = "";
     state.shareOpen = true;
@@ -978,7 +983,9 @@ appEl.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && state.bitboxOpen) {
     state.bitboxOpen = false;
     render();
-    appEl.querySelector('[data-action="open-bitbox"]')?.focus({ preventScroll: true });
+    appEl
+      .querySelector('[data-action="open-bitbox"]')
+      ?.focus({ preventScroll: true });
     return;
   }
   const option = e.target.closest(".character-option");
@@ -1006,7 +1013,10 @@ appEl.addEventListener("keydown", (e) => {
   if (nextIndex !== index) {
     e.preventDefault();
     const nextOption = options[nextIndex];
-    updateCharacterPreview(nextOption.dataset.key, Number(nextOption.dataset.idx));
+    updateCharacterPreview(
+      nextOption.dataset.key,
+      Number(nextOption.dataset.idx),
+    );
     nextOption.focus({ preventScroll: true });
     nextOption.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }

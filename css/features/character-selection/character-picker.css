@@ -12,14 +12,13 @@
   overflow: hidden;
   border: 2px solid #48524a;
   border-radius: 0;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      #101410 0,
-      #101410 3px,
-      #141914 3px,
-      #141914 5px
-    );
+  background: repeating-linear-gradient(
+    0deg,
+    #101410 0,
+    #101410 3px,
+    #141914 3px,
+    #141914 5px
+  );
   box-shadow: inset 0 0 0 1px #050705;
   color: var(--zinc-100);
   text-align: left;
@@ -79,7 +78,9 @@
   z-index: 2;
 }
 
-.character-art-stack-portrait .character-art-portrait + .character-art-portrait {
+.character-art-stack-portrait
+  .character-art-portrait
+  + .character-art-portrait {
   left: 0;
   bottom: 8%;
   z-index: 1;
@@ -263,7 +264,9 @@
   background: #171717;
   color: var(--zinc-300);
   text-align: center;
-  box-shadow: inset 0 0 0 3px #252925, inset 0 0 0 4px #101310;
+  box-shadow:
+    inset 0 0 0 3px #252925,
+    inset 0 0 0 4px #101310;
 }
 
 .character-option-none {

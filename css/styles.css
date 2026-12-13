@@ -1263,7 +1263,8 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   }
 }
 
-.tile.tile-synergy-highlight:not([data-is-sealed="true"]), [data-hinted="true"] {
+.tile.tile-synergy-highlight:not([data-is-sealed="true"]),
+[data-hinted="true"] {
   --tile-overlay-border: 1px solid var(--accent-2);
 }
 

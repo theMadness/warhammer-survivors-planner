@@ -12,9 +12,7 @@ import {
 const characterArtMap = readFileSync(
   "js/features/character-selection/characterPicker.js",
   "utf8",
-).match(
-  /const CHARACTER_ART_CLASSES = \{([\s\S]*?)\n\};/,
-)[1];
+).match(/const CHARACTER_ART_CLASSES = \{([\s\S]*?)\n\};/)[1];
 const characterArtCss = readFileSync("css/character-art.css", "utf8");
 const itemArtCss = readFileSync("css/item-art.css", "utf8");
 const characterArtEntries = [
@@ -46,10 +44,15 @@ describe("short-name WebP assets", () => {
 
   it("uses weapon and passive IDs as filenames", () => {
     for (const [folder, ids] of [
-      ["i/weapons", [...Object.keys(WEAPONS), ...Object.keys(NON_ROSTER_WEAPON_ART)]],
+      [
+        "i/weapons",
+        [...Object.keys(WEAPONS), ...Object.keys(NON_ROSTER_WEAPON_ART)],
+      ],
       ["i/passives", Object.keys(PASSIVES)],
     ]) {
-      const actual = webpsUnder(folder).map((path) => basename(path)).sort();
+      const actual = webpsUnder(folder)
+        .map((path) => basename(path))
+        .sort();
       const expected = ids.map((id) => `${id}.webp`).sort();
 
       expect(actual).toEqual(expected);
@@ -81,14 +84,15 @@ describe("short-name WebP assets", () => {
     for (const path of [...sprites, ...portraits]) {
       const id = basename(path, ".webp");
       expect(
-        Object.hasOwn(CHARACTERS, id) || Object.hasOwn(NON_ROSTER_CHARACTER_ART, id),
+        Object.hasOwn(CHARACTERS, id) ||
+          Object.hasOwn(NON_ROSTER_CHARACTER_ART, id),
       ).toBe(true);
     }
     for (const kind of ["sprites", "portraits"]) {
       expect(
-        readdirSync(join("i", "characters", kind), { withFileTypes: true }).every(
-          (entry) => entry.isFile() && entry.name.endsWith(".webp"),
-        ),
+        readdirSync(join("i", "characters", kind), {
+          withFileTypes: true,
+        }).every((entry) => entry.isFile() && entry.name.endsWith(".webp")),
       ).toBe(true);
     }
     for (const [id, folder] of characterArtEntries) {
@@ -96,14 +100,14 @@ describe("short-name WebP assets", () => {
         new RegExp(`\\.char-${id}\\s*\\{([^}]*)\\}`),
       )?.[1];
 
-      expect(classRule).toContain(
-        `url("../i/characters/sprites/${id}.webp")`,
-      );
+      expect(classRule).toContain(`url("../i/characters/sprites/${id}.webp")`);
       expect(classRule).toContain(
         `url("../i/characters/portraits/${id}.webp")`,
       );
       for (const kind of ["sprites", "portraits"]) {
-        expect(existsSync(join("i", "characters", kind, `${id}.webp`))).toBe(true);
+        expect(existsSync(join("i", "characters", kind, `${id}.webp`))).toBe(
+          true,
+        );
         expect(existsSync(join("i", "characters", kind, folder))).toBe(false);
       }
     }

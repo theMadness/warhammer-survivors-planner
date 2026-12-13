@@ -52,9 +52,15 @@ describe("build layout", () => {
     expect(document.getElementById("selection-search")).toBeNull();
     expect(document.getElementById("weapons-meta")).toBeNull();
     expect(document.getElementById("passives-meta")).toBeNull();
-    expect(document.querySelector("#weapon-slots").previousElementSibling).toBeNull();
-    expect(document.querySelector("#passive-slots").previousElementSibling).toBeNull();
-    expect(document.querySelector(".selection-panel").textContent).not.toMatch(/Weapons|Passives/);
+    expect(
+      document.querySelector("#weapon-slots").previousElementSibling,
+    ).toBeNull();
+    expect(
+      document.querySelector("#passive-slots").previousElementSibling,
+    ).toBeNull();
+    expect(document.querySelector(".selection-panel").textContent).not.toMatch(
+      /Weapons|Passives/,
+    );
     expect(
       document
         .getElementById("weapon-picker-modal")
@@ -72,8 +78,8 @@ describe("build layout", () => {
         .isSealed,
     ).toBe("true");
     expect(
-      document.querySelector('#passives-grid [data-tile-id="passive:gn"]').dataset
-        .isSealed,
+      document.querySelector('#passives-grid [data-tile-id="passive:gn"]')
+        .dataset.isSealed,
     ).toBe("true");
     expect(
       document.querySelector("#reference-weapons-meta .slot-bar"),
@@ -88,21 +94,29 @@ describe("build layout", () => {
     expect(
       document.querySelectorAll("#weapon-slots .weapon-slot-empty"),
     ).toHaveLength(6);
-    expect(document.querySelector("#weapon-slots .weapon-slot-remove")).toBeNull();
+    expect(
+      document.querySelector("#weapon-slots .weapon-slot-remove"),
+    ).toBeNull();
     expect(document.getElementById("weapon-picker-modal").hidden).toBe(true);
 
-    const passiveSlots = document.querySelectorAll("#passive-slots .passive-slot");
+    const passiveSlots = document.querySelectorAll(
+      "#passive-slots .passive-slot",
+    );
     expect(passiveSlots).toHaveLength(6);
     expect(
       document.querySelectorAll("#passive-slots .passive-slot-empty"),
     ).toHaveLength(6);
-    expect(document.querySelector("#passive-slots .passive-slot-remove")).toBeNull();
+    expect(
+      document.querySelector("#passive-slots .passive-slot-remove"),
+    ).toBeNull();
     expect(document.getElementById("passive-picker-modal").hidden).toBe(true);
 
     weaponSlots[0].click();
     expect(document.getElementById("weapon-picker-modal").hidden).toBe(false);
     expect(
-      document.querySelector('#weapon-picker [data-action="clear-weapon-slot"]'),
+      document.querySelector(
+        '#weapon-picker [data-action="clear-weapon-slot"]',
+      ),
     ).not.toBeNull();
     const initialWeaponOptions = document.querySelectorAll(
       "#weapon-picker [data-name]",
@@ -113,10 +127,14 @@ describe("build layout", () => {
     expect(
       document.querySelectorAll("#weapon-picker [data-name]").length,
     ).toBeLessThan(initialWeaponOptions);
-    expect(document.querySelector('#weapon-picker [data-name="lg"]')).not.toBeNull();
+    expect(
+      document.querySelector('#weapon-picker [data-name="lg"]'),
+    ).not.toBeNull();
     document.querySelector('#weapon-picker [data-name="lg"]').click();
     expect(document.getElementById("weapon-picker-modal").hidden).toBe(true);
-    const pickedWeapon = document.querySelector("#weapon-slots .weapon-slot-item");
+    const pickedWeapon = document.querySelector(
+      "#weapon-slots .weapon-slot-item",
+    );
     expect(pickedWeapon.querySelector(".weapon-slot-name")).toBeNull();
     expect(pickedWeapon.getAttribute("aria-label")).toBe("Change Lasgun");
 
@@ -132,19 +150,27 @@ describe("build layout", () => {
     expect(
       document.querySelectorAll("#passive-picker [data-name]").length,
     ).toBeLessThan(initialPassiveOptions);
-    expect(document.querySelector('#passive-picker [data-name="gn"]')).not.toBeNull();
+    expect(
+      document.querySelector('#passive-picker [data-name="gn"]'),
+    ).not.toBeNull();
     document.querySelector('#passive-picker [data-name="gn"]').click();
     expect(document.getElementById("passive-picker-modal").hidden).toBe(true);
-    const pickedPassive = document.querySelector("#passive-slots .passive-slot-item");
+    const pickedPassive = document.querySelector(
+      "#passive-slots .passive-slot-item",
+    );
     expect(pickedPassive.querySelector(".passive-slot-name")).toBeNull();
     expect(pickedPassive.getAttribute("aria-label")).toBe("Change Gauntlet");
-    expect(document.querySelector("#passive-slots .passive-slot-remove")).toBeNull();
+    expect(
+      document.querySelector("#passive-slots .passive-slot-remove"),
+    ).toBeNull();
 
     const activeWeapons = document.querySelector(".active-weapon-list");
     expect(activeWeapons.textContent).toContain("Meltagun");
     expect(activeWeapons.textContent).not.toContain("Lasgun");
 
-    const openGuideButton = document.querySelector('[data-action="open-bitbox"]');
+    const openGuideButton = document.querySelector(
+      '[data-action="open-bitbox"]',
+    );
     expect(openGuideButton.textContent.trim()).toBe("View Seal Guide");
     expect(openGuideButton.classList.contains("btn-danger")).toBe(true);
     openGuideButton.click();
@@ -153,9 +179,9 @@ describe("build layout", () => {
     expect(document.querySelector("#bitbox-title span").textContent).toBe(
       "Seal Guide",
     );
-    expect(document.getElementById("close-bitbox").getAttribute("aria-label")).toBe(
-      "Close Seal Guide",
-    );
+    expect(
+      document.getElementById("close-bitbox").getAttribute("aria-label"),
+    ).toBe("Close Seal Guide");
     expect(document.getElementById("inspector")).toBeNull();
     const lasgunTile = document.querySelector(
       '#weapons-grid [data-tile-id="weapon:lg"]',
@@ -185,9 +211,7 @@ describe("build layout", () => {
       weaponIds.indexOf(id),
     );
     const generalWeaponIndexes = weaponIds
-      .map((id, index) =>
-        expansionWeaponIds.includes(id) ? -1 : index,
-      )
+      .map((id, index) => (expansionWeaponIds.includes(id) ? -1 : index))
       .filter((index) => index >= 0);
     expect(expansionIndexes.every((index) => index >= 0)).toBe(true);
     expect(Math.min(...expansionIndexes)).toBeGreaterThan(
@@ -200,7 +224,9 @@ describe("build layout", () => {
       ".active-weapon-list",
     );
     expect(activeWeaponsAfterReferenceClick.textContent).toContain("Meltagun");
-    expect(activeWeaponsAfterReferenceClick.textContent).not.toContain("Lasgun");
+    expect(activeWeaponsAfterReferenceClick.textContent).not.toContain(
+      "Lasgun",
+    );
 
     document.getElementById("close-bitbox").click();
     expect(reference.hidden).toBe(true);
@@ -210,11 +236,15 @@ describe("build layout", () => {
       .querySelector('#weapon-picker [data-action="clear-weapon-slot"]')
       .click();
     expect(document.getElementById("weapon-picker-modal").hidden).toBe(true);
-    expect(document.querySelector("#weapon-slots").textContent).not.toContain("Lasgun");
+    expect(document.querySelector("#weapon-slots").textContent).not.toContain(
+      "Lasgun",
+    );
 
     document.querySelector("#passive-slots .passive-slot-item").click();
     expect(
-      document.querySelector('#passive-picker [data-action="clear-passive-slot"]'),
+      document.querySelector(
+        '#passive-picker [data-action="clear-passive-slot"]',
+      ),
     ).not.toBeNull();
     document
       .querySelector('#passive-picker [data-action="clear-passive-slot"]')
@@ -257,9 +287,13 @@ describe("build layout", () => {
     ];
     expect(grantBaseOptions.length).toBeGreaterThan(0);
     expect(
-      grantBaseOptions.every((option) => WEAPONS[option.dataset.name]?.type === "base"),
+      grantBaseOptions.every(
+        (option) => WEAPONS[option.dataset.name]?.type === "base",
+      ),
     ).toBe(true);
-    expect(document.querySelector('#weapon-picker [data-name="lg"]')).not.toBeNull();
+    expect(
+      document.querySelector('#weapon-picker [data-name="lg"]'),
+    ).not.toBeNull();
     document.querySelector('#weapon-picker [data-name="lg"]').click();
     expect(document.getElementById("weapon-picker-modal").hidden).toBe(true);
     expect(
@@ -297,9 +331,7 @@ describe("build layout", () => {
       '#weapon-slots [data-grant-type="evo"]',
     );
     expect(
-      drekkiGrantSlot.querySelector(
-        ".weapon-slot-bestower-neutral .item-ap",
-      ),
+      drekkiGrantSlot.querySelector(".weapon-slot-bestower-neutral .item-ap"),
     ).not.toBeNull();
 
     drekkiGrantSlot.click();
