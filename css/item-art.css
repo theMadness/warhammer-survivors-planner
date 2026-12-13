@@ -1,0 +1,444 @@
+/* === 1. ITEM ART ASSETS === */
+.item-cs {
+  --sprite-image: url("../i/weapons/cs.webp");
+}
+
+.item-ec {
+  --sprite-image: url("../i/weapons/ec.webp");
+}
+
+.item-lg {
+  --sprite-image: url("../i/weapons/lg.webp");
+}
+
+.item-mg {
+  --sprite-image: url("../i/weapons/mg.webp");
+}
+
+.item-bg {
+  --sprite-image: url("../i/weapons/bg.webp");
+}
+
+.item-hb {
+  --sprite-image: url("../i/weapons/hb.webp");
+}
+
+.item-sf {
+  --sprite-image: url("../i/weapons/sf.webp");
+}
+
+.item-ew {
+  --sprite-image: url("../i/weapons/ew.webp");
+}
+
+.item-fl {
+  --sprite-image: url("../i/weapons/fl.webp");
+}
+
+.item-hf {
+  --sprite-image: url("../i/weapons/hf.webp");
+}
+
+.item-cg {
+  --sprite-image: url("../i/weapons/cg.webp");
+}
+
+.item-es {
+  --sprite-image: url("../i/weapons/es.webp");
+}
+
+.item-wb {
+  --sprite-image: url("../i/weapons/wb.webp");
+}
+
+.item-ob {
+  --sprite-image: url("../i/weapons/ob.webp");
+}
+
+.item-fg {
+  --sprite-image: url("../i/weapons/fg.webp");
+}
+
+.item-rp {
+  --sprite-image: url("../i/weapons/rp.webp");
+}
+
+.item-mb {
+  --sprite-image: url("../i/weapons/mb.webp");
+}
+
+.item-rd {
+  --sprite-image: url("../i/weapons/rd.webp");
+}
+
+.item-pk {
+  --sprite-image: url("../i/weapons/pk.webp");
+}
+
+.item-be {
+  --sprite-image: url("../i/weapons/be.webp");
+}
+
+.item-ab {
+  --sprite-image: url("../i/weapons/ab.webp");
+}
+
+.item-wm {
+  --sprite-image: url("../i/weapons/wm.webp");
+}
+
+.item-pf {
+  --sprite-image: url("../i/weapons/pf.webp");
+}
+
+.item-gu {
+  --sprite-image: url("../i/weapons/gu.webp");
+}
+
+.item-sb {
+  --sprite-image: url("../i/weapons/sb.webp");
+}
+
+.item-ac {
+  --sprite-image: url("../i/weapons/ac.webp");
+}
+
+.item-bc {
+  --sprite-image: url("../i/weapons/bc.webp");
+}
+
+.item-ss {
+  --sprite-image: url("../i/weapons/ss.webp");
+}
+
+.item-sp {
+  --sprite-image: url("../i/weapons/sp.webp");
+}
+
+.item-tr {
+  --sprite-image: url("../i/weapons/tr.webp");
+}
+
+.item-cr {
+  --sprite-image: url("../i/weapons/cr.webp");
+}
+
+.item-bf {
+  --sprite-image: url("../i/weapons/bf.webp");
+}
+
+.item-sm {
+  --sprite-image: url("../i/weapons/sm.webp");
+}
+
+.item-fa {
+  --sprite-image: url("../i/weapons/fa.webp");
+}
+
+.item-at {
+  --sprite-image: url("../i/weapons/at.webp");
+}
+
+.item-rl {
+  --sprite-image: url("../i/weapons/rl.webp");
+}
+
+.item-fi {
+  --sprite-image: url("../i/weapons/fi.webp");
+}
+
+.item-pm {
+  --sprite-image: url("../i/weapons/pm.webp");
+}
+
+.item-se {
+  --sprite-image: url("../i/weapons/se.webp");
+}
+
+.item-dm {
+  --sprite-image: url("../i/weapons/dm.webp");
+}
+
+.item-na {
+  --sprite-image: url("../i/weapons/na.webp");
+}
+
+.item-vs {
+  --sprite-image: url("../i/weapons/vs.webp");
+}
+
+.item-cb {
+  --sprite-image: url("../i/weapons/cb.webp");
+}
+
+.item-vgr {
+  --sprite-image: url("../i/weapons/vgr.webp");
+}
+
+.item-ta {
+  --sprite-image: url("../i/weapons/ta.webp");
+}
+
+.item-wa {
+  --sprite-image: url("../i/weapons/wa.webp");
+}
+
+.item-bp {
+  --sprite-image: url("../i/weapons/bp.webp");
+}
+
+.item-dp {
+  --sprite-image: url("../i/weapons/dp.webp");
+}
+
+.item-nf {
+  --sprite-image: url("../i/weapons/nf.webp");
+}
+
+.item-ai {
+  --sprite-image: url("../i/weapons/ai.webp");
+}
+
+.item-fc {
+  --sprite-image: url("../i/weapons/fc.webp");
+}
+
+.item-lf {
+  --sprite-image: url("../i/weapons/lf.webp");
+}
+
+.item-bs {
+  --sprite-image: url("../i/weapons/bs.webp");
+}
+
+.item-tc {
+  --sprite-image: url("../i/weapons/tc.webp");
+}
+
+.item-gb {
+  --sprite-image: url("../i/weapons/gb.webp");
+}
+
+.item-cg2 {
+  --sprite-image: url("../i/weapons/cg2.webp");
+}
+
+.item-cy {
+  --sprite-image: url("../i/weapons/cy.webp");
+}
+
+.item-vg {
+  --sprite-image: url("../i/weapons/vg.webp");
+}
+
+.item-fp {
+  --sprite-image: url("../i/weapons/fp.webp");
+}
+
+.item-af {
+  --sprite-image: url("../i/weapons/af.webp");
+}
+
+.item-fg2 {
+  --sprite-image: url("../i/weapons/fg2.webp");
+}
+
+.item-zt {
+  --sprite-image: url("../i/weapons/zt.webp");
+}
+
+.item-sw {
+  --sprite-image: url("../i/weapons/sw.webp");
+}
+
+.item-us {
+  --sprite-image: url("../i/weapons/us.webp");
+}
+
+.item-gm {
+  --sprite-image: url("../i/weapons/gm.webp");
+}
+
+.item-bz {
+  --sprite-image: url("../i/weapons/bz.webp");
+}
+
+.item-mr {
+  --sprite-image: url("../i/weapons/mr.webp");
+}
+
+.item-tt {
+  --sprite-image: url("../i/weapons/tt.webp");
+}
+
+.item-eg {
+  --sprite-image: url("../i/weapons/eg.webp");
+}
+
+.item-bh {
+  --sprite-image: url("../i/weapons/bh.webp");
+}
+
+.item-th {
+  --sprite-image: url("../i/weapons/th.webp");
+}
+
+.item-pk2 {
+  --sprite-image: url("../i/weapons/pk2.webp");
+}
+
+.item-bv {
+  --sprite-image: url("../i/weapons/bv.webp");
+}
+
+.item-rg {
+  --sprite-image: url("../i/weapons/rg.webp");
+}
+
+.item-gr {
+  --sprite-image: url("../i/weapons/gr.webp");
+}
+
+.item-mw {
+  --sprite-image: url("../i/weapons/mw.webp");
+}
+
+.item-wl {
+  --sprite-image: url("../i/weapons/wl.webp");
+}
+
+.item-ex {
+  --sprite-image: url("../i/weapons/ex.webp");
+}
+
+.item-ap {
+  --sprite-image: url("../i/weapons/ap.webp");
+}
+
+.item-no {
+  --sprite-image: url("../i/weapons/no.webp");
+}
+
+.item-me {
+  --sprite-image: url("../i/weapons/me.webp");
+}
+
+.item-d6 {
+  --sprite-image: url("../i/weapons/d6.webp");
+}
+
+.item-sd {
+  --sprite-image: url("../i/weapons/sd.webp");
+}
+
+.item-wi {
+  --sprite-image: url("../i/weapons/wi.webp");
+}
+
+.item-rnp {
+  --sprite-image: url("../i/weapons/rnp.webp");
+}
+
+.item-hsb {
+  --sprite-image: url("../i/weapons/hsb.webp");
+}
+
+.item-ba {
+  --sprite-image: url("../i/weapons/ba.webp");
+}
+
+.item-bhn {
+  --sprite-image: url("../i/weapons/bhn.webp");
+}
+
+.item-boa {
+  --sprite-image: url("../i/weapons/boa.webp");
+}
+
+.item-dls {
+  --sprite-image: url("../i/passives/dls.webp");
+}
+
+.item-ca {
+  --sprite-image: url("../i/passives/ca.webp");
+}
+
+.item-kmr {
+  --sprite-image: url("../i/passives/kmr.webp");
+}
+
+.item-np {
+  --sprite-image: url("../i/passives/np.webp");
+}
+
+.item-wd {
+  --sprite-image: url("../i/passives/wd.webp");
+}
+
+.item-gn {
+  --sprite-image: url("../i/passives/gn.webp");
+}
+
+.item-gl {
+  --sprite-image: url("../i/passives/gl.webp");
+}
+
+.item-bd {
+  --sprite-image: url("../i/passives/bd.webp");
+}
+
+.item-lgs {
+  --sprite-image: url("../i/passives/lgs.webp");
+}
+
+.item-bt {
+  --sprite-image: url("../i/passives/bt.webp");
+}
+
+.item-tm {
+  --sprite-image: url("../i/passives/tm.webp");
+}
+
+.item-hg {
+  --sprite-image: url("../i/passives/hg.webp");
+}
+
+.item-dc {
+  --sprite-image: url("../i/passives/dc.webp");
+}
+
+.item-lb {
+  --sprite-image: url("../i/passives/lb.webp");
+}
+
+.item-sa {
+  --sprite-image: url("../i/passives/sa.webp");
+}
+
+.item-mt {
+  --sprite-image: url("../i/passives/mt.webp");
+}
+
+.item-sc {
+  --sprite-image: url("../i/passives/sc.webp");
+}
+
+.item-gd {
+  --sprite-image: url("../i/passives/gd.webp");
+}
+
+.item-co {
+  --sprite-image: url("../i/passives/co.webp");
+}
+
+.item-rc {
+  --sprite-image: url("../i/passives/rc.webp");
+}
+
+.item-av {
+  --sprite-image: url("../i/passives/av.webp");
+}
+
+.item-tk {
+  --sprite-image: url("../i/passives/tk.webp");
+}

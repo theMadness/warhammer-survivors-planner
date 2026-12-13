@@ -448,15 +448,7 @@ button:disabled:not(.tile) {
 
 @media (min-width: 1024px) {
   .layout {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-
-  .col-left {
-    grid-column: span 5;
-  }
-
-  .col-right {
-    grid-column: span 7;
+    grid-template-columns: minmax(0, 644px) minmax(19rem, 1fr);
   }
 }
 
@@ -948,6 +940,358 @@ button:disabled:not(.tile) {
   color: var(--sub-fg);
 }
 
+.character-selector {
+  position: relative;
+}
+
+.character-trigger {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 7rem;
+  align-items: center;
+  padding: 0.5rem;
+  overflow: hidden;
+  border: 2px solid #48524a;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #101410 0,
+      #101410 3px,
+      #141914 3px,
+      #141914 5px
+    );
+  box-shadow: inset 0 0 0 1px #050705;
+  color: var(--zinc-100);
+  text-align: left;
+}
+
+.character-trigger:hover,
+.character-trigger[aria-expanded="true"] {
+  border-color: var(--accent-bd);
+  background-color: #171d17;
+}
+
+.character-trigger:focus-visible,
+.character-option:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.character-profile {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.character-profile-portrait {
+  display: flex;
+  flex: 0 0 4.75rem;
+  height: 5.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #353d35;
+  background: #0c100c;
+  box-shadow: inset 0 0 0 2px #080a08;
+}
+
+.character-art-stack {
+  position: relative;
+  display: block;
+}
+
+.character-art-stack-portrait {
+  width: 100%;
+  height: 100%;
+}
+
+.character-art-stack-portrait .character-art-portrait {
+  position: absolute;
+  width: 62%;
+  height: 100%;
+}
+
+.character-art-stack-portrait .character-art-portrait:first-child {
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+}
+
+.character-art-stack-portrait .character-art-portrait + .character-art-portrait {
+  left: 0;
+  bottom: 8%;
+  z-index: 1;
+  transform: scaleX(-1);
+}
+
+.character-art-stack-sprite {
+  width: 4.25rem;
+  height: 4.25rem;
+}
+
+.character-art-stack-sprite .character-art-sprite {
+  position: absolute;
+  width: 2.75rem;
+  height: 3.75rem;
+}
+
+.character-art-stack-sprite .character-art-sprite:first-child {
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+}
+
+.character-art-stack-sprite .character-art-sprite + .character-art-sprite {
+  left: 0;
+  bottom: 0.25rem;
+  z-index: 1;
+  transform: scaleX(-1);
+}
+
+.character-profile-sprite .sprite-icon {
+  width: 4.25rem;
+  height: 4.25rem;
+  image-rendering: pixelated;
+}
+
+.character-profile-initial,
+.character-profile-empty {
+  color: var(--accent-1);
+  font-family: var(--font-fancy), serif;
+  font-size: 2.25rem;
+}
+
+.character-profile-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.character-profile-name {
+  color: var(--accent-1);
+  font-family: var(--font-fancy), serif;
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  line-height: 1.1;
+  text-shadow: 1px 1px #000;
+}
+
+.character-profile-passive {
+  color: var(--zinc-100);
+  font-family: var(--font-fancy), serif;
+  font-size: clamp(0.8rem, 1.15vw, 1rem);
+  line-height: 1.25;
+  text-shadow: 1px 1px #000;
+}
+
+.character-profile-weapons {
+  display: flex;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  gap: 0.25rem;
+  margin: 0 0.25rem 0.125rem 0;
+}
+
+.character-profile-weapon {
+  display: flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #d5b44b;
+  border-radius: 50%;
+  background: #16130a;
+}
+
+.character-profile-weapon .sprite-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  image-rendering: pixelated;
+}
+
+.char-picker {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  width: auto;
+  overflow: hidden;
+  border: 1px solid #48524a;
+  background: #101410;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.9);
+}
+
+.char-picker-panel {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.char-picker-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.char-picker-search {
+  flex: 0 0 auto;
+}
+
+.char-picker-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 140px));
+  align-content: start;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding-right: 0.125rem;
+}
+
+.character-option {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 140px;
+  min-width: 0;
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 8px;
+  overflow: visible;
+  border: 8px solid #646b65;
+  border-radius: 0;
+  background: #171717;
+  color: var(--zinc-300);
+  text-align: center;
+  box-shadow: inset 0 0 0 3px #252925, inset 0 0 0 4px #101310;
+}
+
+.character-option-none {
+  border-style: dashed;
+}
+
+.character-option-none-mark {
+  color: var(--zinc-500);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.character-option-none-label {
+  font-size: 0.75rem;
+}
+
+.character-option:hover,
+.character-option[data-active="true"] {
+  border-color: #9aa39b;
+}
+
+.character-option[data-selected="true"] {
+  border-color: #77c84a;
+  box-shadow:
+    inset 0 0 0 3px #252925,
+    inset 0 0 0 5px #77c84a,
+    0 0 0 1px #101310;
+  color: var(--accent-1);
+}
+
+.character-option-portrait {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.character-option-weapons {
+  display: flex;
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  z-index: 3;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+}
+
+.character-option-weapons .sprite-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  image-rendering: pixelated;
+}
+
+.character-option-initial {
+  color: var(--accent-1);
+  font-family: var(--font-fancy), serif;
+  font-size: 1.75rem;
+}
+
+.character-option-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.7rem;
+  line-height: 1.1;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.char-picker-empty {
+  color: var(--zinc-400);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.char-picker-empty {
+  grid-column: 1 / -1;
+  padding: 0.75rem;
+}
+
+@media (max-width: 680px) {
+  .character-profile-portrait {
+    flex-basis: 3.75rem;
+    height: 4.5rem;
+  }
+
+  .character-profile-sprite .sprite-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  .character-art-stack-sprite {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  .character-art-stack-sprite .character-art-sprite {
+    width: 2.25rem;
+    height: 3rem;
+  }
+
+  .character-profile-weapons {
+    display: none;
+  }
+
+}
+
 .divider-top {
   padding-top: 0.5rem;
   border-top: 1px solid rgba(39, 39, 42, 0.8);
@@ -1088,83 +1432,8 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 /* ==========================================================================
-   6. BIT BOX INSPECTOR, GRID, UNIFIED TILE & SINGLE-ATLAS SPRITE
+   6. BIT BOX GRID, UNIFIED TILE & SINGLE-ATLAS SPRITE
    ========================================================================== */
-
-.toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-@media (min-width: 640px) {
-  .toolbar {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-
-.inspector {
-  background: var(--bg-subpanel);
-  border: 1px solid var(--bd-panel);
-  border-radius: var(--radius-md);
-  padding: 0.625rem 0.875rem;
-  min-height: 3.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.inspector-names,
-.inspector-descriptions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.inspector-names > *,
-.inspector-descriptions > * {
-  grid-area: 1 / 1;
-  visibility: hidden;
-}
-
-.inspector-names > [data-active="true"],
-.inspector-descriptions > [data-active="true"] {
-  visibility: visible;
-}
-
-.inspector-empty-state {
-  position: relative;
-  width: 100%;
-}
-
-.inspector-content-reserve {
-  visibility: hidden;
-}
-
-.inspector-empty-state .inspector-empty-msg {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-}
-
-.inspector-thumb {
-  width: 2rem;
-  height: 2rem;
-  background: var(--zinc-900);
-  border: 1px solid var(--zinc-700);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.inspector-thumb .sprite-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-}
 
 .grid {
   --grid-gap: 0.5rem;
@@ -1187,6 +1456,7 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   display: inline-block;
   width: 2rem;
   height: 2rem;
+  background-image: var(--sprite-image, none);
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -1360,413 +1630,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   background: var(--tile-overlay-background);
 }
 
-/* Individual WebP Sprite Icons (from references/sprites.css) */
-@layer utilities {
-  .icon-cs {
-    background-image: url(../i/weapons/40K_Items/W_Chainsword.webp);
-  }
-
-  .icon-tm {
-    background-image: url(../i/passives/WS_Items/Passive_Range.webp);
-  }
-
-  .icon-ec {
-    background-image: url(../i/weapons/40K_Items/W_EvisceratorChainsword.webp);
-  }
-
-  .icon-lg {
-    background-image: url(../i/weapons/40K_Items/W_Lasgun.webp);
-  }
-
-  .icon-gn {
-    background-image: url(../i/passives/WS_Items/Passive_Strength.webp);
-  }
-
-  .icon-mg {
-    background-image: url(../i/weapons/40K_Items/W_Meltagun.webp);
-  }
-
-  .icon-bg {
-    background-image: url(../i/weapons/40K_Items/W_Boltgun.webp);
-  }
-
-  .icon-dc {
-    background-image: url(../i/passives/WS_Items/Passive_Attacks.webp);
-  }
-
-  .icon-hb {
-    background-image: url(../i/weapons/40K_Items/W_HeavyBolter.webp);
-  }
-
-  .icon-sf {
-    background-image: url(../i/weapons/40K_Items/W_ShieldOfFaith.webp);
-  }
-
-  .icon-bt {
-    background-image: url(../i/passives/WS_Items/Passive_Sustain.webp);
-  }
-
-  .icon-ew {
-    background-image: url(../i/weapons/40K_Items/W_EmperorWrath.webp);
-  }
-
-  .icon-fl {
-    background-image: url(../i/weapons/40K_Items/W_Flamer.webp);
-  }
-
-  .icon-gl {
-    background-image: url(../i/passives/WS_Items/Passive_Retribution.webp);
-  }
-
-  .icon-hf {
-    background-image: url(../i/weapons/40K_Items/W_HeavyFlamer.webp);
-  }
-
-  .icon-cg {
-    background-image: url(../i/weapons/40K_Items/W_CombatShotgun.webp);
-  }
-
-  .icon-mt {
-    background-image: url(../i/passives/WS_Items/Passive_Aura.webp);
-  }
-
-  .icon-es {
-    background-image: url(../i/weapons/40K_Items/W_ExecutionerShotgun.webp);
-  }
-
-  .icon-wb {
-    background-image: url(../i/weapons/40K_Items/W_WhirlwindBattery_A.webp);
-  }
-
-  .icon-lgs {
-    background-image: url(../i/passives/WS_Items/Passive_Wounds.webp);
-  }
-
-  .icon-ob {
-    background-image: url(../i/weapons/40K_Items/W_OrbitalBombardment.webp);
-  }
-
-  .icon-fg {
-    background-image: url(../i/weapons/40K_Items/W_FragGrenade.webp);
-  }
-
-  .icon-bd {
-    background-image: url(../i/passives/WS_Items/Passive_Reload.webp);
-  }
-
-  .icon-rp {
-    background-image: url(../i/weapons/40K_Items/W_RipperPistol.webp);
-  }
-
-  .icon-mb {
-    background-image: url(../i/weapons/40K_Items/W_MechanicalBite.webp);
-  }
-
-  .icon-sa {
-    background-image: url(../i/passives/WS_Items/Passive_Move.webp);
-  }
-
-  .icon-rd {
-    background-image: url(../i/weapons/40K_Items/W_RemoteDetonation.webp);
-  }
-
-  .icon-pk {
-    background-image: url(../i/weapons/40K_Items/W_PowerKlaw.webp);
-  }
-
-  .icon-dls {
-    background-image: url(../i/passives/40K_Items/Passive_LuckyStikk.webp);
-  }
-
-  .icon-be {
-    background-image: url(../i/weapons/40K_Items/W_BaleEye.webp);
-  }
-
-  .icon-ab {
-    background-image: url(../i/weapons/40K_Items/W_ArdentBlade.webp);
-  }
-
-  .icon-tk {
-    background-image: url(../i/passives/WS_Items/Passive_Toughness.webp);
-  }
-
-  .icon-wm {
-    background-image: url(../i/weapons/40K_Items/W_WeaponOfTheMatriarch.webp);
-  }
-
-  .icon-pf {
-    background-image: url(../i/weapons/40K_Items/W_Powerfist.webp);
-  }
-
-  .icon-ca {
-    background-image: url(../i/passives/40K_Items/Passive_CodexAstartes.webp);
-  }
-
-  .icon-gu {
-    background-image: url(../i/weapons/40K_Items/W_GauntletsofUltramar.webp);
-  }
-
-  .icon-sb {
-    background-image: url(../i/weapons/40K_Items/W_StormBolter.webp);
-  }
-
-  .icon-lb {
-    background-image: url(../i/passives/WS_Items/Passive_Fervour.webp);
-  }
-
-  .icon-ac {
-    background-image: url(../i/weapons/40K_Items/W_AssaultCannon.webp);
-  }
-
-  .icon-bc {
-    background-image: url(../i/weapons/40K_Items/W_BattleCannon.webp);
-  }
-
-  .icon-rc {
-    background-image: url(../i/passives/WS_Items/Passive_Redeployment.webp);
-  }
-
-  .icon-ss {
-    background-image: url(../i/weapons/40K_Items/W_SideSponsons.webp);
-  }
-
-  .icon-sp {
-    background-image: url(../i/weapons/40K_Items/W_SpearOfTheFaithful.webp);
-  }
-
-  .icon-co {
-    background-image: url(../i/passives/WS_Items/Passive_Corruption.webp);
-  }
-
-  .icon-tr {
-    background-image: url(../i/weapons/40K_Items/W_ThornOfTheWhiteRose.webp);
-  }
-
-  .icon-cr {
-    background-image: url(../i/weapons/40K_Items/W_CroziusArcanum.webp);
-  }
-
-  .icon-bf {
-    background-image: url(../i/weapons/40K_Items/W_BenedictionOfFury.webp);
-  }
-
-  .icon-sm {
-    background-image: url(../i/weapons/40K_Items/W_Smite.webp);
-  }
-
-  .icon-av {
-    background-image: url(../i/passives/WS_Items/Passive_Invulnerable.webp);
-  }
-
-  .icon-fa {
-    background-image: url(../i/weapons/40K_Items/W_FuryOfTheAncients.webp);
-  }
-
-  .icon-fi {
-    background-image: url(../i/weapons/40K_Items/W_Fidelis.webp);
-  }
-
-  .icon-gd {
-    background-image: url(../i/passives/WS_Items/Passive_Tithe.webp);
-  }
-
-  .icon-pm {
-    background-image: url(../i/weapons/40K_Items/W_PurgatorMirabilis.webp);
-  }
-
-  .icon-se {
-    background-image: url(../i/weapons/40K_Items/W_StormEagleRocket.webp);
-  }
-
-  .icon-wd {
-    background-image: url(../i/passives/WS_Items/Passive_Veterancy.webp);
-  }
-
-  .icon-dm {
-    background-image: url(../i/weapons/40K_Items/W_DeathstrikeMissile.webp);
-  }
-
-  .icon-ta {
-    background-image: url(../i/weapons/AOS_Items/W_TempestAxes.webp);
-  }
-
-  .icon-wa {
-    background-image: url(../i/weapons/AOS_Items/W_WhirlwindAxes.webp);
-  }
-
-  .icon-bp {
-    background-image: url(../i/weapons/AOS_Items/W_BraceofPistols.webp);
-  }
-
-  .icon-dp {
-    background-image: url(../i/weapons/AOS_Items/W_DuelingPistols.webp);
-  }
-
-  .icon-nf {
-    background-image: url(../i/weapons/AOS_Items/W_NebolousSeaFog.webp);
-  }
-
-  .icon-ai {
-    background-image: url(../i/weapons/AOS_Items/W_AquaticIllusions.webp);
-  }
-
-  .icon-fc {
-    background-image: url(../i/weapons/AOS_Items/W_FusilCannon.webp);
-  }
-
-  .icon-lf {
-    background-image: url(../i/weapons/AOS_Items/W_LongFusil.webp);
-  }
-
-  .icon-bs {
-    background-image: url(../i/weapons/AOS_Items/W_BoltstormPistol.webp);
-  }
-
-  .icon-tc {
-    background-image: url(../i/weapons/AOS_Items/W_TyphoonCrossbow.webp);
-  }
-
-  .icon-gb {
-    background-image: url(../i/weapons/AOS_Items/W_Grandblade.webp);
-  }
-
-  .icon-cg2 {
-    background-image: url(../i/weapons/AOS_Items/W_CelestialGreatsword.webp);
-  }
-
-  .icon-cy {
-    background-image: url(../i/weapons/AOS_Items/W_CycloneSword.webp);
-  }
-
-  .icon-vg {
-    background-image: url(../i/weapons/AOS_Items/W_VoiceOfTheGodKing.webp);
-  }
-
-  .icon-fp {
-    background-image: url(../i/weapons/AOS_Items/W_FlintlockPistols.webp);
-  }
-
-  .icon-af {
-    background-image: url(../i/weapons/AOS_Items/W_AntiWizardFlintlock.webp);
-  }
-
-  .icon-fg2 {
-    background-image: url(../i/weapons/AOS_Items/W_FyrestormGreataxe.webp);
-  }
-
-  .icon-kmr {
-    background-image: url(../i/passives/AOS_Items/Passive_Masterwork_Rune.webp);
-  }
-
-  .icon-zt {
-    background-image: url(../i/weapons/AOS_Items/W_ZangromThaz.webp);
-  }
-
-  .icon-sw {
-    background-image: url(../i/weapons/AOS_Items/W_StormchargedWarhammer.webp);
-  }
-
-  .icon-us {
-    background-image: url(../i/weapons/AOS_Items/W_UskavarTheSunderer.webp);
-  }
-
-  .icon-np {
-    background-image: url(../i/passives/AOS_Items/Passive_NullPendant.webp);
-  }
-
-  .icon-gm {
-    background-image: url(../i/weapons/AOS_Items/W_GhalMaraz.webp);
-  }
-
-  .icon-bz {
-    background-image: url(../i/weapons/AOS_Items/W_BrazierStaff.webp);
-  }
-
-  .icon-mr {
-    background-image: url(../i/weapons/AOS_Items/W_MasterOfRunes.webp);
-  }
-
-  .icon-tt {
-    background-image: url(../i/weapons/AOS_Items/W_TwinTailedCat.webp);
-  }
-
-  .icon-eg {
-    background-image: url(../i/weapons/AOS_Items/W_EnchantedGlove.webp);
-  }
-
-  .icon-bh {
-    background-image: url(../i/weapons/AOS_Items/W_BladeOfTheHighHeavens.webp);
-  }
-
-  .icon-th {
-    background-image: url(../i/weapons/AOS_Items/W_Thengavar.webp);
-  }
-
-  .icon-pk2 {
-    background-image: url(../i/weapons/AOS_Items/W_PoisonedKnives.webp);
-  }
-
-  .icon-bv {
-    background-image: url(../i/weapons/AOS_Items/W_ShadowStrike.webp);
-  }
-
-  .icon-rg {
-    background-image: url(../i/weapons/AOS_Items/W_RopeAndGrapnel.webp);
-  }
-
-  .icon-gr {
-    background-image: url(../i/weapons/AOS_Items/W_GhostOfRhea.webp);
-  }
-
-  .icon-mw {
-    background-image: url(../i/weapons/AOS_Items/W_MysticalWard.webp);
-  }
-
-  .icon-wl {
-    background-image: url(../i/weapons/AOS_Items/W_WardingLantern_Icon.webp);
-  }
-
-  .icon-no {
-    background-image: url(../i/weapons/WS_Items/W_NulnOil.webp);
-  }
-
-  .icon-hg {
-    background-image: url(../i/passives/WS_Items/Passive_Skill.webp);
-  }
-
-  .icon-me {
-    background-image: url(../i/weapons/WS_Items/W_MordantEarth.webp);
-  }
-
-  .icon-d6 {
-    background-image: url(../i/weapons/WS_Items/W_D6Dice.webp);
-  }
-
-  .icon-sc {
-    background-image: url(../i/passives/WS_Items/Passive_Chance.webp);
-  }
-
-  .icon-sd {
-    background-image: url(../i/weapons/WS_Items/W_SustainedFireDice.webp);
-  }
-}
-
-.icon-ex {
-  background-image: url(../i/weapons/AOS_Items/W_ExoticWeaponry.webp);
-}
-
-.icon-at {
-  background-image: url(../i/weapons/40K_Items/W_Archeotech.webp);
-}
-
-.icon-rl {
-  background-image: url(../i/weapons/40K_Items/W_Reliquary.webp);
-}
-
-.icon-ap {
-  background-image: url(../i/weapons/AOS_Items/W_ArtefactsOfPower.webp);
-}
-
 /* ==========================================================================
    6b. 40K COGITATOR TERMINAL SKIN
    * Mirrors the in-game achievement list: solid green outer frame, a dark gap
@@ -1839,12 +1702,12 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
     0 10px 25px -5px rgba(0, 0, 0, 0.6);
 }
 
-/* Shared row frame: character list rows, synergy cards, callouts, inspector,
+/* Shared row frame: character list rows, synergy cards, callouts,
    tab strips and the plain filter input. Tones and states only swap --c-bd /
    --c-bg (or the background stack); thinner controls set --t40-bw. Separate
    selectors so the input's :not() and the card's [data-state] don't raise
    the others' specificity. */
-[data-universe="40k"] :is(.dd-item, .inspector, .empty, .segmented),
+[data-universe="40k"] :is(.dd-item, .empty, .segmented),
 [data-universe="40k"] .matrix-card[data-state],
 [data-universe="40k"] .input:not(.framed-input .input) {
   border: var(--t40-bw, 3px) solid var(--c-bd, var(--t40-frame));
@@ -1930,19 +1793,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   box-shadow: inset 0 0 0 2px #17724c;
 }
 
-/* Icon box: grey bevelled slot, like the achievement icons. */
-[data-universe="40k"] .inspector-thumb {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0;
-  background: #101210;
-  border: 2px solid #1c1f1c;
-  box-shadow:
-    inset 2px 2px 0 #4a4d4a,
-    inset -2px -2px 0 #2a2d2a,
-    inset 0 0 0 3px #161816;
-}
-
 [data-universe="40k"] .divider-top {
   border-top-color: var(--t40-keyline);
 }
@@ -1996,11 +1846,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   font-size: 11px;
 }
 
-.inspector-name {
-  font-size: 24px;
-  color: var(--zinc-100);
-}
-
 .dd-empty-msg {
   padding: 0.625rem 0.75rem;
   font-style: italic;
@@ -2047,10 +1892,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   color: #e879f9;
 }
 
-.callout[data-tone="stage"] > .row-wrap {
-  margin-top: 0.35rem;
-}
-
 .matrix-ready-count {
   font-size: 11px;
   color: #34d399;
@@ -2073,8 +1914,524 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   color: #f87171;
 }
 
-.inspector-empty-msg {
-  margin: 0;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.selection-panel {
+  min-width: 0;
+}
+
+.selection-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.selection-group-head {
+  min-height: 2rem;
+}
+
+.selection-count {
+  color: var(--zinc-400);
+  font-size: 0.75rem;
+}
+
+.weapon-slots,
+.passive-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.weapon-slot,
+.passive-slot {
+  min-width: 0;
+  min-height: 5rem;
+  border: 1px solid var(--bd-divider);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-page) 78%, transparent);
+}
+
+.weapon-slot-empty,
+.passive-slot-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.25rem;
+  border-style: dashed;
+  color: var(--zinc-400);
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+}
+
+.weapon-slot-bestower-neutral .sprite-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.weapon-slot-empty:hover:not(:disabled),
+.passive-slot-empty:hover:not(:disabled),
+.weapon-slot-item:hover:not(:disabled),
+.passive-slot-item:hover:not(:disabled) {
+  border-color: var(--accent-1);
+  background-color: color-mix(in srgb, var(--accent-1) 14%, var(--bg-page));
+  color: var(--zinc-100);
+}
+
+.weapon-slot-plus {
+  color: var(--accent-1);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.weapon-slot-filled {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.125rem;
+  padding: 0.25rem;
+}
+
+.weapon-slot-grant {
+  position: relative;
+  overflow: hidden;
+}
+
+.weapon-slot-bestower-background {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.weapon-slot-bestower-background .sprite-icon {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.weapon-slot-grant .weapon-slot-item {
+  position: relative;
+  z-index: 1;
+}
+
+.passive-slot-filled {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.125rem;
+  padding: 0.25rem;
+}
+
+.weapon-slot-item {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.125rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--zinc-200);
+  text-align: center;
+}
+
+.weapon-slot-item-locked {
+  cursor: not-allowed;
+}
+
+.weapon-slot-lock {
+  color: var(--zinc-400);
+  font-size: 0.5625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.passive-slot-item {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.125rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--zinc-200);
+  text-align: center;
+}
+
+.weapon-slot-item .sprite-icon {
+  width: 2rem;
+  height: 2rem;
+  image-rendering: pixelated;
+}
+
+.passive-slot-item .sprite-icon {
+  width: 2rem;
+  height: 2rem;
+  image-rendering: pixelated;
+}
+
+.weapon-slot-name {
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.passive-slot-name {
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.selection-picker-dialog {
+  width: 100%;
+  max-width: min(94vw, 72rem);
+  max-height: 92vh;
+  overflow: auto;
+}
+
+.selection-modal-head {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--bd-divider);
+}
+
+.selection-modal-head .modal-close-btn {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--bd-divider);
+  border-radius: var(--radius-md);
+  color: var(--zinc-300);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.selection-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(5rem, 1fr));
+  gap: 0.375rem;
+  max-height: 19rem;
+  overflow: auto;
+  padding: 0.125rem;
+}
+
+.pick-option {
+  min-width: 0;
+  min-height: 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.25rem;
+  border: 1px solid var(--bd-divider);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-page) 78%, transparent);
+  color: var(--zinc-200);
+  text-align: center;
+  cursor: pointer;
+}
+
+.pick-option:hover:not([aria-disabled="true"]),
+.pick-option:focus-visible {
+  border-color: var(--accent-1);
+  background: color-mix(in srgb, var(--accent-1) 14%, var(--bg-page));
+}
+
+.pick-option-none {
+  border-style: dashed;
+  color: var(--zinc-400);
+}
+
+.pick-option .sprite-icon {
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  image-rendering: pixelated;
+}
+
+.pick-option-name {
+  min-width: 0;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.pick-option-status {
+  flex-shrink: 0;
+  color: var(--zinc-400);
+  font-size: 0.5625rem;
+  text-transform: uppercase;
+}
+
+.pick-option-recommendations {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.pick-option-reason {
+  padding: 0.125rem 0.3rem;
+  border-radius: 999px;
+  font-size: 0.5rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.pick-option-reason[data-reason="upgrade"] {
+  background: color-mix(in srgb, #34d399 16%, var(--bg-page));
+  color: #6ee7b7;
+}
+
+.pick-option-reason[data-reason="boss"] {
+  background: color-mix(in srgb, #fbbf24 16%, var(--bg-page));
+  color: #fcd34d;
+}
+
+.pick-option[data-selected="manual"] {
+  border-color: color-mix(in srgb, var(--accent-1) 68%, var(--bd-divider));
+  background: color-mix(in srgb, var(--accent-1) 16%, var(--bg-page));
+  color: #fff;
+}
+
+.pick-option[data-selected="true"] {
+  border-color: color-mix(in srgb, var(--accent-1) 68%, var(--bd-divider));
+  background: color-mix(in srgb, var(--accent-1) 16%, var(--bg-page));
+  color: #fff;
+}
+
+.pick-option[data-selected="char"],
+.pick-option[data-selected="stage"],
+.pick-option[data-selected="upgrade"] {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent-2) 60%, var(--bd-divider));
+}
+
+.pick-option[data-upgrade-ready="true"]:not([data-is-sealed="true"]) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #34d399 48%, transparent);
+}
+
+.pick-option[data-boss-bane="true"] {
+  border-color: color-mix(in srgb, #fbbf24 58%, var(--bd-divider));
+}
+
+.pick-option[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.selection-empty,
+.summary-empty {
+  grid-column: 1 / -1;
+  color: var(--zinc-400);
+}
+
+.summary-panel {
+  position: sticky;
+  top: 1rem;
+}
+
+.summary-panel > .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.summary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.summary-context,
+.summary-slots {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.summary-context {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.summary-context > div,
+.summary-slots > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.summary-context strong {
+  color: var(--zinc-100);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.summary-slots {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: 0.75rem;
+  border-block: 1px solid var(--bd-divider);
+}
+
+.summary-slots > div > span:first-child {
+  color: var(--zinc-400);
+  font-size: 0.75rem;
+}
+
+.summary-slots .slot-bar {
+  width: 100%;
+}
+
+.summary-slots .slot-bar-label {
+  width: 100%;
+}
+
+.summary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.summary-section .sub-heading {
+  font-size: 0.875rem;
+}
+
+.active-weapon-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.375rem;
+}
+
+.active-weapon,
+.boss-entry {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem;
+  border: 1px solid var(--bd-divider);
+  border-radius: var(--radius-md);
+  color: var(--zinc-200);
+  font-size: 0.75rem;
+}
+
+.active-weapon .sprite-icon,
+.boss-entry .sprite-icon {
+  flex: 0 0 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  image-rendering: pixelated;
+}
+
+.boss-status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.readiness-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--zinc-200);
+  font-size: 0.8125rem;
+}
+
+.readiness-indicator {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: 0 0 0.625rem;
+  border-radius: 50%;
+  background: var(--zinc-500);
+}
+
+.boss-status[data-readiness="ready"] .readiness-indicator {
+  background: #34d399;
+  box-shadow: 0 0 0.5rem #34d399;
+}
+
+.boss-status[data-readiness="partial"] .readiness-indicator {
+  background: #fbbf24;
+}
+
+.boss-status[data-readiness="missing"] .readiness-indicator {
+  background: #f87171;
+}
+
+.boss-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.boss-entry-status {
+  margin-left: auto;
+  color: #f87171;
+  font-size: 0.625rem;
+  text-transform: uppercase;
+}
+
+.boss-entry[data-covered="true"] .boss-entry-status {
+  color: #34d399;
+}
+
+.bitbox-modal {
+  width: 100%;
+  max-width: min(94vw, 92rem);
+  max-height: 92vh;
+  overflow: auto;
+}
+
+.bitbox-reference-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .bitbox-reference-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bitbox-modal .grid {
+  --grid-cols: 9;
+  --grid-gap: 0.5rem;
+  --max-cell-size: 4rem;
+  margin-inline: auto;
+}
+
+.bitbox-modal .modal-close-btn {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--bd-divider);
+  border-radius: var(--radius-md);
+  color: var(--zinc-300);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+@media (max-width: 639px) {
+  .summary-panel {
+    position: static;
+  }
 }
 
 /* Bane block: colored container that highlights bane availability */

@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Warhammer Survivors Planner</title>
     <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/item-art.css" />
+    <link rel="stylesheet" href="css/character-art.css" />
   </head>
   <body>
     <div id="app" class="app" data-universe="40k">
@@ -124,62 +126,20 @@
             </div>
 
             <div id="char-box" class="rel">
-              <label class="label" for="char-input"
+              <label class="label" for="char-trigger"
                 >Survivor / Champion (Locks Starting Weapon)</label
               >
-              <div class="rel framed-input">
-                <span class="input-icon">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    style="flex-shrink: 0"
-                  >
-                    <path d="m21 21-4.34-4.34" />
-                    <circle cx="11" cy="11" r="8" />
-                  </svg>
-                </span>
-                <input
-                  id="char-input"
-                  type="text"
-                  class="input has-icon"
-                  placeholder="Type character, starting weapon, or trait..."
-                  autocomplete="off"
-                />
+              <div class="character-selector">
                 <button
-                  id="char-clear"
+                  id="char-trigger"
                   type="button"
-                  class="input-clear"
-                  data-action="clear-char"
-                  title="Clear character"
-                  hidden
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    style="flex-shrink: 0"
-                  >
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                  </svg>
-                </button>
+                  class="character-trigger"
+                  data-action="open-char"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                ></button>
               </div>
-              <div id="char-dropdown" class="dropdown" hidden></div>
-              <div id="grants-box" class="divider-top stack-md" hidden></div>
-              <div id="char-callout"></div>
+              <div id="char-dropdown" class="char-picker" hidden></div>
             </div>
 
             <div class="divider-top">
@@ -191,11 +151,95 @@
             </div>
           </section>
 
-          <section id="matrix" class="panel"></section>
+          <section class="panel selection-panel">
+            <div class="panel-head">
+              <h2 class="heading"><span>Loadout Selection</span></h2>
+              <span class="meta">Choose weapons and passives</span>
+            </div>
+            <div class="selection-group">
+              <div id="weapon-slots" class="weapon-slots" aria-label="Weapon slots"></div>
+              <div id="weapon-picker-modal" class="modal-backdrop" hidden>
+                <section
+                  class="modal selection-picker-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="weapon-picker-title"
+                >
+                  <div class="between selection-modal-head">
+                    <h2 id="weapon-picker-title" class="heading">Choose a Weapon</h2>
+                    <button
+                      type="button"
+                      class="modal-close-btn"
+                      data-action="close-weapon-picker"
+                      aria-label="Close weapon selection"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <label class="sr-only" for="weapon-search">Search weapons</label>
+                  <input
+                    id="weapon-search"
+                    type="search"
+                    class="input"
+                    placeholder="Find a weapon..."
+                  />
+                  <div id="weapon-picker" class="selection-options"></div>
+                </section>
+              </div>
+            </div>
+            <div class="selection-group">
+              <div id="passive-slots" class="passive-slots" aria-label="Passive slots"></div>
+              <div id="passive-picker-modal" class="modal-backdrop" hidden>
+                <section
+                  class="modal selection-picker-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="passive-picker-title"
+                >
+                  <div class="between selection-modal-head">
+                    <h2 id="passive-picker-title" class="heading">Choose a Passive</h2>
+                    <button
+                      type="button"
+                      class="modal-close-btn"
+                      data-action="close-passive-picker"
+                      aria-label="Close passive selection"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <label class="sr-only" for="passive-search">Search passives</label>
+                  <input
+                    id="passive-search"
+                    type="search"
+                    class="input"
+                    placeholder="Find a passive..."
+                  />
+                  <div id="passive-picker" class="selection-options"></div>
+                </section>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <div class="col-right">
-          <section class="panel">
+        <div class="col-right stack">
+          <section class="panel summary-panel">
+            <div class="panel-head">
+              <h2 class="heading"><span>Build Status</span></h2>
+            </div>
+            <div id="build-summary" class="summary-content"></div>
+            <button type="button" class="btn btn-danger" data-action="open-bitbox">
+              <span>View Seal Guide</span>
+            </button>
+          </section>
+
+          <div id="bitbox-modal" class="modal-backdrop" hidden>
+            <section
+              id="bitbox-panel"
+              class="panel bitbox-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="bitbox-title"
+            >
             <div
               class="stack-md"
               style="
@@ -204,14 +248,26 @@
               "
             >
               <div class="between" style="flex-wrap: wrap; gap: 0.5rem">
-                <h2 class="heading">
-                  <span>Bit Box</span>
+                <h2 id="bitbox-title" class="heading">
+                  <span>Seal Guide</span>
                 </h2>
+                <button
+                  id="close-bitbox"
+                  type="button"
+                  class="modal-close-btn"
+                  data-action="close-bitbox"
+                  aria-label="Close Seal Guide"
+                >
+                  ×
+                </button>
               </div>
 
-              <div class="toolbar">
-                <div class="rel flex-1">
-                  <span class="input-icon">
+            </div>
+
+            <div class="bitbox-reference-columns">
+              <div>
+                <div class="between" style="margin-bottom: 0.625rem">
+                  <h3 class="sub-heading">
                     <svg
                       width="14"
                       height="14"
@@ -224,105 +280,47 @@
                       aria-hidden="true"
                       style="flex-shrink: 0"
                     >
-                      <path d="m21 21-4.34-4.34" />
-                      <circle cx="11" cy="11" r="8" />
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="22" x2="18" y1="12" y2="12" />
+                      <line x1="6" x2="2" y1="12" y2="12" />
+                      <line x1="12" x2="12" y1="6" y2="2" />
+                      <line x1="12" x2="12" y1="22" y2="18" />
                     </svg>
-                  </span>
-                  <input
-                    id="grid-search"
-                    type="text"
-                    class="input has-icon"
-                    placeholder="Filter weapons, evolutions, or passives..."
-                  />
-                  <button
-                    id="search-clear"
-                    type="button"
-                    class="input-clear"
-                    data-action="clear-search"
-                    title="Clear search"
-                    hidden
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                      style="flex-shrink: 0"
-                    >
-                      <path d="M18 6 6 18" />
-                      <path d="m6 6 12 12" />
-                    </svg>
-                  </button>
+                    <span>Weapons</span>
+                  </h3>
+                  <div id="reference-weapons-meta" class="row"></div>
                 </div>
-                <div
-                  id="filter-tabs"
-                  class="segmented"
-                  style="align-self: flex-start"
-                ></div>
+                <div id="weapons-grid"></div>
               </div>
 
-              <div id="inspector" class="inspector"></div>
-            </div>
-
-            <div>
-              <div class="between" style="margin-bottom: 0.625rem">
-                <h3 class="sub-heading">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    style="flex-shrink: 0"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="22" x2="18" y1="12" y2="12" />
-                    <line x1="6" x2="2" y1="12" y2="12" />
-                    <line x1="12" x2="12" y1="6" y2="2" />
-                    <line x1="12" x2="12" y1="22" y2="18" />
-                  </svg>
-                  <span>Weapons</span>
-                </h3>
-                <div id="weapons-meta" class="row"></div>
+              <div>
+                <div class="between" style="margin-bottom: 0.625rem">
+                  <h3 class="sub-heading">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      style="flex-shrink: 0"
+                    >
+                      <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73z"
+                      />
+                    </svg>
+                    <span>Passives</span>
+                  </h3>
+                  <div id="reference-passives-meta" class="row"></div>
+                </div>
+                <div id="passives-grid"></div>
               </div>
-              <div id="weapons-grid"></div>
             </div>
-
-            <div>
-              <div class="between" style="margin-bottom: 0.625rem">
-                <h3 class="sub-heading">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                    style="flex-shrink: 0"
-                  >
-                    <path
-                      d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
-                    />
-                  </svg>
-                  <span>Passives</span>
-                </h3>
-                <div id="passives-meta" class="row"></div>
-              </div>
-              <div id="passives-grid"></div>
-            </div>
-          </section>
+            </section>
+          </div>
         </div>
       </main>
 

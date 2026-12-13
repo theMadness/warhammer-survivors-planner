@@ -782,7 +782,7 @@ export const deriveBaneListData = (
 
 export default computeBuildAnalysis;
 
-/** A tile augmented with display-only data used by the inspector and renderer. */
+/** A tile augmented with display-only data used by the app renderer. */
 /**
  * @typedef {Object} TileData
  * @property {string} id item id

@@ -13,10 +13,8 @@ import computeBuildAnalysis, {
   deriveBaneListData,
   deriveItemTileData,
   deriveSynergyItemIds,
-  deriveSynergyMatrixData,
   emptyBuild,
   encodeBuildHash,
-  filterItemsByCategory,
   GAME_DATA,
   getFilteredChars,
   PASSIVES,
@@ -39,25 +37,6 @@ import computeBuildAnalysis, {
  * @property {string} grantEvo Selected grant evolution ID, or an empty string.
  */
 
-/** A tile augmented with display-only data used by the inspector and renderer. */
-/**
- * @typedef {Object} InspectorItem
- * @property {string} id Namespaced grid tile ID.
- * @property {string} name Item short ID.
- * @property {string} detail Description shown in the inspector.
- * @property {"weapon"|"passive"|"evolution"} kind - Tile category used by the renderer.
- * @property {string} state - Tile state token from CONFIG.TILE_STATES.
- * @property {boolean} waxSeal - Whether to display the sealed-item mark.
- * @property {boolean} evoLock - Whether the evolution is locked.
- * @property {boolean} evoReady - Whether its evolution is ready.
- * @property {boolean} full - Whether the relevant selection limit is full.
- * @property {boolean} brackets - Whether tile brackets are shown.
- * @property {boolean} disabled - Whether the tile cannot be interacted with.
- * @property {boolean} clickable - Whether the tile should render as an interactive control.
- * @property {boolean} isGift - Whether this weapon is a gift.
- * @property {boolean} isEvolved - Whether this weapon is an evolution.
- */
-
 /** Planner UI state, including the build for each universe. */
 /**
  * @typedef {Object} PlannerState
@@ -66,9 +45,16 @@ import computeBuildAnalysis, {
  * @property {string} charQuery Character search text.
  * @property {boolean} charOpen Whether the character dropdown is open.
  * @property {number} charHighlight Highlighted character index.
- * @property {string} gridSearch Item-grid search text.
- * @property {"all"|"base"|"upgrades"|"sealed"} gridFilter Active item-grid filter.
- * @property {InspectorItem|null} inspected Currently inspected grid tile.
+ * @property {string|null} charPreview Character ID currently shown in the picker preview.
+ * @property {boolean} weaponPickerOpen Whether the weapon selection dialog is open.
+ * @property {number|null} weaponPickerSlot Slot being edited in the weapon selection dialog.
+ * @property {number|null} weaponPickerFocusSlot Visible slot to focus when the weapon picker closes.
+ * @property {"base"|"evo"|null} weaponPickerGrant Grant weapon category being edited, if any.
+ * @property {boolean} passivePickerOpen Whether the passive selection dialog is open.
+ * @property {number|null} passivePickerSlot Slot being edited in the passive selection dialog.
+ * @property {string} weaponSelectionSearch Weapon picker search text.
+ * @property {string} passiveSelectionSearch Passive picker search text.
+ * @property {boolean} bitboxOpen Whether the Bit Box reference dialog is open.
  * @property {string} publicSiteUrl Hosted planner URL used when sharing.
  * @property {boolean} shareOpen Whether the share dialog is open.
  * @property {boolean} copied Whether the share URL was copied successfully.
@@ -85,15 +71,6 @@ import computeBuildAnalysis, {
  * @property {number} passivesUsed Number of occupied passive slots.
  * @property {{covered: Set<string>, missing: Set<string>}} bane Bane weapon coverage for selected stage endbosses.
  * @property {Set<string>} upgradesReadyForWeapons Equipped passive IDs with no matching active weapon.
- */
-
-/** Recipe fields used by the synergy row renderer. */
-/**
- * @typedef {Object} AppSynergyRecipe
- * @property {string} weapon Base weapon short ID.
- * @property {string|null} passive Required passive short ID, or null for a direct upgrade.
- * @property {string} evolution Resulting weapon short ID.
- * @property {{weapon: boolean, passive: boolean, evolution: boolean}} owned Whether each item is active.
  */
 
 /* ==========================================================================
@@ -123,9 +100,10 @@ const svg = (name, size = 14, sw = 2) =>
  *  @param {string} id Weapon, passive, boss, or enemy short ID.
  *  @returns {string} Accessible sprite markup.
  */
-const spriteHtml = (id) =>
-  WEAPONS[id] || PASSIVES[id]
-    ? `<span role="img" aria-label="${Utils.esc(Utils.resolveName(id))}" class="sprite-icon icon-${id}"></span>`
+const spriteHtml = (id) => {
+  const assetType = WEAPONS[id] ? "weapons" : PASSIVES[id] ? "passives" : null;
+  return assetType
+    ? `<span role="img" aria-label="${Utils.esc(Utils.resolveName(id))}" class="sprite-icon item-${id}"></span>`
     : `<span class="mono sprite-fallback">${Utils.esc(
         Utils.resolveName(id)
           .split(/[\s&-]+/)
@@ -134,9 +112,162 @@ const spriteHtml = (id) =>
           .map((p) => p[0].toUpperCase())
           .join(""),
       )}</span>`;
+};
+
+const CHARACTER_ART_CLASSES = {
+  mc: "character_malum",
+  tbk: "character_kozlowski",
+  bla: "character_brotherluca",
+  san: "character_novena",
+  ctg: "character_garadon",
+  loc: "character_catachan",
+  k9: "character_k9",
+  mm: "character_arbites_vigilant",
+  csy: "character_yarrick",
+  cmc: "character_calgar",
+  cel: "character_saint_celestine",
+  cav: "character_veyrath",
+  sfu: "character_sergeant_furan",
+  kcp: "character_pask",
+  csa: "character_celestiant_aveline",
+  cf: "character_fobaran",
+  btc: "character_castellan",
+  clm: "character_mephiston",
+  ldt: "character_titus",
+  tda: "character_technoarcheologist",
+  bva: "character_techpriest_manipulus",
+  hmv: "character_morvenn_vahl",
+  agv: "character_brother_vesparin",
+  ikg: "character_greyfax",
+  kpb: "character_pask_b",
+  nbt: "character_neave",
+  acl: "character_callis",
+  lca: "character_lorai",
+  jbn: "character_freeguild_fusilier",
+  sgb: "character_shakana",
+  saz: "character_stormcaster",
+  hsw: "character_hendrick",
+  htl: "character_toll",
+  ggr: "character_gotrek",
+  ulg: "character_auricrunemaster",
+  rox: "character_rostus_oxenhammer",
+  mvr: "character_mistress_verentia",
+  mdc: "character_major_docheval",
+  lcb: "character_carthalos",
+  ycs: "character_yndrasta",
+  mwc: "character_maleneth_witchblade",
+  lrv: "character_lyssa_revenya",
+  vak: "character_valius",
+  lmb: "character_brokk",
+  dfl: "character_drekki_flynt",
+  cph: "character_celestant_prime",
+  kyr: "character_kyrae",
+  lug: "character_lugash",
+};
+
+const CHARACTER_ART_PAIRS = {
+  mmk: ["mm", "k9"],
+  k9m: ["k9", "mm"],
+  cig: ["cel", "ikg"],
+  igc: ["ikg", "cel"],
+  ach: ["acl", "htl"],
+  hta: ["htl", "acl"],
+  ggm: ["ggr", "mwc"],
+  mwg: ["mwc", "ggr"],
+};
+
+const getCharacterArtKeys = (charKey) =>
+  CHARACTER_ART_PAIRS[charKey] ||
+  (CHARACTER_ART_CLASSES[charKey] ? [charKey] : []);
+
+const renderCharacterArtParts = (charKey, artClass) =>
+  getCharacterArtKeys(charKey)
+    .map((key) => `<span class="${artClass} char-${key}"></span>`)
+    .join("");
 
 // Keep top-level alias for esc
 const esc = Utils.esc;
+
+/** @param {string|null} charKey Character ID to display. @returns {string} Character detail markup. */
+const renderCharacterSummary = (charKey) => {
+  const character = charKey ? CHARACTERS[charKey] || null : null;
+  if (!character) {
+    return (
+      `<span class="character-profile">` +
+      `<span class="character-profile-portrait character-profile-empty" aria-hidden="true">?</span>` +
+      `<span class="character-profile-copy">` +
+      `<span class="character-profile-name">Choose a survivor</span>` +
+      `<span class="character-profile-passive">Select a character to see their starting weapon and ability.</span>` +
+      `</span>` +
+      `</span>`
+    );
+  }
+
+  const weapons = character.weapons || [];
+  const charName = `${character.name}${character.alt ? " (Alt Skin)" : ""}`;
+  const artKeys = getCharacterArtKeys(charKey);
+  const portrait = artKeys.length > 1
+    ? `<span class="character-profile-sprite character-art-stack character-art-stack-sprite">${renderCharacterArtParts(charKey, "character-art-sprite")}</span>`
+    : artKeys.length
+      ? `<span class="character-profile-sprite character-art-sprite char-${artKeys[0]}"></span>`
+      : weapons.length
+        ? `<span class="character-profile-sprite">${spriteHtml(weapons[0])}</span>`
+        : `<span class="character-profile-initial">${esc(character.name.slice(0, 1))}</span>`;
+  const weaponIcons = weapons
+    .map(
+      (weaponId) =>
+        `<span class="character-profile-weapon" title="${esc(`Starting weapon: ${Utils.resolveName(weaponId)}`)}">${spriteHtml(weaponId)}</span>`,
+    )
+    .join("");
+
+  return (
+    `<span class="character-profile">` +
+    `<span class="character-profile-portrait" aria-hidden="true">${portrait}</span>` +
+    `<span class="character-profile-copy">` +
+    `<span class="character-profile-name">${esc(charName)}</span>` +
+    `<span class="character-profile-passive">${esc(character.passive || "Ability not documented.")}</span>` +
+    `</span>` +
+    (weaponIcons
+      ? `<span class="character-profile-weapons" role="group" aria-label="Starting weapons">${weaponIcons}</span>`
+      : "") +
+    `</span>`
+  );
+};
+
+/** @param {string|null} charKey Character ID to display. @param {boolean} preview Whether this is a temporary preview. */
+const updateCharacterTrigger = (charKey, preview = false) => {
+  const trigger = document.getElementById("char-trigger");
+  if (!trigger) return;
+  const character = charKey ? CHARACTERS[charKey] || null : null;
+  const selectedCharacter = currentBuild().character
+    ? CHARACTERS[currentBuild().character] || null
+    : null;
+  const characterName = (entry) =>
+    entry ? `${entry.name}${entry.alt ? " (Alt Skin)" : ""}` : null;
+  const displayedName = characterName(character);
+  const selectedName = characterName(selectedCharacter);
+  trigger.innerHTML = renderCharacterSummary(charKey);
+  trigger.setAttribute(
+    "aria-label",
+    preview
+      ? `${displayedName || "No survivor"} preview. Current selection is ${selectedName || "none"}.`
+      : selectedName
+        ? `${selectedName}. Open character selection.`
+        : "Choose a survivor or champion.",
+  );
+};
+
+/** @param {{weapons?: string[]}|null} character Character whose starting weapon choice is being resolved. */
+const getCharacterGrant = (character) => {
+  const grantWeapon = (character?.weapons || []).find((id) =>
+    ["grant", "grant_evolved"].includes(WEAPONS[id]?.type),
+  );
+  if (!grantWeapon) return null;
+  return {
+    id: grantWeapon,
+    type: WEAPONS[grantWeapon].type === "grant" ? "base" : "evo",
+  };
+};
 
 /* ==========================================================================
   2. STATE & URL RESOLUTION
@@ -178,9 +309,16 @@ const state = {
       : "",
   charOpen: false,
   charHighlight: 0,
-  gridSearch: "",
-  gridFilter: "all",
-  inspected: null,
+  charPreview: null,
+  weaponPickerOpen: false,
+  weaponPickerSlot: null,
+  weaponPickerFocusSlot: null,
+  weaponPickerGrant: null,
+  passivePickerOpen: false,
+  passivePickerSlot: null,
+  weaponSelectionSearch: "",
+  passiveSelectionSearch: "",
+  bitboxOpen: false,
   publicSiteUrl: resolveInitialUrl(),
   shareOpen: false,
   copied: false,
@@ -206,12 +344,55 @@ const selectCharacter = (charKey) => {
   updateBuild(computeCharacterSelection(currentBuild(), charKey));
   state.charQuery = charKey ? (CHARACTERS[charKey] || {}).name || "" : "";
   state.charOpen = false;
+  state.charPreview = null;
 };
 
 /** @param {string|null} mapKey Stage ID to select, or null to clear. @returns {void} */
 const selectMap = (mapKey) => {
   if (!mapKey) return updateBuild({ map: null });
   updateBuild(computeMapSelection(currentBuild(), mapKey));
+};
+
+/** @param {object|null} stage Stage whose details, pickups, and note should be shown. */
+const renderStageCallout = (stage) => {
+  const stageItems = stage ? stage.weapons.concat(stage.passives) : [];
+  const details = stage?.details;
+  const modifiers = details
+    ? [
+        ["Enemy speed", details.enemySpeed],
+        ["Enemy health", details.enemyHealth],
+        ["Gold", details.gold],
+        ["XP", details.xp],
+      ]
+        .filter(([, multiplier]) => multiplier !== 1)
+        .map(
+          ([label, multiplier]) =>
+            `${label} ${multiplier > 1 ? "+" : ""}${Math.round((multiplier - 1) * 100)}%`,
+        )
+    : [];
+  document.getElementById("stage-callout").innerHTML = stage
+    ? `<div class="callout" data-tone="stage">` +
+      (details
+        ? `<p class="meta meta-tight">${esc(details.stageNumber)} · ${Math.round(details.timeLimit / 60)} min</p>` +
+          (details.description
+            ? `<p class="meta meta-tight">${esc(details.description)}</p>`
+            : "") +
+          (details.tips
+            ? `<p class="meta meta-tight">${esc(details.tips)}</p>`
+            : "") +
+          (details.hyperTips
+            ? `<p class="meta meta-tight">Hyper: ${esc(details.hyperTips)}</p>`
+            : "") +
+          (modifiers.length
+            ? `<p class="meta meta-tight">${modifiers.map(esc).join(" · ")}</p>`
+            : "")
+        : "") +
+      (stageItems.length
+        ? `<p class="meta meta-tight">Free ground pickups</p><div class="row-wrap stage-pickups">${stageItems.map(spriteHtml).join("")}</div>`
+        : `<p class="meta meta-tight">No free ground pickups.</p>`) +
+      (stage.note ? `<p class="meta meta-tight">${esc(stage.note)}</p>` : "") +
+      `</div>`
+    : "";
 };
 
 /** @param {string} wName Weapon short ID to toggle. @returns {void} */
@@ -260,12 +441,6 @@ const computeDerived = () => {
   ========================================================================== */
 /** @type {HTMLElement|null} Root element receiving rendered markup. */
 const appEl = document.getElementById("app");
-/** @type {Map<string, InspectorItem>} Grid tile lookup used by the inspector. */
-let tileIndex = new Map();
-/** @type {InspectorItem[]} All item descriptions for the active universe. */
-let inspectorDescriptions = [];
-/** @type {UniverseKey|null} */
-let lastUniverseRendered = null;
 
 /**
  *  @param {TileData} t Fully composed grid tile.
@@ -273,19 +448,10 @@ let lastUniverseRendered = null;
  *  @returns {string} Tile HTML.
  */
 const renderCell = (
-  { id, selected, toggleable, hinted, surpassed, upgradeType, isSealed },
+  { id, selected, hinted, surpassed, upgradeType, isSealed },
   kind,
 ) => {
-  const tileElement = toggleable ? "button" : "div";
-  const actionAttr = toggleable
-    ? `type="button" data-action="toggle" data-name="${id}"`
-    : `aria-disabled="true"`;
   const tileId = `${kind}:${id}`;
-  tileIndex.set(tileId, {
-    id: tileId,
-    name: id,
-    detail: Utils.getDescription(id) || "",
-  });
   const tileData = {
     id,
     tileId,
@@ -297,58 +463,84 @@ const renderCell = (
   if (upgradeType) tileData.upgradeType = upgradeType;
 
   return (
-    `<${tileElement} class="tile" ${Utils.toDataAttributes(tileData)} ${actionAttr} title="${esc(`${Utils.resolveName(id)} — ${Utils.getDescription(id)}`)}">` +
+    `<div class="tile" role="img" aria-label="${esc(`${Utils.resolveName(id)}${isSealed ? ", excluded" : selected !== "no" ? ", selected" : ""}`)}" ${Utils.toDataAttributes(tileData)} title="${esc(`${Utils.resolveName(id)} — ${Utils.getDescription(id)}`)}">` +
     `<div class="tile-sprite">${spriteHtml(id)}</div>` +
-    `</${tileElement}>`
+    `</div>`
   );
 };
 
-/**
- *  @param {InspectorItem|null} item Inspected item, or null for the empty state.
- *  @param {InspectorItem[]} descriptions All descriptions that can be inspected.
- *  @returns {string} Inspector HTML.
- */
-const renderInspector = (item, descriptions) => {
-  const names = descriptions
-    .map((candidate) => {
-      const active = candidate.id === item?.id;
-      return `<div class="inspector-name" data-active="${active}" aria-hidden="${!active}">${esc(Utils.resolveName(candidate.name))}</div>`;
-    })
-    .join("");
-  const details = descriptions
-    .map((candidate) => {
-      const active = candidate.id === item?.id;
-      return `<div class="meta" data-active="${active}" aria-hidden="${!active}">${esc(candidate.detail)}</div>`;
-    })
-    .join("");
-  const content =
-    `<div class="row min-0 gap-md inspector-content${item ? "" : " inspector-content-reserve"}"${item ? "" : ` aria-hidden="true"`}>` +
-    `<div class="inspector-thumb">${item ? spriteHtml(item.name) : ""}</div>` +
-    `<div class="min-0 flex-1 inspector-copy">` +
-    `<div class="inspector-names">${names}</div>` +
-    `<div class="inspector-descriptions">${details}</div>` +
-    `</div>` +
-    `</div>`;
-
-  return item
-    ? content
-    : `<div class="inspector-empty-state">${content}<p class="meta inspector-empty-msg">Pick your weapons and passives to assemble your in-game build.</p></div>`;
+/** @param {"weapon"|"passive"} kind Item category. @param {string} id Item ID. @returns {string} Neutral reference tile, assuming the current item limit has been reached. */
+const renderReferenceCell = (kind, id) => {
+  const tile = deriveItemTileData(kind, id, buildAnalysis);
+  if (!tile) return "";
+  return renderCell(
+    {
+      ...tile,
+      selected: "no",
+      hinted: false,
+      surpassed: false,
+      isSealed:
+        tile.selected === "no" &&
+        (kind === "passive" || WEAPONS[id]?.type === "base"),
+    },
+    kind,
+  );
 };
 
-/** @param {AppSynergyRecipe} recipe Recipe to display. @returns {string} Recipe row HTML. */
-const renderEvoRow = (recipe) => {
-  const slot = (id, owned) =>
-    `<span class="evo-slot"${owned ? ` data-owned="true"` : ""}>${spriteHtml(id)}</span>`;
-  const formula = recipe.passive
-    ? `${Utils.resolveName(recipe.weapon)} + ${Utils.resolveName(recipe.passive)} = ${Utils.resolveName(recipe.evolution)}`
-    : `${Utils.resolveName(recipe.weapon)} → ${Utils.resolveName(recipe.evolution)}`;
-  return (
-    `<div class="evo-row" title="${esc(formula)}">` +
-    slot(recipe.weapon, recipe.owned.weapon) +
-    (recipe.passive
-      ? `<span class="evo-op" aria-hidden="true">+</span>${slot(recipe.passive, recipe.owned.passive)}`
+/** @param {string} weaponId Base weapon ID. @param {Set<string>} bossIds Selected stage boss IDs. */
+const findStageBossBane = (weaponId, bossIds) => {
+  const visited = new Set();
+  let currentId = weaponId;
+  while (currentId && !visited.has(currentId)) {
+    visited.add(currentId);
+    const weapon = WEAPONS[currentId];
+    if (!weapon) return null;
+    if (bossIds.has(weapon.baneOf))
+      return { weaponId: currentId, bossId: weapon.baneOf };
+    currentId = weapon.evolution;
+  }
+  return null;
+};
+
+/** @param {"weapon"|"passive"} type Item category. @param {string} id Item short ID. @param {Set<string>} bossIds Selected stage boss IDs. */
+const renderSelectionOption = (type, id, bossIds = new Set()) => {
+  const tile = deriveItemTileData(type, id, buildAnalysis);
+  if (!tile) return "";
+  const item = type === "weapon" ? WEAPONS[id] : PASSIVES[id];
+  const upgradeReady = tile.hinted && tile.toggleable;
+  const bossBane = type === "weapon" ? findStageBossBane(id, bossIds) : null;
+  const selected = tile.selected !== "no";
+  const status =
+    tile.selected === "manual"
+      ? "Selected"
+      : tile.selected === "char"
+        ? "Starting"
+        : tile.selected === "stage"
+          ? "Stage"
+          : tile.selected === "upgrade"
+            ? "Upgrade"
+            : tile.isSealed
+              ? "Slots full"
+              : "";
+  const tagName = tile.toggleable ? "button" : "div";
+  const controlAttributes = tile.toggleable
+    ? `type="button" data-action="toggle" data-name="${esc(id)}" aria-pressed="${selected}"`
+    : `aria-disabled="true"`;
+  const recommendations =
+    (upgradeReady
+      ? `<span class="pick-option-reason" data-reason="upgrade">Upgrade ready</span>`
       : "") +
-    `<span class="evo-op" aria-hidden="true">${recipe.passive ? "=" : "→"}</span>${slot(recipe.evolution, recipe.owned.evolution)}</div>`
+    (bossBane
+      ? `<span class="pick-option-reason" data-reason="boss" title="${esc(`Evolves into ${WEAPONS[bossBane.weaponId].name}, Bane of ${Utils.resolveName(bossBane.bossId)}`)}">Boss bane</span>`
+      : "");
+  return (
+    `<${tagName} class="pick-option" data-name="${esc(id)}" data-selected="${tile.selected}" data-hinted="${tile.hinted}" data-upgrade-ready="${upgradeReady}" data-boss-bane="${Boolean(bossBane)}"${tile.isSealed ? ` data-is-sealed="true"` : ""} ${controlAttributes} title="${esc(`${item.name} — ${item.description}`)}">` +
+    `${spriteHtml(id)}<span class="pick-option-name">${esc(item.name)}</span>` +
+    (status ? `<span class="pick-option-status">${status}</span>` : "") +
+    (recommendations
+      ? `<span class="pick-option-recommendations">${recommendations}</span>`
+      : "") +
+    `</${tagName}>`
   );
 };
 
@@ -370,13 +562,6 @@ const renderSlotBar = (count, max, extras) => {
   );
 };
 
-/**
- *  @param {AppSynergyRecipe} recipe Completed recipe to display.
- *  @returns {string} Completed recipe card HTML.\
- */
-const renderSuccessfulUpgrade = (recipe) =>
-  `<div class="matrix-card" data-state="ready">${renderEvoRow(recipe)}</div>`;
-
 /** Render the current build, derived models, and controls into the application root. @returns {void} */
 const render = () => {
   computeDerived();
@@ -386,44 +571,22 @@ const render = () => {
   const selectedCharacter = build.character
     ? CHARACTERS[build.character] || null
     : null;
+  const characterGrant = getCharacterGrant(selectedCharacter);
+  const characterGrantType = characterGrant?.type || null;
   const selectedStage = build.map ? STAGES[build.map] || null : null;
 
   const allWeaponsOrder = Object.entries(WEAPONS)
     .filter(([, w]) => w.universe === state.universe || w.universe === "shared")
+    .sort(
+      ([, a], [, b]) =>
+        Number(Boolean(a.expansion)) - Number(Boolean(b.expansion)),
+    )
     .map(([id]) => id);
   const universePassives = Object.keys(PASSIVES).filter(
     (id) =>
       PASSIVES[id].universe === state.universe ||
       PASSIVES[id].universe === "shared",
   );
-  inspectorDescriptions = [
-    ...allWeaponsOrder.map((id) => ({
-      id: `weapon:${id}`,
-      name: id,
-      detail: Utils.getDescription(id) || "",
-    })),
-    ...universePassives.map((id) => ({
-      id: `passive:${id}`,
-      name: id,
-      detail: Utils.getDescription(id) || "",
-    })),
-  ];
-  const matrix = deriveSynergyMatrixData({
-    build,
-    buildAnalysis,
-    universe: state.universe,
-  });
-  const { complete, missingPassive, missingWeapon } = matrix;
-
-  const activeCharacterItems = [...buildAnalysis.items.charActive];
-  const hasGrantBase = activeCharacterItems.some(
-    (i) => WEAPONS[i]?.type === "grant",
-  );
-  const hasGrantEvo = activeCharacterItems.some(
-    (i) => WEAPONS[i]?.type === "grant_evolved",
-  );
-  const hasGrantAny = hasGrantBase || hasGrantEvo;
-
   const bonusW = selectedStage ? selectedStage.weapons : [];
   const bonusP = selectedStage ? selectedStage.passives : [];
   const baneList = deriveBaneListData(build, selectedStage, buildAnalysis);
@@ -445,11 +608,9 @@ const render = () => {
     } catch {}
   }
 
-  const charInput = document.getElementById("char-input");
-  if (document.activeElement !== charInput) charInput.value = state.charQuery;
-  document.getElementById("char-clear").hidden = !(
-    state.charQuery || build.character
-  );
+  const charTrigger = document.getElementById("char-trigger");
+  updateCharacterTrigger(build.character);
+  charTrigger.setAttribute("aria-expanded", String(state.charOpen));
 
   const ddEl = document.getElementById("char-dropdown");
   ddEl.hidden = !state.charOpen;
@@ -459,237 +620,304 @@ const render = () => {
       state.charQuery,
       build.character,
     );
-    ddEl.innerHTML =
-      list.length === 0
-        ? `<div class="meta dd-empty-msg">No survivors match "${esc(state.charQuery)}"</div>`
-        : list
-            .map(([key, c], idx) => {
-              const rightTag =
-                c.weapons && c.weapons.length
-                  ? `${svg("lock", 10)}${c.weapons.map((wId) => esc(Utils.resolveName(wId))).join(" + ")}`
-                  : `<span class="text-cyan">Exotic Weaponry (Free Choice)</span>`;
-              return (
-                `<button type="button" class="dd-item" data-action="select-char" data-key="${esc(key)}" data-idx="${idx}" data-selected="${key === build.character}" data-active="${idx === state.charHighlight}">` +
-                `<div>${esc(c.name)}${c.alt ? ` (Alt Skin)` : ""} ${rightTag}</div>` +
-                (c.passive
-                  ? `<p class="meta meta-tight">${esc(c.passive)}</p>`
-                  : "") +
-                `</button>`
-              );
-            })
-            .join("");
-  }
-
-  const charCallout = document.getElementById("char-callout");
-  const calloutIcons = activeCharacterItems.map((wId) => spriteHtml(wId));
-  charCallout.innerHTML = selectedCharacter
-    ? `<div class="callout char-callout" data-tone="char">` +
-      (selectedCharacter.passive
-        ? `<div class="char-passive-desc">${esc(selectedCharacter.passive)}</div>`
-        : "") +
-      (calloutIcons.length
-        ? `<div class="row-wrap char-locked-icons">${calloutIcons.join("")}</div>`
-        : "") +
-      `</div>`
-    : "";
-
-  const grantsBox = document.getElementById("grants-box");
-  grantsBox.hidden = !hasGrantAny;
-  if (hasGrantAny) {
-    const baseOpts = allWeaponsOrder
-      .filter((id) => WEAPONS[id]?.type === "base")
-      .map(
-        (id) =>
-          `<option value="${esc(id)}"${build.grantBase === id ? " selected" : ""}>${esc(Utils.resolveName(id))}</option>`,
-      )
-      .join("");
-    const evoOpts = allWeaponsOrder
-      .filter((id) => {
-        const w = WEAPONS[id];
-        return w && (w.type === "evol" || w.type === "grant_evolved");
+    if (!list.some(([key]) => key === state.charPreview)) {
+      const selectedIndex = list.findIndex(([key]) => key === build.character);
+      state.charHighlight = selectedIndex >= 0 ? selectedIndex + 1 : 0;
+      state.charPreview = selectedIndex >= 0 ? list[selectedIndex][0] : null;
+    } else {
+      state.charHighlight = state.charPreview
+        ? list.findIndex(([key]) => key === state.charPreview) + 1
+        : 0;
+    }
+    updateCharacterTrigger(state.charPreview || build.character, !!state.charPreview);
+    const options = list
+      .map(([key, character], idx) => {
+        const weapons = character.weapons || [];
+        const weaponNames = weapons.map((id) => Utils.resolveName(id));
+        const charName = `${character.name}${character.alt ? " (Alt Skin)" : ""}`;
+        const description = character.passive
+          ? `${charName}. ${character.passive}`
+          : `${charName}. Ability not documented.`;
+        const artKeys = getCharacterArtKeys(key);
+        const portraitMarkup = artKeys.length > 1
+          ? `<span class="character-option-portrait" aria-hidden="true"><span class="character-art-stack character-art-stack-portrait">${renderCharacterArtParts(key, "character-art-portrait")}</span></span>`
+          : artKeys.length
+            ? `<span class="character-option-portrait" aria-hidden="true"><span class="character-art-portrait char-${artKeys[0]}"></span></span>`
+            : `<span class="character-option-portrait" aria-hidden="true"><span class="character-option-initial">${esc(character.name.slice(0, 1))}</span></span>`;
+        const weaponMarkup = weapons.length
+          ? `<span class="character-option-weapons" aria-hidden="true">${weapons
+              .map(
+                (weaponId) =>
+                  `<span class="character-option-weapon" title="${esc(`Starting weapon: ${Utils.resolveName(weaponId)}`)}">${spriteHtml(weaponId)}</span>`,
+              )
+              .join("")}</span>`
+          : "";
+        const weaponHint = weaponNames.length
+          ? `Starting weapon${weaponNames.length > 1 ? "s" : ""}: ${weaponNames.join(" and ")}. `
+          : "Starting weapon not documented. ";
+        return (
+          `<button type="button" class="character-option" data-action="select-char" data-key="${esc(key)}" data-idx="${idx + 1}" data-selected="${key === build.character}" data-active="${idx + 1 === state.charHighlight}" aria-pressed="${key === build.character}" aria-label="${esc(`${description} ${weaponHint}Click to select.`)}">` +
+          weaponMarkup +
+          portraitMarkup +
+          `<span class="sr-only character-option-name">${esc(charName)}</span>` +
+          `</button>`
+        );
       })
-      .map(
-        (e) =>
-          `<option value="${esc(e)}"${build.grantEvo === e ? " selected" : ""}>${esc(Utils.resolveName(e))}</option>`,
-      )
       .join("");
-
-    grantsBox.innerHTML =
-      (hasGrantBase
-        ? `<div class="callout" data-tone="grant">` +
-          `<select id="grant-base" class="select"><option value="">-- Choose Any Starting Base Weapon --</option>${baseOpts}</select>` +
-          `</div>`
-        : "") +
-      (hasGrantEvo
-        ? `<div class="callout" data-tone="done">` +
-          `<select id="grant-evo" class="select"><option value="">-- Choose Any Evolved Weapon Directly --</option>${evoOpts}</select>` +
-          `</div>`
-        : "");
-  }
-
-  const stageSel = document.getElementById("stage-select");
-  if (lastUniverseRendered !== state.universe) {
-    stageSel.innerHTML =
-      `<option value="">-- Select Stage (Optional) --</option>` +
-      Object.entries(STAGES)
-        .filter(([, s]) => s.universe === state.universe)
-        .map(
-          ([key, s]) =>
-            `<option value="${esc(key)}">${esc(s.name + (s.weapons.length || s.passives.length ? ` (+${s.weapons.length}W / +${s.passives.length}P)` : " (No Ground Items)"))}</option>`,
-        )
-        .join("");
-    lastUniverseRendered = state.universe;
-  }
-  stageSel.value = build.map || "";
-
-  const stageIcons = [];
-  if (selectedStage) {
-    selectedStage.weapons.forEach((w) => stageIcons.push(spriteHtml(w)));
-    selectedStage.passives.forEach((p) => stageIcons.push(spriteHtml(p)));
-  }
-
-  // Bane block
-  let baneBlock = "";
-  if (baneList.length) {
-    const allSelected = baneList.every((b) => b.selected);
-    const anySelected = baneList.some((b) => b.selected);
-    const tone = allSelected ? "ok" : anySelected ? "partial" : "missing";
-    baneBlock =
-      `<div class="bane-block bane-block-${tone}">` +
-      baneList
-        .map((b) => {
-          const wName = Utils.resolveName(b.weaponId);
-          const bossName = Utils.resolveName(b.bossId);
-          return (
-            `<div class="bane-entry bane-entry-${b.selected ? "ok" : "missing"}">` +
-            `<span class="bane-icon">${spriteHtml(b.weaponId)}</span>` +
-            `<span class="bane-weapon-name">${esc(wName)}</span>` +
-            `<span>vs</span>` +
-            `<span class="bane-boss-name">${esc(bossName)}</span>` +
-            (b.selected ? `<span class="bane-check">✓</span>` : "") +
-            `</div>`
-          );
-        })
-        .join("") +
+    ddEl.innerHTML =
+      `<div class="char-picker-panel" role="dialog" aria-labelledby="char-picker-title">` +
+      `<span id="char-picker-title" class="sr-only">Choose a survivor</span>` +
+      `<div class="char-picker-layout">` +
+      `<label class="sr-only" for="char-input">Search survivors</label>` +
+      `<input id="char-input" type="search" class="input char-picker-search" placeholder="Find a survivor..." value="${esc(state.charQuery)}" autocomplete="off" />` +
+      `<div class="char-picker-options" role="group" aria-label="Survivors">` +
+      `<button type="button" class="character-option character-option-none" data-action="select-char" data-key="" data-idx="0" data-selected="${!build.character}" data-active="${state.charHighlight === 0}" aria-pressed="${!build.character}" aria-label="No character. Click to clear the selection."><span class="character-option-none-mark" aria-hidden="true">—</span><span class="character-option-none-label">No character</span></button>` +
+      (list.length
+        ? options
+        : `<div class="char-picker-empty">No survivors match “${esc(state.charQuery)}”.</div>`) +
+      `</div>` +
+      `</div>` +
       `</div>`;
   }
 
-  document.getElementById("stage-callout").innerHTML = selectedStage
-    ? `<div class="callout" data-tone="stage">` +
-      (stageIcons.length
-        ? `<div class="row-wrap">${stageIcons.join("")}</div>`
-        : "") +
-      (selectedStage.note
-        ? `<p class="meta meta-tight">${esc(selectedStage.note)}</p>`
-        : "") +
-      (selectedStage.enemies
-        ? `<p class="meta meta-tight">Enemies: ${esc(selectedStage.enemies === "rand" ? "Random" : Utils.resolveName(selectedStage.enemies))}</p>`
-        : "") +
-      (selectedStage.endboss
-        ? `<p class="meta meta-tight">Endboss: ${esc(Utils.resolveName(selectedStage.endboss))}</p>`
-        : "") +
-      baneBlock +
-      `</div>`
-    : "";
+  const stageSelect = document.getElementById("stage-select");
+  stageSelect.innerHTML =
+    `<option value="">-- Select Stage (Optional) --</option>` +
+    Object.entries(STAGES)
+      .filter(([, stage]) => stage.universe === state.universe)
+      .map(
+        ([key, stage]) =>
+          `<option value="${esc(key)}">${esc(stage.name)}</option>`,
+      )
+      .join("");
+  stageSelect.value = build.map || "";
+  renderStageCallout(selectedStage);
 
-  document.getElementById("matrix").innerHTML =
-    `<div class="panel-head"><h2 class="heading">${svg("sparkles", 16)}<span>Synergy Matrix</span></h2><span class="mono matrix-ready-count">${complete.length} Ready</span></div>` +
-    `<div class="stack-sm">` +
-    `<div class="section-label section-label-emerald">${svg("award", 14)}<span>Complete Evolutions (${complete.length})</span></div>` +
-    (complete.length === 0
-      ? `<p class="empty">No completed evolution pairs yet. Equip matching weapons and passives on the Bit Box grid.</p>`
-      : `<div class="matrix-grid">${complete.map(renderSuccessfulUpgrade).join("")}</div>` +
-        `</div>`) +
-    (missingPassive.length
-      ? `<div class="divider-top stack-sm">` +
-        `<div class="section-label section-label-amber">${svg("flame", 14)}<span>Missing Passives for Active Weapons (${missingPassive.length})</span></div>` +
-        `<div class="stack-xs">${missingPassive.map((m) => `<button type="button" class="matrix-card" data-action="toggle-passive" data-name="${esc(m.passive)}"${m.canAdd ? "" : " disabled"}>${renderEvoRow(m)}</button>`).join("")}</div>` +
-        `</div>`
-      : "") +
-    (missingWeapon.length
-      ? `<div class="divider-top stack-sm">` +
-        `<div class="section-label section-label-fuchsia">${svg("sparkles", 14)}<span>Weapons for Selected Passives (${missingWeapon.length})</span></div>` +
-        `<div class="stack-xs">${missingWeapon.map((m) => `<button type="button" class="matrix-card" data-action="toggle-weapon" data-name="${esc(m.weapon)}"${m.canAdd ? "" : " disabled"}>${renderEvoRow(m)}</button>`).join("")}</div>` +
-        `</div>`
-      : "");
-
-  const searchInput = document.getElementById("grid-search");
-  if (document.activeElement !== searchInput)
-    searchInput.value = state.gridSearch;
-  document.getElementById("search-clear").hidden = !state.gridSearch;
-
-  // Render weapons and passives using the pure filter function
-  const q = state.gridSearch.trim().toLowerCase();
-  const filter = state.gridFilter;
-  tileIndex = new Map();
-
-  const filteredWeapons = filterItemsByCategory(
-    allWeaponsOrder,
-    filter,
-    q,
-    buildAnalysis,
-    true,
+  const weaponSearch = document.getElementById("weapon-search");
+  if (document.activeElement !== weaponSearch)
+    weaponSearch.value = state.weaponSelectionSearch;
+  const passiveSearch = document.getElementById("passive-search");
+  if (document.activeElement !== passiveSearch)
+    passiveSearch.value = state.passiveSelectionSearch;
+  const weaponQuery = state.weaponSelectionSearch.trim().toLowerCase();
+  const matchesWeaponSearch = (item) =>
+    !weaponQuery ||
+    `${item.name} ${item.description}`.toLowerCase().includes(weaponQuery);
+  const passiveQuery = state.passiveSelectionSearch.trim().toLowerCase();
+  const matchesPassiveSearch = (item) =>
+    !passiveQuery ||
+    `${item.name} ${item.description}`.toLowerCase().includes(passiveQuery);
+  const selectableWeapons = allWeaponsOrder.filter(
+    (id) => WEAPONS[id].type === "base" && matchesWeaponSearch(WEAPONS[id]),
   );
-  const filteredPassives = filterItemsByCategory(
-    universePassives,
-    filter,
-    q,
-    buildAnalysis,
-    false,
+  const stageBossIds = new Set(
+    selectedStage?.endboss
+      ? Array.isArray(selectedStage.endboss)
+        ? selectedStage.endboss
+        : [selectedStage.endboss]
+      : [],
   );
+  const activeGrantPicker = state.weaponPickerOpen
+    ? state.weaponPickerGrant
+    : null;
+  const grantWeaponTypes =
+    activeGrantPicker === "base" ? ["base"] : ["evol", "grant_evolved"];
+  const selectableGrantWeapons = activeGrantPicker
+    ? allWeaponsOrder.filter(
+        (id) =>
+          grantWeaponTypes.includes(WEAPONS[id]?.type) &&
+          matchesWeaponSearch(WEAPONS[id]),
+      )
+    : [];
+  const selectedGrantWeapon =
+    activeGrantPicker === "base" ? build.grantBase : build.grantEvo;
+  document.getElementById("weapon-picker-title").textContent =
+    activeGrantPicker === "base"
+      ? "Choose a Starting Weapon"
+      : activeGrantPicker === "evo"
+        ? "Choose an Evolved Weapon"
+        : "Choose a Weapon";
+  const selectablePassives = universePassives.filter((id) =>
+    matchesPassiveSearch(PASSIVES[id]),
+  );
+  document.getElementById("weapon-picker").innerHTML = activeGrantPicker
+    ? `<button type="button" class="pick-option pick-option-none" data-action="clear-grant-weapon"><span class="pick-option-name">Nothing</span></button>` +
+      (selectableGrantWeapons.length
+        ? selectableGrantWeapons
+            .map(
+              (id) =>
+                `<button type="button" class="pick-option" data-action="select-grant-weapon" data-name="${esc(id)}" data-selected="${selectedGrantWeapon === id}">${spriteHtml(id)}<span class="pick-option-name">${esc(WEAPONS[id].name)}</span>${selectedGrantWeapon === id ? `<span class="pick-option-status">Starting</span>` : ""}</button>`,
+            )
+            .join("")
+        : `<p class="empty selection-empty">No starting weapons match this search.</p>`)
+    : `<button type="button" class="pick-option pick-option-none" data-action="clear-weapon-slot"><span class="pick-option-name">Nothing</span></button>` +
+      (selectableWeapons.length
+        ? selectableWeapons
+            .map((id) => renderSelectionOption("weapon", id, stageBossIds))
+            .join("")
+        : `<p class="empty selection-empty">No weapons match this search.</p>`);
+  const selectedWeapons = build.weapons || [];
+  const lockedWeaponIds = new Set(
+    (selectedCharacter?.weapons || []).filter(
+      (id) => !["grant", "grant_evolved"].includes(WEAPONS[id]?.type),
+    ),
+  );
+  document.getElementById("weapon-slots").innerHTML = Array.from(
+    {
+      length: Math.max(
+        CONFIG.SLOTS.MAX_WEAPONS,
+        selectedWeapons.length + (characterGrantType ? 1 : 0),
+      ),
+    },
+    (_, slot) => {
+      const weaponIndex = slot - (characterGrantType ? 1 : 0);
+      if (characterGrantType && slot === 0) {
+        const selectedGrant =
+          characterGrantType === "base" ? build.grantBase : build.grantEvo;
+        if (!selectedGrant)
+          return (
+            `<button type="button" class="weapon-slot weapon-slot-empty" data-action="open-weapon-picker" data-slot="${slot}" data-grant-type="${characterGrantType}" aria-label="Choose a starting weapon for slot 1">` +
+            `<span class="weapon-slot-bestower-neutral" aria-hidden="true">${spriteHtml(characterGrant.id)}</span>` +
+            `<span class="weapon-slot-plus" aria-hidden="true">+</span><span>Choose</span>` +
+            `</button>`
+          );
 
-  const weaponsAtCap = buildAnalysis.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS;
-  const passivesAtCap = buildAnalysis.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
+        return (
+          `<div class="weapon-slot weapon-slot-filled weapon-slot-grant">` +
+          `<span class="weapon-slot-bestower-background" aria-hidden="true">${spriteHtml(characterGrant.id)}</span>` +
+          `<button type="button" class="weapon-slot-item" data-action="open-weapon-picker" data-slot="${slot}" data-grant-type="${characterGrantType}" aria-label="Change starting weapon ${esc(Utils.resolveName(selectedGrant))}">${spriteHtml(selectedGrant)}</button>` +
+          `</div>`
+        );
+      }
 
-  const tabs = [
-    { id: "all", label: "All" },
-    { id: "base", label: "Base" },
-    { id: "upgrades", label: "Upgrades" },
-    { id: "sealed", label: "Sealed" },
-  ];
-  document.getElementById("filter-tabs").innerHTML = tabs
-    .map(
-      (t) =>
-        `<button type="button" class="seg-btn" data-action="set-filter" data-val="${t.id}" data-variant="${t.id}" aria-pressed="${state.gridFilter === t.id}"><span>${t.label}</span></button>`,
-    )
-    .join("");
+      const weapon = selectedWeapons[weaponIndex];
+      if (!weapon)
+        return (
+          `<button type="button" class="weapon-slot weapon-slot-empty" data-action="open-weapon-picker" data-slot="${slot}" data-weapon-index="${weaponIndex}" aria-label="Choose a weapon for slot ${slot + 1}">` +
+          `<span class="weapon-slot-plus" aria-hidden="true">+</span><span>Choose</span>` +
+          `</button>`
+        );
 
+      const id = weapon.name;
+      const itemName = Utils.resolveName(id);
+      const isLocked = lockedWeaponIds.has(id);
+      return (
+        `<div class="weapon-slot weapon-slot-filled">` +
+        `<button type="button" class="weapon-slot-item${isLocked ? " weapon-slot-item-locked" : ""}"${isLocked ? " disabled" : ` data-action="open-weapon-picker"`} data-slot="${slot}" data-weapon-index="${weaponIndex}" aria-label="${esc(isLocked ? `${itemName}, locked starting weapon` : `Change ${itemName}`)}">${spriteHtml(id)}${isLocked ? `<span class="weapon-slot-lock">Locked</span>` : ""}</button>` +
+        `</div>`
+      );
+    },
+  ).join("");
+  document.getElementById("passive-picker").innerHTML =
+    `<button type="button" class="pick-option pick-option-none" data-action="clear-passive-slot"><span class="pick-option-name">Nothing</span></button>` +
+    (selectablePassives.length
+      ? selectablePassives.map((id) => renderSelectionOption("passive", id)).join("")
+      : `<p class="empty selection-empty">No passives match this search.</p>`);
+  const selectedPassives = build.passives || [];
+  document.getElementById("passive-slots").innerHTML = Array.from(
+    { length: CONFIG.SLOTS.MAX_PASSIVES },
+    (_, slot) => {
+      const id = selectedPassives[slot];
+      if (!id)
+        return (
+          `<button type="button" class="passive-slot passive-slot-empty" data-action="open-passive-picker" data-slot="${slot}" aria-label="Choose a passive for slot ${slot + 1}">` +
+          `<span class="weapon-slot-plus" aria-hidden="true">+</span><span>Choose</span>` +
+          `</button>`
+        );
+
+      const itemName = Utils.resolveName(id);
+      return (
+        `<div class="passive-slot passive-slot-filled">` +
+        `<button type="button" class="passive-slot-item" data-action="open-passive-picker" data-slot="${slot}" aria-label="Change ${esc(itemName)}">${spriteHtml(id)}</button>` +
+        `</div>`
+      );
+    },
+  ).join("");
+
+  const activeWeaponIds = new Set(
+    [
+      ...buildAnalysis.items.manualActive,
+      ...buildAnalysis.items.charActive,
+      ...buildAnalysis.items.stageActive,
+      ...buildAnalysis.items.upgradedActive,
+    ].filter((id) => WEAPONS[id]),
+  );
+  const visibleWeaponIds = [...activeWeaponIds].filter(
+    (id) => !buildAnalysis.items.upgradedActive.has(WEAPONS[id]?.evolution),
+  );
+  const activeWeaponsMarkup = visibleWeaponIds.length
+    ? `<div class="active-weapon-list">${visibleWeaponIds
+        .map(
+          (id) =>
+            `<div class="active-weapon">${spriteHtml(id)}<span>${esc(Utils.resolveName(id))}</span></div>`,
+        )
+        .join("")}</div>`
+    : `<p class="empty summary-empty">No active weapons yet.</p>`;
+
+  const bosses = selectedStage?.endboss
+    ? Array.isArray(selectedStage.endboss)
+      ? selectedStage.endboss
+      : [selectedStage.endboss]
+    : [];
+  const bossStatus = bosses.map((bossId) => {
+    const candidates = baneList.filter((entry) => entry.bossId === bossId);
+    const equipped = candidates.find((entry) => entry.selected);
+    return {
+      bossId,
+      ready: Boolean(equipped),
+      weaponId: equipped?.weaponId || candidates[0]?.weaponId || "",
+    };
+  });
+  const bossesCovered = bossStatus.filter((boss) => boss.ready).length;
+  const readiness = !bossStatus.length
+    ? "unknown"
+    : bossesCovered === bossStatus.length
+      ? "ready"
+      : bossesCovered
+        ? "partial"
+        : "missing";
+  const readinessLabel = {
+    unknown: "Choose a stage to check boss coverage",
+    ready: "Boss-ready",
+    partial: "Partially equipped",
+    missing: "Boss weapon missing",
+  }[readiness];
+  const bossSummary = bossStatus.length
+    ? `<div class="boss-status" data-readiness="${readiness}"><div class="readiness-heading"><span class="readiness-indicator" aria-hidden="true"></span><strong>${readinessLabel}</strong></div><div class="boss-list">${bossStatus
+        .map(
+          ({ bossId, ready, weaponId }) =>
+            `<div class="boss-entry" data-covered="${ready}">${weaponId ? spriteHtml(weaponId) : ""}<span>${esc(Utils.resolveName(bossId))}</span><span class="boss-entry-status">${ready ? "Covered" : "Missing"}</span></div>`,
+        )
+        .join("")}</div></div>`
+    : `<div class="boss-status" data-readiness="unknown"><p class="meta">Choose a stage with an end boss to check your bane coverage.</p></div>`;
+  const characterName = selectedCharacter?.name || "No character selected";
+  const stageName = selectedStage?.name || "No stage selected";
+  document.getElementById("build-summary").innerHTML =
+    `<div class="summary-context"><div><span class="meta">Survivor / Champion</span><strong>${esc(characterName)}</strong></div><div><span class="meta">Stage</span><strong>${esc(stageName)}</strong></div></div>` +
+    `<div class="summary-slots"><div><span>Weapons</span>${renderSlotBar(buildAnalysis.weaponsUsed, CONFIG.SLOTS.MAX_WEAPONS, "")}</div><div><span>Passives</span>${renderSlotBar(buildAnalysis.passivesUsed, CONFIG.SLOTS.MAX_PASSIVES, "")}</div></div>` +
+    `<section class="summary-section"><h3 class="sub-heading">Active Weapons</h3>${activeWeaponsMarkup}</section>` +
+    `<section class="summary-section"><h3 class="sub-heading">Boss Readiness</h3>${bossSummary}</section>`;
+
+  document.getElementById("bitbox-modal").hidden = !state.bitboxOpen;
+  document.getElementById("weapon-picker-modal").hidden =
+    !state.weaponPickerOpen;
+  document.getElementById("passive-picker-modal").hidden =
+    !state.passivePickerOpen;
+
+  // Render the complete weapons and passives lists in the reference.
   const wExtras = bonusW.length ? `<span>+${bonusW.length} Stage</span>` : "";
-  document.getElementById("weapons-meta").innerHTML = renderSlotBar(
-    buildAnalysis.weaponsUsed,
-    CONFIG.SLOTS.MAX_WEAPONS,
-    wExtras,
-  );
+  document.getElementById("reference-weapons-meta").innerHTML = wExtras;
 
-  const weaponsEmpty =
-    filter === "sealed" && !weaponsAtCap
-      ? `<div class="grid-empty">No sealed weapons — weapon slots are not yet full.</div>`
-      : `<div class="grid-empty">No weapon or evolution tiles match the current filter.</div>`;
-  document.getElementById("weapons-grid").innerHTML = filteredWeapons.length
-    ? `<div class="grid">${filteredWeapons.map((w) => renderCell(deriveItemTileData("weapon", w, buildAnalysis), "weapon")).join("")}</div>`
-    : weaponsEmpty;
+  document.getElementById("weapons-grid").innerHTML = allWeaponsOrder.length
+    ? `<div class="grid">${allWeaponsOrder.map((w) => renderReferenceCell("weapon", w)).join("")}</div>`
+    : `<div class="grid-empty">No weapons or evolutions available.</div>`;
 
   const pExtras = bonusP.length ? `<span>+${bonusP.length} Stage</span>` : "";
-  document.getElementById("passives-meta").innerHTML = renderSlotBar(
-    buildAnalysis.passivesUsed,
-    CONFIG.SLOTS.MAX_PASSIVES,
-    pExtras,
-  );
+  document.getElementById("reference-passives-meta").innerHTML = pExtras;
 
-  const passivesEmpty =
-    filter === "sealed" && !passivesAtCap
-      ? `<div class="grid-empty">No sealed passives — passive slots are not yet full.</div>`
-      : `<div class="grid-empty">No passives match the current filter.</div>`;
-  document.getElementById("passives-grid").innerHTML = filteredPassives.length
-    ? `<div class="grid">${filteredPassives.map((p) => renderCell(deriveItemTileData("passive", p, buildAnalysis), "passive")).join("")}</div>`
-    : passivesEmpty;
-
-  if (state.inspected)
-    state.inspected = tileIndex.get(state.inspected.id) || null;
-  document.getElementById("inspector").innerHTML = renderInspector(
-    state.inspected,
-    inspectorDescriptions,
-  );
+  document.getElementById("passives-grid").innerHTML = universePassives.length
+    ? `<div class="grid">${universePassives.map((p) => renderReferenceCell("passive", p)).join("")}</div>`
+    : `<div class="grid-empty">No passives available.</div>`;
 
   const modalEl = document.getElementById("modal");
   modalEl.hidden = !state.shareOpen;
@@ -709,6 +937,16 @@ const render = () => {
       `<div class="divider-top stack-sm"><label class="label label-sm m-0" for="import-input">Load Shared Build (Paste URL or #build=... Hash)</label><div class="row"><input id="import-input" type="text" class="input mono" placeholder="https://sites.google.com/...#build=..." value="${esc(state.importText)}" /><button type="button" class="btn" data-variant="amber" data-action="load-share">${svg("upload", 14)}<span>Load</span></button></div>${state.importError ? `<p class="import-error">${esc(state.importError)}</p>` : ""}</div>` +
       `</div>`;
   }
+};
+
+/** @param {string} charKey Character ID to show in the temporary preview. @param {number} index Position in the filtered list. */
+const updateCharacterPreview = (charKey, index) => {
+  state.charPreview = charKey;
+  state.charHighlight = index;
+  updateCharacterTrigger(charKey, true);
+  appEl.querySelectorAll(".character-option").forEach((option) => {
+    option.dataset.active = String(option.dataset.key === charKey);
+  });
 };
 
 /** Highlight visible grid tiles that share an evolution recipe with the hovered tile. */
@@ -747,49 +985,154 @@ const copyShareInput = async () => {
   }, 2500);
 };
 
+const closeWeaponPicker = () => {
+  const slot = state.weaponPickerFocusSlot;
+  state.weaponPickerOpen = false;
+  state.weaponPickerSlot = null;
+  state.weaponPickerFocusSlot = null;
+  state.weaponPickerGrant = null;
+  render();
+  if (slot !== null)
+    appEl
+      .querySelector(`#weapon-slots [data-slot="${slot}"]`)
+      ?.focus({ preventScroll: true });
+};
+
+const closePassivePicker = () => {
+  const slot = state.passivePickerSlot;
+  state.passivePickerOpen = false;
+  state.passivePickerSlot = null;
+  render();
+  if (slot !== null)
+    appEl
+      .querySelector(`#passive-slots [data-slot="${slot}"]`)
+      ?.focus({ preventScroll: true });
+};
+
+const positionCharacterPicker = () => {
+  const picker = document.getElementById("char-dropdown");
+  const trigger = document.getElementById("char-trigger");
+  if (!state.charOpen || !picker || !trigger) return;
+
+  const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+  const left = Math.max(
+    0,
+    Math.min(trigger.getBoundingClientRect().right, viewportWidth),
+  );
+  picker.style.left = `${left}px`;
+};
+
 appEl.addEventListener("click", async (e) => {
+  if (e.target.id === "weapon-picker-modal") {
+    closeWeaponPicker();
+    return;
+  }
+  if (e.target.id === "passive-picker-modal") {
+    closePassivePicker();
+    return;
+  }
+  if (e.target.id === "bitbox-modal") {
+    state.bitboxOpen = false;
+    render();
+    return;
+  }
   const target = e.target.closest("[data-action]");
   if (!target) return;
   const { action, val, name } = target.dataset;
 
   if (action === "switch-universe" && val !== state.universe) {
     state.universe = val;
+    state.weaponPickerOpen = false;
+    state.weaponPickerSlot = null;
+    state.weaponPickerFocusSlot = null;
+    state.weaponPickerGrant = null;
+    state.passivePickerOpen = false;
+    state.passivePickerSlot = null;
     state.charQuery = currentBuild().character
       ? (CHARACTERS[currentBuild().character] || {}).name || ""
       : "";
     state.charOpen = false;
-    state.inspected = null;
+    state.charPreview = null;
     render();
+  } else if (action === "open-char") {
+    state.charQuery = "";
+    state.charPreview = currentBuild().character;
+    state.charOpen = true;
+    render();
+    positionCharacterPicker();
+    document
+      .querySelector(".character-option[data-active='true']")
+      ?.focus({ preventScroll: true });
   } else if (action === "reset-build") {
     state.builds[state.universe] = emptyBuild();
     state.charQuery = "";
-    state.gridSearch = "";
-    state.gridFilter = "all";
-    state.inspected = null;
-    render();
-  } else if (action === "clear-char") {
-    selectCharacter(null);
+    state.charOpen = false;
+    state.charPreview = null;
+    state.weaponPickerOpen = false;
+    state.weaponPickerSlot = null;
+    state.weaponPickerFocusSlot = null;
+    state.weaponPickerGrant = null;
+    state.passivePickerOpen = false;
+    state.passivePickerSlot = null;
+    state.weaponSelectionSearch = "";
+    state.passiveSelectionSearch = "";
     render();
   } else if (action === "select-char") {
-    const charKey = target.dataset.key;
+    const charKey = target.dataset.key || null;
     selectCharacter(charKey);
     render();
-  } else if (action === "clear-search") {
-    state.gridSearch = "";
+    document.getElementById("char-trigger")?.focus({ preventScroll: true });
+  } else if (action === "open-weapon-picker") {
+    state.weaponPickerFocusSlot = Number(target.dataset.slot);
+    state.weaponPickerSlot = target.dataset.grantType
+      ? null
+      : Number(target.dataset.weaponIndex ?? target.dataset.slot);
+    state.weaponPickerGrant = target.dataset.grantType || null;
+    state.weaponPickerOpen = true;
     render();
-  } else if (action === "set-filter") {
-    state.gridFilter = val;
+    document.getElementById("weapon-search")?.focus({ preventScroll: true });
+  } else if (action === "close-weapon-picker") {
+    closeWeaponPicker();
+  } else if (action === "clear-weapon-slot") {
+    const weapon = currentBuild().weapons?.[state.weaponPickerSlot];
+    if (weapon) toggleWeapon(weapon.name);
+    closeWeaponPicker();
+  } else if (
+    action === "select-grant-weapon" ||
+    action === "clear-grant-weapon"
+  ) {
+    const field = state.weaponPickerGrant === "base" ? "grantBase" : "grantEvo";
+    updateBuild({ [field]: action === "select-grant-weapon" ? name : "" });
+    closeWeaponPicker();
+  } else if (action === "open-passive-picker") {
+    state.passivePickerSlot = Number(target.dataset.slot);
+    state.passivePickerOpen = true;
     render();
+    document.getElementById("passive-search")?.focus({ preventScroll: true });
+  } else if (action === "close-passive-picker") {
+    closePassivePicker();
+  } else if (action === "clear-passive-slot") {
+    const passive = currentBuild().passives?.[state.passivePickerSlot];
+    if (passive) togglePassive(passive);
+    closePassivePicker();
   } else if (action === "toggle") {
-    if (WEAPONS[name]) toggleWeapon(name);
-    else if (PASSIVES[name]) togglePassive(name);
+    if (WEAPONS[name]) {
+      toggleWeapon(name);
+      if (state.weaponPickerOpen) closeWeaponPicker();
+      else render();
+    } else if (PASSIVES[name]) {
+      togglePassive(name);
+      if (state.passivePickerOpen) closePassivePicker();
+      else render();
+    }
+  } else if (action === "open-bitbox") {
+    state.bitboxOpen = true;
     render();
-  } else if (action === "toggle-weapon") {
-    toggleWeapon(name);
+    document.getElementById("close-bitbox")?.focus({ preventScroll: true });
+  } else if (action === "close-bitbox") {
+    state.bitboxOpen = false;
     render();
-  } else if (action === "toggle-passive") {
-    togglePassive(name);
-    render();
+    appEl.querySelector('[data-action="open-bitbox"]')?.focus({ preventScroll: true });
   } else if (action === "open-share") {
     state.importError = "";
     state.shareOpen = true;
@@ -816,6 +1159,15 @@ appEl.addEventListener("click", async (e) => {
     state.importText = "";
     state.importError = "";
     state.shareOpen = false;
+    state.charOpen = false;
+    state.charPreview = null;
+    render();
+  }
+});
+
+appEl.addEventListener("change", (e) => {
+  if (e.target.id === "stage-select") {
+    selectMap(e.target.value || null);
     render();
   }
 });
@@ -823,12 +1175,19 @@ appEl.addEventListener("click", async (e) => {
 appEl.addEventListener("input", (e) => {
   const id = e.target.id;
   if (id === "char-input") {
+    const selectionStart = e.target.selectionStart;
     state.charQuery = e.target.value;
-    state.charOpen = true;
-    state.charHighlight = 0;
     render();
-  } else if (id === "grid-search") {
-    state.gridSearch = e.target.value;
+    const charInput = document.getElementById("char-input");
+    charInput?.focus({ preventScroll: true });
+    if (typeof selectionStart === "number")
+      charInput?.setSelectionRange(selectionStart, selectionStart);
+    positionCharacterPicker();
+  } else if (id === "weapon-search") {
+    state.weaponSelectionSearch = e.target.value;
+    render();
+  } else if (id === "passive-search") {
+    state.passiveSelectionSearch = e.target.value;
     render();
   } else if (id === "site-url") {
     state.publicSiteUrl = e.target.value;
@@ -848,105 +1207,108 @@ appEl.addEventListener("input", (e) => {
   }
 });
 
-appEl.addEventListener("change", (e) => {
-  const id = e.target.id;
-  if (id === "stage-select") {
-    selectMap(e.target.value);
-    render();
-  } else if (id === "grant-base") {
-    updateBuild({ grantBase: e.target.value });
-    render();
-  } else if (id === "grant-evo") {
-    updateBuild({ grantEvo: e.target.value });
-    render();
-  }
-});
-
 appEl.addEventListener("focusin", (e) => {
-  if (e.target.id === "char-input") {
-    state.charOpen = true;
-    render();
+  const option = e.target.closest(".character-option");
+  if (option) {
+    updateCharacterPreview(option.dataset.key, Number(option.dataset.idx));
   } else if (e.target.id === "share-url") {
     e.target.select();
   }
 });
 
 appEl.addEventListener("keydown", (e) => {
-  if (e.target.id !== "char-input") return;
-  if (!state.charOpen && (e.key === "ArrowDown" || e.key === "Enter")) {
-    state.charOpen = true;
-    render();
+  if (e.key === "Escape" && state.weaponPickerOpen) {
+    e.preventDefault();
+    closeWeaponPicker();
     return;
   }
-  if (!state.charOpen) return;
-  const build = currentBuild();
-  const list = getFilteredChars(
-    state.universe,
-    state.charQuery,
-    build.character,
-  );
-  if (e.key === "ArrowDown") {
+  if (e.key === "Escape" && state.passivePickerOpen) {
     e.preventDefault();
-    state.charHighlight = list.length
-      ? (state.charHighlight + 1) % list.length
-      : 0;
+    closePassivePicker();
+    return;
+  }
+  if (e.key === "Escape" && state.bitboxOpen) {
+    state.bitboxOpen = false;
     render();
-  } else if (e.key === "ArrowUp") {
+    appEl.querySelector('[data-action="open-bitbox"]')?.focus({ preventScroll: true });
+    return;
+  }
+  if (e.key === "Escape" && state.charOpen) {
     e.preventDefault();
-    state.charHighlight = list.length
-      ? (state.charHighlight - 1 + list.length) % list.length
-      : 0;
-    render();
-  } else if (e.key === "Enter") {
-    e.preventDefault();
-    const entry = list[state.charHighlight];
-    if (entry) {
-      selectCharacter(entry[0]);
-      render();
-    }
-  } else if (e.key === "Escape") {
     state.charOpen = false;
+    state.charPreview = null;
     render();
+    document.getElementById("char-trigger")?.focus({ preventScroll: true });
+    return;
+  }
+  const option = e.target.closest(".character-option");
+  if (!state.charOpen || !option) return;
+  const options = [...appEl.querySelectorAll(".character-option")];
+  const index = options.indexOf(option);
+  const grid = option.parentElement;
+  const templateColumns = grid
+    ? window.getComputedStyle(grid).gridTemplateColumns.trim()
+    : "";
+  const columnCount =
+    templateColumns && templateColumns !== "none"
+      ? templateColumns.split(/\s+/).length
+      : 4;
+  let nextIndex = index;
+  if (e.key === "ArrowRight") nextIndex = (index + 1) % options.length;
+  else if (e.key === "ArrowLeft")
+    nextIndex = (index - 1 + options.length) % options.length;
+  else if (e.key === "ArrowDown")
+    nextIndex = (index + columnCount) % options.length;
+  else if (e.key === "ArrowUp")
+    nextIndex = (index - columnCount + options.length) % options.length;
+  else if (e.key === "Home") nextIndex = 0;
+  else if (e.key === "End") nextIndex = options.length - 1;
+  if (nextIndex !== index) {
+    e.preventDefault();
+    const nextOption = options[nextIndex];
+    updateCharacterPreview(nextOption.dataset.key, Number(nextOption.dataset.idx));
+    nextOption.focus({ preventScroll: true });
+    nextOption.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }
 });
 
 appEl.addEventListener("mouseover", (e) => {
   const tileEl = e.target.closest("[data-tile-id]");
   if (tileEl) {
-    const item = tileIndex.get(tileEl.dataset.tileId);
-    if (item && state.inspected?.id !== item.id) {
-      state.inspected = item;
-      document.getElementById("inspector").innerHTML = renderInspector(
-        item,
-        inspectorDescriptions,
-      );
-    }
+    if (tileEl.closest("#bitbox-modal")) return;
     if (!tileEl.contains(e.relatedTarget)) updateSynergyHighlights(tileEl);
     return;
   }
-  const ddItem = e.target.closest("[data-action='select-char']");
-  if (ddItem) {
-    const idx = Number(ddItem.dataset.idx);
-    if (idx !== state.charHighlight) {
-      state.charHighlight = idx;
-      appEl.querySelectorAll(".dd-item").forEach((el, i) => {
-        el.dataset.active = String(i === idx);
-      });
-    }
+  const charOption = e.target.closest(".character-option");
+  if (charOption && !charOption.contains(e.relatedTarget)) {
+    updateCharacterPreview(
+      charOption.dataset.key,
+      Number(charOption.dataset.idx),
+    );
   }
 });
 
 appEl.addEventListener("mouseout", (e) => {
   const tileEl = e.target.closest("[data-tile-id]");
-  if (tileEl && !tileEl.contains(e.relatedTarget)) clearSynergyHighlights();
+  if (
+    tileEl &&
+    !tileEl.closest("#bitbox-modal") &&
+    !tileEl.contains(e.relatedTarget)
+  ) {
+    clearSynergyHighlights();
+  }
 });
 
 document.addEventListener("mousedown", (e) => {
   if (state.charOpen && !e.target.closest("#char-box")) {
     state.charOpen = false;
+    state.charPreview = null;
     render();
   }
 });
+
+window.addEventListener("resize", positionCharacterPicker);
+window.addEventListener("scroll", positionCharacterPicker, true);
 
 window.addEventListener("hashchange", () => {
   const decoded = decodeBuildInput(location.hash);
@@ -956,6 +1318,8 @@ window.addEventListener("hashchange", () => {
     state.charQuery = decoded.build.character
       ? (CHARACTERS[decoded.build.character] || {}).name || ""
       : "";
+    state.charOpen = false;
+    state.charPreview = null;
     render();
   }
 });

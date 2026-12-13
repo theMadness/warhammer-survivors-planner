@@ -1,0 +1,268 @@
+/* === 1. CHARACTER ART === */
+.character-art-sprite {
+  display: block;
+  width: 4.25rem;
+  height: 4.25rem;
+  background-image: var(--character-sprite-image, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  image-rendering: pixelated;
+}
+
+.character-art-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: var(--character-portrait-image, none);
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-size: min(96px, 100%) auto;
+  image-rendering: pixelated;
+}
+
+.char-picker-preview-card .character-art-sprite {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+/* === 2. CHARACTER ART ASSETS === */
+.char-mc {
+  --character-sprite-image: url("../i/characters/sprites/mc.webp");
+  --character-portrait-image: url("../i/characters/portraits/mc.webp");
+}
+
+.char-tbk {
+  --character-sprite-image: url("../i/characters/sprites/tbk.webp");
+  --character-portrait-image: url("../i/characters/portraits/tbk.webp");
+}
+
+.char-bla {
+  --character-sprite-image: url("../i/characters/sprites/bla.webp");
+  --character-portrait-image: url("../i/characters/portraits/bla.webp");
+}
+
+.char-san {
+  --character-sprite-image: url("../i/characters/sprites/san.webp");
+  --character-portrait-image: url("../i/characters/portraits/san.webp");
+}
+
+.char-ctg {
+  --character-sprite-image: url("../i/characters/sprites/ctg.webp");
+  --character-portrait-image: url("../i/characters/portraits/ctg.webp");
+}
+
+.char-loc {
+  --character-sprite-image: url("../i/characters/sprites/loc.webp");
+  --character-portrait-image: url("../i/characters/portraits/loc.webp");
+}
+
+.char-k9 {
+  --character-sprite-image: url("../i/characters/sprites/k9.webp");
+  --character-portrait-image: url("../i/characters/portraits/k9.webp");
+}
+
+.char-mm {
+  --character-sprite-image: url("../i/characters/sprites/mm.webp");
+  --character-portrait-image: url("../i/characters/portraits/mm.webp");
+}
+
+.char-csy {
+  --character-sprite-image: url("../i/characters/sprites/csy.webp");
+  --character-portrait-image: url("../i/characters/portraits/csy.webp");
+}
+
+.char-cmc {
+  --character-sprite-image: url("../i/characters/sprites/cmc.webp");
+  --character-portrait-image: url("../i/characters/portraits/cmc.webp");
+}
+
+.char-cel {
+  --character-sprite-image: url("../i/characters/sprites/cel.webp");
+  --character-portrait-image: url("../i/characters/portraits/cel.webp");
+}
+
+.char-cav {
+  --character-sprite-image: url("../i/characters/sprites/cav.webp");
+  --character-portrait-image: url("../i/characters/portraits/cav.webp");
+}
+
+.char-sfu {
+  --character-sprite-image: url("../i/characters/sprites/sfu.webp");
+  --character-portrait-image: url("../i/characters/portraits/sfu.webp");
+}
+
+.char-kcp {
+  --character-sprite-image: url("../i/characters/sprites/kcp.webp");
+  --character-portrait-image: url("../i/characters/portraits/kcp.webp");
+}
+
+.char-csa {
+  --character-sprite-image: url("../i/characters/sprites/csa.webp");
+  --character-portrait-image: url("../i/characters/portraits/csa.webp");
+}
+
+.char-cf {
+  --character-sprite-image: url("../i/characters/sprites/cf.webp");
+  --character-portrait-image: url("../i/characters/portraits/cf.webp");
+}
+
+.char-btc {
+  --character-sprite-image: url("../i/characters/sprites/btc.webp");
+  --character-portrait-image: url("../i/characters/portraits/btc.webp");
+}
+
+.char-clm {
+  --character-sprite-image: url("../i/characters/sprites/clm.webp");
+  --character-portrait-image: url("../i/characters/portraits/clm.webp");
+}
+
+.char-ldt {
+  --character-sprite-image: url("../i/characters/sprites/ldt.webp");
+  --character-portrait-image: url("../i/characters/portraits/ldt.webp");
+}
+
+.char-tda {
+  --character-sprite-image: url("../i/characters/sprites/tda.webp");
+  --character-portrait-image: url("../i/characters/portraits/tda.webp");
+}
+
+.char-bva {
+  --character-sprite-image: url("../i/characters/sprites/bva.webp");
+  --character-portrait-image: url("../i/characters/portraits/bva.webp");
+}
+
+.char-hmv {
+  --character-sprite-image: url("../i/characters/sprites/hmv.webp");
+  --character-portrait-image: url("../i/characters/portraits/hmv.webp");
+}
+
+.char-agv {
+  --character-sprite-image: url("../i/characters/sprites/agv.webp");
+  --character-portrait-image: url("../i/characters/portraits/agv.webp");
+}
+
+.char-ikg {
+  --character-sprite-image: url("../i/characters/sprites/ikg.webp");
+  --character-portrait-image: url("../i/characters/portraits/ikg.webp");
+}
+
+.char-kpb {
+  --character-sprite-image: url("../i/characters/sprites/kpb.webp");
+  --character-portrait-image: url("../i/characters/portraits/kpb.webp");
+}
+
+.char-nbt {
+  --character-sprite-image: url("../i/characters/sprites/nbt.webp");
+  --character-portrait-image: url("../i/characters/portraits/nbt.webp");
+}
+
+.char-acl {
+  --character-sprite-image: url("../i/characters/sprites/acl.webp");
+  --character-portrait-image: url("../i/characters/portraits/acl.webp");
+}
+
+.char-lca {
+  --character-sprite-image: url("../i/characters/sprites/lca.webp");
+  --character-portrait-image: url("../i/characters/portraits/lca.webp");
+}
+
+.char-jbn {
+  --character-sprite-image: url("../i/characters/sprites/jbn.webp");
+  --character-portrait-image: url("../i/characters/portraits/jbn.webp");
+}
+
+.char-sgb {
+  --character-sprite-image: url("../i/characters/sprites/sgb.webp");
+  --character-portrait-image: url("../i/characters/portraits/sgb.webp");
+}
+
+.char-saz {
+  --character-sprite-image: url("../i/characters/sprites/saz.webp");
+  --character-portrait-image: url("../i/characters/portraits/saz.webp");
+}
+
+.char-hsw {
+  --character-sprite-image: url("../i/characters/sprites/hsw.webp");
+  --character-portrait-image: url("../i/characters/portraits/hsw.webp");
+}
+
+.char-htl {
+  --character-sprite-image: url("../i/characters/sprites/htl.webp");
+  --character-portrait-image: url("../i/characters/portraits/htl.webp");
+}
+
+.char-ggr {
+  --character-sprite-image: url("../i/characters/sprites/ggr.webp");
+  --character-portrait-image: url("../i/characters/portraits/ggr.webp");
+}
+
+.char-ulg {
+  --character-sprite-image: url("../i/characters/sprites/ulg.webp");
+  --character-portrait-image: url("../i/characters/portraits/ulg.webp");
+}
+
+.char-rox {
+  --character-sprite-image: url("../i/characters/sprites/rox.webp");
+  --character-portrait-image: url("../i/characters/portraits/rox.webp");
+}
+
+.char-mvr {
+  --character-sprite-image: url("../i/characters/sprites/mvr.webp");
+  --character-portrait-image: url("../i/characters/portraits/mvr.webp");
+}
+
+.char-mdc {
+  --character-sprite-image: url("../i/characters/sprites/mdc.webp");
+  --character-portrait-image: url("../i/characters/portraits/mdc.webp");
+}
+
+.char-lcb {
+  --character-sprite-image: url("../i/characters/sprites/lcb.webp");
+  --character-portrait-image: url("../i/characters/portraits/lcb.webp");
+}
+
+.char-ycs {
+  --character-sprite-image: url("../i/characters/sprites/ycs.webp");
+  --character-portrait-image: url("../i/characters/portraits/ycs.webp");
+}
+
+.char-mwc {
+  --character-sprite-image: url("../i/characters/sprites/mwc.webp");
+  --character-portrait-image: url("../i/characters/portraits/mwc.webp");
+}
+
+.char-lrv {
+  --character-sprite-image: url("../i/characters/sprites/lrv.webp");
+  --character-portrait-image: url("../i/characters/portraits/lrv.webp");
+}
+
+.char-vak {
+  --character-sprite-image: url("../i/characters/sprites/vak.webp");
+  --character-portrait-image: url("../i/characters/portraits/vak.webp");
+}
+
+.char-lmb {
+  --character-sprite-image: url("../i/characters/sprites/lmb.webp");
+  --character-portrait-image: url("../i/characters/portraits/lmb.webp");
+}
+
+.char-dfl {
+  --character-sprite-image: url("../i/characters/sprites/dfl.webp");
+  --character-portrait-image: url("../i/characters/portraits/dfl.webp");
+}
+
+.char-cph {
+  --character-sprite-image: url("../i/characters/sprites/cph.webp");
+  --character-portrait-image: url("../i/characters/portraits/cph.webp");
+}
+
+.char-kyr {
+  --character-sprite-image: url("../i/characters/sprites/kyr.webp");
+  --character-portrait-image: url("../i/characters/portraits/kyr.webp");
+}
+
+.char-lug {
+  --character-sprite-image: url("../i/characters/sprites/lug.webp");
+  --character-portrait-image: url("../i/characters/portraits/lug.webp");
+}

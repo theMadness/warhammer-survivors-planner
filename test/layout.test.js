@@ -1,0 +1,319 @@
+import { readFile } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+
+describe("build layout", () => {
+  it("caps the left column at 644px on desktop", async () => {
+    const stylesheet = await readFile("css/styles.css", "utf8");
+    expect(stylesheet).toMatch(
+      /@media \(min-width: 1024px\)\s*\{\s*\.layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 644px\) minmax\(19rem, 1fr\);/s,
+    );
+  });
+
+  it("uses balanced nine-column grids in the bit box reference", async () => {
+    const stylesheet = await readFile("css/styles.css", "utf8");
+    expect(stylesheet).toMatch(
+      /\.bitbox-modal\s+\.grid\s*\{[^}]*--grid-cols:\s*9\s*;[^}]*--grid-gap:\s*0\.5rem\s*;[^}]*--max-cell-size:\s*4rem\s*;[^}]*margin-inline:\s*auto\s*;/s,
+    );
+  });
+
+  it("places Bit Box reference sections in two columns on wider screens", async () => {
+    const html = await readFile("index.html", "utf8");
+    const stylesheet = await readFile("css/styles.css", "utf8");
+    document.open();
+    document.write(html);
+    document.close();
+
+    const referenceColumns = document.querySelector(
+      ".bitbox-reference-columns",
+    );
+    expect(referenceColumns?.querySelector("#weapons-grid")).not.toBeNull();
+    expect(referenceColumns?.querySelector("#passives-grid")).not.toBeNull();
+    expect(stylesheet).toMatch(
+      /\.bitbox-reference-columns\s*\{[^}]*grid-template-columns:\s*1fr\s*;/s,
+    );
+    expect(stylesheet).toMatch(
+      /@media \(min-width: 768px\)\s*\{\s*\.bitbox-reference-columns\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)\s*;/s,
+    );
+  });
+
+  it("shows evolved weapons in the summary and keeps the reference grid read-only", async () => {
+    const html = await readFile("index.html", "utf8");
+    document.open();
+    document.write(html);
+    document.close();
+    await import("../js/app.js");
+
+    expect(document.getElementById("selection-search")).toBeNull();
+    expect(document.getElementById("weapons-meta")).toBeNull();
+    expect(document.getElementById("passives-meta")).toBeNull();
+    expect(document.querySelector("#weapon-slots").previousElementSibling).toBeNull();
+    expect(document.querySelector("#passive-slots").previousElementSibling).toBeNull();
+    expect(document.querySelector(".selection-panel").textContent).not.toMatch(/Weapons|Passives/);
+    expect(
+      document
+        .getElementById("weapon-picker-modal")
+        .contains(document.getElementById("weapon-search")),
+    ).toBe(true);
+    expect(
+      document
+        .getElementById("passive-picker-modal")
+        .contains(document.getElementById("passive-search")),
+    ).toBe(true);
+
+    document.querySelector('[data-action="open-bitbox"]').click();
+    expect(
+      document.querySelector('#weapons-grid [data-tile-id="weapon:lg"]').dataset
+        .isSealed,
+    ).toBe("true");
+    expect(
+      document.querySelector('#passives-grid [data-tile-id="passive:gn"]').dataset
+        .isSealed,
+    ).toBe("true");
+    expect(
+      document.querySelector("#reference-weapons-meta .slot-bar"),
+    ).toBeNull();
+    expect(
+      document.querySelector("#reference-passives-meta .slot-bar"),
+    ).toBeNull();
+    document.getElementById("close-bitbox").click();
+
+    const weaponSlots = document.querySelectorAll("#weapon-slots .weapon-slot");
+    expect(weaponSlots).toHaveLength(6);
+    expect(
+      document.querySelectorAll("#weapon-slots .weapon-slot-empty"),
+    ).toHaveLength(6);
+    expect(document.querySelector("#weapon-slots .weapon-slot-remove")).toBeNull();
+    expect(document.getElementById("weapon-picker-modal").hidden).toBe(true);
+
+    const passiveSlots = document.querySelectorAll("#passive-slots .passive-slot");
+    expect(passiveSlots).toHaveLength(6);
+    expect(
+      document.querySelectorAll("#passive-slots .passive-slot-empty"),
+    ).toHaveLength(6);
+    expect(document.querySelector("#passive-slots .passive-slot-remove")).toBeNull();
+    expect(document.getElementById("passive-picker-modal").hidden).toBe(true);
+
+    weaponSlots[0].click();
+    expect(document.getElementById("weapon-picker-modal").hidden).toBe(false);
+    expect(
+      document.querySelector('#weapon-picker [data-action="clear-weapon-slot"]'),
+    ).not.toBeNull();
+    const initialWeaponOptions = document.querySelectorAll(
+      "#weapon-picker [data-name]",
+    ).length;
+    const weaponSearch = document.getElementById("weapon-search");
+    weaponSearch.value = "Lasgun";
+    weaponSearch.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(
+      document.querySelectorAll("#weapon-picker [data-name]").length,
+    ).toBeLessThan(initialWeaponOptions);
+    expect(document.querySelector('#weapon-picker [data-name="lg"]')).not.toBeNull();
+    document.querySelector('#weapon-picker [data-name="lg"]').click();
+    expect(document.getElementById("weapon-picker-modal").hidden).toBe(true);
+    const pickedWeapon = document.querySelector("#weapon-slots .weapon-slot-item");
+    expect(pickedWeapon.querySelector(".weapon-slot-name")).toBeNull();
+    expect(pickedWeapon.getAttribute("aria-label")).toBe("Change Lasgun");
+
+    document.querySelector("#passive-slots .passive-slot-empty").click();
+    expect(document.getElementById("passive-picker-modal").hidden).toBe(false);
+    const initialPassiveOptions = document.querySelectorAll(
+      "#passive-picker [data-name]",
+    ).length;
+    const passiveSearch = document.getElementById("passive-search");
+    expect(passiveSearch.value).toBe("");
+    passiveSearch.value = "Gauntlet";
+    passiveSearch.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(
+      document.querySelectorAll("#passive-picker [data-name]").length,
+    ).toBeLessThan(initialPassiveOptions);
+    expect(document.querySelector('#passive-picker [data-name="gn"]')).not.toBeNull();
+    document.querySelector('#passive-picker [data-name="gn"]').click();
+    expect(document.getElementById("passive-picker-modal").hidden).toBe(true);
+    const pickedPassive = document.querySelector("#passive-slots .passive-slot-item");
+    expect(pickedPassive.querySelector(".passive-slot-name")).toBeNull();
+    expect(pickedPassive.getAttribute("aria-label")).toBe("Change Gauntlet");
+    expect(document.querySelector("#passive-slots .passive-slot-remove")).toBeNull();
+
+    const activeWeapons = document.querySelector(".active-weapon-list");
+    expect(activeWeapons.textContent).toContain("Meltagun");
+    expect(activeWeapons.textContent).not.toContain("Lasgun");
+
+    const openGuideButton = document.querySelector('[data-action="open-bitbox"]');
+    expect(openGuideButton.textContent.trim()).toBe("View Seal Guide");
+    expect(openGuideButton.classList.contains("btn-danger")).toBe(true);
+    openGuideButton.click();
+    const reference = document.getElementById("bitbox-modal");
+    expect(reference.hidden).toBe(false);
+    expect(document.querySelector("#bitbox-title span").textContent).toBe(
+      "Seal Guide",
+    );
+    expect(document.getElementById("close-bitbox").getAttribute("aria-label")).toBe(
+      "Close Seal Guide",
+    );
+    expect(document.getElementById("inspector")).toBeNull();
+    const lasgunTile = document.querySelector(
+      '#weapons-grid [data-tile-id="weapon:lg"]',
+    );
+    expect(lasgunTile.getAttribute("title")).toContain("Lasgun");
+    lasgunTile.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    expect(document.querySelector(".tile-synergy-highlight")).toBeNull();
+    expect(document.getElementById("grid-search")).toBeNull();
+    expect(document.getElementById("filter-tabs")).toBeNull();
+    expect(
+      [
+        ...document.querySelectorAll(
+          "#weapons-grid [data-tile-id], #passives-grid [data-tile-id]",
+        ),
+      ].every((tile) => tile.dataset.selected === "no"),
+    ).toBe(true);
+    const weaponIds = [
+      ...document.querySelectorAll("#weapons-grid [data-tile-id]"),
+    ].map((tile) => tile.dataset.tileId);
+    const expansionWeaponIds = [
+      "weapon:na",
+      "weapon:vs",
+      "weapon:cb",
+      "weapon:vgr",
+    ];
+    const expansionIndexes = expansionWeaponIds.map((id) =>
+      weaponIds.indexOf(id),
+    );
+    const generalWeaponIndexes = weaponIds
+      .map((id, index) =>
+        expansionWeaponIds.includes(id) ? -1 : index,
+      )
+      .filter((index) => index >= 0);
+    expect(expansionIndexes.every((index) => index >= 0)).toBe(true);
+    expect(Math.min(...expansionIndexes)).toBeGreaterThan(
+      Math.max(...generalWeaponIndexes),
+    );
+
+    expect(lasgunTile.tagName).toBe("DIV");
+    lasgunTile.click();
+    const activeWeaponsAfterReferenceClick = document.querySelector(
+      ".active-weapon-list",
+    );
+    expect(activeWeaponsAfterReferenceClick.textContent).toContain("Meltagun");
+    expect(activeWeaponsAfterReferenceClick.textContent).not.toContain("Lasgun");
+
+    document.getElementById("close-bitbox").click();
+    expect(reference.hidden).toBe(true);
+
+    document.querySelector("#weapon-slots .weapon-slot-item").click();
+    document
+      .querySelector('#weapon-picker [data-action="clear-weapon-slot"]')
+      .click();
+    expect(document.getElementById("weapon-picker-modal").hidden).toBe(true);
+    expect(document.querySelector("#weapon-slots").textContent).not.toContain("Lasgun");
+
+    document.querySelector("#passive-slots .passive-slot-item").click();
+    expect(
+      document.querySelector('#passive-picker [data-action="clear-passive-slot"]'),
+    ).not.toBeNull();
+    document
+      .querySelector('#passive-picker [data-action="clear-passive-slot"]')
+      .click();
+    expect(document.getElementById("passive-picker-modal").hidden).toBe(true);
+    expect(
+      document.querySelectorAll("#passive-slots .passive-slot-empty"),
+    ).toHaveLength(6);
+
+    document.getElementById("char-trigger").click();
+    document.querySelector('#char-dropdown [data-key="mmk"]').click();
+    const characterLockedSlots = document.querySelectorAll(
+      "#weapon-slots .weapon-slot-filled",
+    );
+    expect(characterLockedSlots).toHaveLength(2);
+    expect(characterLockedSlots[0].querySelector("button").disabled).toBe(true);
+    expect(characterLockedSlots[1].querySelector("button").disabled).toBe(true);
+    characterLockedSlots[0].querySelector("button").click();
+    expect(document.getElementById("weapon-picker-modal").hidden).toBe(true);
+    document.querySelectorAll("#weapon-slots .weapon-slot")[2].click();
+    expect(document.getElementById("weapon-picker-modal").hidden).toBe(false);
+
+    document.getElementById("char-trigger").click();
+    document.querySelector('#char-dropdown [data-key="tda"]').click();
+    expect(document.getElementById("grant-base")).toBeNull();
+    const grantBaseSlot = document.querySelector(
+      '#weapon-slots [data-grant-type="base"]',
+    );
+    expect(grantBaseSlot).not.toBeNull();
+    grantBaseSlot.click();
+    expect(document.getElementById("weapon-picker-modal").hidden).toBe(false);
+    const { WEAPONS } = await import("../js/core.js");
+    const grantWeaponSearch = document.getElementById("weapon-search");
+    grantWeaponSearch.value = "";
+    grantWeaponSearch.dispatchEvent(new Event("input", { bubbles: true }));
+    const grantBaseOptions = [
+      ...document.querySelectorAll(
+        '#weapon-picker [data-action="select-grant-weapon"]',
+      ),
+    ];
+    expect(grantBaseOptions.length).toBeGreaterThan(0);
+    expect(
+      grantBaseOptions.every((option) => WEAPONS[option.dataset.name]?.type === "base"),
+    ).toBe(true);
+    expect(document.querySelector('#weapon-picker [data-name="lg"]')).not.toBeNull();
+    document.querySelector('#weapon-picker [data-name="lg"]').click();
+    expect(document.getElementById("weapon-picker-modal").hidden).toBe(true);
+    expect(
+      document
+        .querySelector('#weapon-slots [data-grant-type="base"]')
+        .getAttribute("aria-label"),
+    ).toBe("Change starting weapon Lasgun");
+
+    document.getElementById("char-trigger").click();
+    document.querySelector('#char-dropdown [data-key="bva"]').click();
+    expect(document.getElementById("grant-evo")).toBeNull();
+    const grantEvoSlot = document.querySelector(
+      '#weapon-slots [data-grant-type="evo"]',
+    );
+    expect(grantEvoSlot).not.toBeNull();
+    grantEvoSlot.click();
+    const grantEvoOptions = [
+      ...document.querySelectorAll(
+        '#weapon-picker [data-action="select-grant-weapon"]',
+      ),
+    ];
+    expect(grantEvoOptions.length).toBeGreaterThan(0);
+    expect(
+      grantEvoOptions.every((option) =>
+        ["evol", "grant_evolved"].includes(WEAPONS[option.dataset.name]?.type),
+      ),
+    ).toBe(true);
+
+    document
+      .querySelector('[data-action="switch-universe"][data-val="aos"]')
+      .click();
+    document.getElementById("char-trigger").click();
+    document.querySelector('#char-dropdown [data-key="dfl"]').click();
+    const drekkiGrantSlot = document.querySelector(
+      '#weapon-slots [data-grant-type="evo"]',
+    );
+    expect(
+      drekkiGrantSlot.querySelector(
+        ".weapon-slot-bestower-neutral .item-ap",
+      ),
+    ).not.toBeNull();
+
+    drekkiGrantSlot.click();
+    const grantChoice = document.querySelector(
+      '#weapon-picker [data-action="select-grant-weapon"]:not([data-name="ap"])',
+    );
+    const selectedGrantId = grantChoice.dataset.name;
+    grantChoice.click();
+    const selectedDrekkiGrantSlot = document.querySelector(
+      "#weapon-slots .weapon-slot-grant",
+    );
+    expect(
+      selectedDrekkiGrantSlot.querySelector(
+        ".weapon-slot-bestower-background .item-ap",
+      ),
+    ).not.toBeNull();
+    expect(
+      selectedDrekkiGrantSlot.querySelector(
+        `.weapon-slot-item .item-${selectedGrantId}`,
+      ),
+    ).not.toBeNull();
+  });
+});
