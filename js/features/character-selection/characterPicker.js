@@ -64,11 +64,11 @@ const CHARACTER_ART_PAIRS = {
 
 const esc = Utils.esc;
 
-export const getCharacterArtKeys = (charKey) =>
+const getCharacterArtKeys = (charKey) =>
   CHARACTER_ART_PAIRS[charKey] ||
   (CHARACTER_ART_CLASSES[charKey] ? [charKey] : []);
 
-export const renderCharacterArtParts = (charKey, artClass) =>
+const renderCharacterArtParts = (charKey, artClass) =>
   getCharacterArtKeys(charKey)
     .map((key) => `<span class="${artClass} char-${key}"></span>`)
     .join("");

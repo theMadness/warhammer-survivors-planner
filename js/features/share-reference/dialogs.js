@@ -2,7 +2,7 @@ import { CONFIG, deriveItemTileData, Utils, WEAPONS } from "../../core.js";
 
 const esc = Utils.esc;
 
-export const renderReferenceCell = (kind, id, buildAnalysis, renderCell) => {
+const renderReferenceCell = (kind, id, buildAnalysis, renderCell) => {
   const tile = deriveItemTileData(kind, id, buildAnalysis);
   if (!tile) return "";
   return renderCell(

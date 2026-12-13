@@ -72,6 +72,10 @@ describe("character picker", () => {
 
     expect(dropdown.hidden).toBe(false);
     expect(dropdown.style.left).toBe("320px");
+    document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    expect(dropdown.hidden).toBe(true);
+    trigger.click();
+    expect(dropdown.hidden).toBe(false);
     const noneOption = dropdown.querySelector(".character-option-none");
     expect(noneOption).not.toBeNull();
     expect(noneOption.getAttribute("aria-label")).toContain("No character");

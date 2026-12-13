@@ -1,4 +1,5 @@
 import { PASSIVES, STAGES, Utils, WEAPONS } from "../../core.js";
+import { createPickerController } from "../pickerController.js";
 
 const renderSprite = (id) => {
   const assetType = WEAPONS[id] ? "weapons" : PASSIVES[id] ? "passives" : null;
@@ -95,7 +96,7 @@ const ensurePickerMarkup = (app, stageSelect) => {
   app.append(modal);
 };
 
-export const initializeMissionPicker = () => {
+const initializeMissionPicker = () => {
   const app = document.getElementById("app");
   const stageSelect = document.getElementById("stage-select");
   if (!app || !stageSelect) return;
@@ -168,20 +169,7 @@ export const initializeMissionPicker = () => {
     if (open) renderOptions();
   };
 
-  const positionPicker = () => {
-    const picker = modal.querySelector(".stage-picker-dialog");
-    if (!open || !picker) return;
-
-    const viewportWidth =
-      document.documentElement.clientWidth || window.innerWidth;
-    const left = Math.max(
-      0,
-      Math.min(trigger.getBoundingClientRect().right, viewportWidth),
-    );
-    picker.style.setProperty("--stage-picker-left", `${left}px`);
-  };
-
-  const closePicker = (restoreFocus = true) => {
+  const closePicker = ({ restoreFocus = true } = {}) => {
     open = false;
     modal.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
@@ -195,16 +183,20 @@ export const initializeMissionPicker = () => {
     renderOptions();
     modal.hidden = false;
     trigger.setAttribute("aria-expanded", "true");
-    positionPicker();
+    pickerController.position();
     (
       options.querySelector('[aria-pressed="true"]') ||
       options.firstElementChild
     )?.focus({ preventScroll: true });
   };
 
-  trigger.addEventListener("click", () => {
-    if (open) closePicker();
-    else openPicker();
+  const pickerController = createPickerController({
+    trigger,
+    picker: modal.querySelector(".stage-picker-dialog"),
+    isOpen: () => open,
+    onOpen: openPicker,
+    onClose: closePicker,
+    positionProperty: "--stage-picker-left",
   });
 
   modal.addEventListener("click", (event) => {
@@ -238,24 +230,15 @@ export const initializeMissionPicker = () => {
     if (["load-share", "reset-build", "switch-universe"].includes(action)) {
       if (currentUniverse !== app.dataset.universe) {
         currentUniverse = app.dataset.universe;
-        closePicker(false);
+        closePicker({ restoreFocus: false });
       }
       syncTrigger();
     }
   });
-  document.addEventListener("keydown", (event) => {
-    if (open && event.key === "Escape") {
-      event.preventDefault();
-      closePicker();
-    }
-  });
-  window.addEventListener("resize", positionPicker);
-  window.addEventListener("scroll", positionPicker, true);
-
   const observer = new MutationObserver(() => {
     if (currentUniverse !== app.dataset.universe) {
       currentUniverse = app.dataset.universe;
-      closePicker(false);
+      closePicker({ restoreFocus: false });
     }
     syncTrigger();
   });

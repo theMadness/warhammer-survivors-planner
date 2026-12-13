@@ -5,10 +5,12 @@ import { describe, expect, it } from "vitest";
 describe("stage artwork", () => {
   it("uses CSS mission-art classes in the dialog selector", async () => {
     const html = await readFile("index.html", "utf8");
-    const missionArtCss = await readFile(
-      "css/features/mission-selection/mission-art.css",
-      "utf8",
-    );
+    const missionArtCss = (
+      await readFile(
+        "css/features/mission-selection/mission-art.css",
+        "utf8",
+      )
+    ).replace(/\r\n/g, "\n");
     const missionPickerCss = await readFile(
       "css/features/mission-selection/mission-picker.css",
       "utf8",
@@ -69,6 +71,18 @@ describe("stage artwork", () => {
         .querySelector(".stage-picker-dialog")
         .style.getPropertyValue("--stage-picker-left"),
     ).toBe("560px");
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    expect(stageModal.hidden).toBe(true);
+    expect(document.activeElement).toBe(stageTrigger);
+    stageTrigger.click();
+    expect(stageModal.hidden).toBe(false);
 
     const stageOption = stageModal.querySelector('[data-key="ib"]');
     expect(stageOption.classList.contains("mission-ib")).toBe(true);
@@ -197,10 +211,12 @@ describe("stage artwork", () => {
   });
 
   it("maps AoS mission artwork classes to existing images", async () => {
-    const missionArtCss = await readFile(
-      "css/features/mission-selection/mission-art.css",
-      "utf8",
-    );
+    const missionArtCss = (
+      await readFile(
+        "css/features/mission-selection/mission-art.css",
+        "utf8",
+      )
+    ).replace(/\r\n/g, "\n");
 
     for (const id of [
       "0aos",
