@@ -440,6 +440,15 @@ button:disabled:not(.tile) {
   display: none !important;
 }
 
+.null-selection-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  background: url("../i/tile/waxseal.webp") left top / 200% 200% no-repeat;
+  image-rendering: pixelated;
+}
+
 .app {
   min-height: 100vh;
   background-color: var(--bg-page);

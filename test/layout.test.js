@@ -11,9 +11,49 @@ describe("build layout", () => {
     const leftColumn = document.querySelector(".col-left");
     const leftPanel = leftColumn?.querySelector(":scope > .panel");
     expect(leftColumn?.querySelectorAll(":scope > .panel")).toHaveLength(1);
-    expect(leftPanel?.querySelector(".selection-panel")).not.toBeNull();
+    expect(leftPanel?.querySelector(".selection-panel")).toBeNull();
     expect(leftPanel?.textContent).toContain("Mission Deployment");
-    expect(leftPanel?.textContent).toContain("Loadout Selection");
+    expect(leftPanel?.textContent).not.toContain("Loadout Selection");
+  });
+
+  it("places weapons and passives in adjacent 3-by-2 grids without left-panel dividers", async () => {
+    const html = await readFile("index.html", "utf8");
+    const stylesheet = await readFile(
+      "css/features/item-selection/item-picker.css",
+      "utf8",
+    );
+    document.open();
+    document.write(html);
+    document.close();
+
+    const leftPanel = document.querySelector(".col-left > .panel");
+    const loadout = leftPanel?.querySelector(".loadout-slots");
+    expect(loadout).not.toBeNull();
+    expect(loadout?.querySelectorAll(":scope > .selection-group")).toHaveLength(
+      2,
+    );
+    expect(
+      loadout?.querySelector(":scope > .selection-group #weapon-slots"),
+    ).not.toBeNull();
+    expect(
+      loadout?.querySelector(":scope > .selection-group #passive-slots"),
+    ).not.toBeNull();
+    expect(leftPanel?.querySelectorAll(".divider-top")).toHaveLength(1);
+    expect(stylesheet).toMatch(
+      /\.loadout-slots\s*\{[^}]*display:\s*grid\s*;[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)\s*;/s,
+    );
+    expect(stylesheet).toMatch(
+      /\.weapon-slots,\s*\.passive-slots\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)\s*;/s,
+    );
+    expect(stylesheet).toMatch(
+      /\.weapon-slots,\s*\.passive-slots\s*\{[^}]*max-width:\s*12rem\s*;[^}]*margin-inline:\s*auto\s*;/s,
+    );
+    expect(stylesheet).toMatch(
+      /\.col-left\s*>\s*\.panel\s*>\s*\.panel-head\s*\{[^}]*border-bottom:\s*0\s*;/s,
+    );
+    expect(stylesheet).toMatch(
+      /\.col-left\s*>\s*\.panel\s*>\s*\.divider-top\s*\{[^}]*border-top:\s*0\s*;/s,
+    );
   });
 
   it("uses the frameborder image with a filled, auto-sized repeating border on the 40K left panel", async () => {
@@ -96,9 +136,7 @@ describe("build layout", () => {
     expect(
       document.querySelector("#passive-slots").previousElementSibling,
     ).toBeNull();
-    expect(document.querySelector(".selection-panel").textContent).not.toMatch(
-      /Weapons|Passives/,
-    );
+    expect(document.querySelector(".loadout-slots")).not.toBeNull();
     expect(
       document
         .getElementById("weapon-picker-modal")
@@ -132,6 +170,10 @@ describe("build layout", () => {
     expect(
       document.querySelectorAll("#weapon-slots .weapon-slot-empty"),
     ).toHaveLength(6);
+    expect(weaponSlots[0].textContent).toBe("");
+    expect(weaponSlots[0].getAttribute("aria-label")).toBe(
+      "Choose a weapon for slot 1",
+    );
     expect(
       document.querySelector("#weapon-slots .weapon-slot-remove"),
     ).toBeNull();
@@ -144,6 +186,10 @@ describe("build layout", () => {
     expect(
       document.querySelectorAll("#passive-slots .passive-slot-empty"),
     ).toHaveLength(6);
+    expect(passiveSlots[0].textContent).toBe("");
+    expect(passiveSlots[0].getAttribute("aria-label")).toBe(
+      "Choose a passive for slot 1",
+    );
     expect(
       document.querySelector("#passive-slots .passive-slot-remove"),
     ).toBeNull();
@@ -155,6 +201,11 @@ describe("build layout", () => {
       document.querySelector(
         '#weapon-picker [data-action="clear-weapon-slot"]',
       ),
+    ).not.toBeNull();
+    expect(
+      document
+        .querySelector('#weapon-picker [data-action="clear-weapon-slot"]')
+        .querySelector(".null-selection-icon"),
     ).not.toBeNull();
     const initialWeaponOptions = document.querySelectorAll(
       "#weapon-picker [data-name]",
@@ -284,6 +335,11 @@ describe("build layout", () => {
         '#passive-picker [data-action="clear-passive-slot"]',
       ),
     ).not.toBeNull();
+    expect(
+      document
+        .querySelector('#passive-picker [data-action="clear-passive-slot"]')
+        .querySelector(".null-selection-icon"),
+    ).not.toBeNull();
     document
       .querySelector('#passive-picker [data-action="clear-passive-slot"]')
       .click();
@@ -314,6 +370,11 @@ describe("build layout", () => {
     expect(grantBaseSlot).not.toBeNull();
     grantBaseSlot.click();
     expect(document.getElementById("weapon-picker-modal").hidden).toBe(false);
+    expect(
+      document
+        .querySelector('#weapon-picker [data-action="clear-grant-weapon"]')
+        .querySelector(".null-selection-icon"),
+    ).not.toBeNull();
     const { WEAPONS } = await import("../js/core.js");
     const grantWeaponSearch = document.getElementById("weapon-search");
     grantWeaponSearch.value = "";

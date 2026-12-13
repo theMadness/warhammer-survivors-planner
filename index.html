@@ -140,86 +140,84 @@
               <select id="stage-select" class="select"></select>
               <div id="stage-callout"></div>
             </div>
-            <div class="panel-head divider-top selection-panel">
-              <h2 class="heading"><span>Loadout Selection</span></h2>
-              <span class="meta">Choose weapons and passives</span>
-            </div>
-            <div class="selection-group">
-              <div
-                id="weapon-slots"
-                class="weapon-slots"
-                aria-label="Weapon slots"
-              ></div>
-              <div id="weapon-picker-modal" class="modal-backdrop" hidden>
-                <section
-                  class="modal selection-picker-dialog"
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="weapon-picker-title"
-                >
-                  <div class="between selection-modal-head">
-                    <h2 id="weapon-picker-title" class="heading">
-                      Choose a Weapon
-                    </h2>
-                    <button
-                      type="button"
-                      class="modal-close-btn"
-                      data-action="close-weapon-picker"
-                      aria-label="Close weapon selection"
-                    >
-                      ×
-                    </button>
-                  </div>
-                  <label class="sr-only" for="weapon-search"
-                    >Search weapons</label
+            <div class="loadout-slots">
+              <div class="selection-group">
+                <div
+                  id="weapon-slots"
+                  class="weapon-slots"
+                  aria-label="Weapon slots"
+                ></div>
+                <div id="weapon-picker-modal" class="modal-backdrop" hidden>
+                  <section
+                    class="modal selection-picker-dialog"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="weapon-picker-title"
                   >
-                  <input
-                    id="weapon-search"
-                    type="search"
-                    class="input"
-                    placeholder="Find a weapon..."
-                  />
-                  <div id="weapon-picker" class="selection-options"></div>
-                </section>
+                    <div class="between selection-modal-head">
+                      <h2 id="weapon-picker-title" class="heading">
+                        Choose a Weapon
+                      </h2>
+                      <button
+                        type="button"
+                        class="modal-close-btn"
+                        data-action="close-weapon-picker"
+                        aria-label="Close weapon selection"
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <label class="sr-only" for="weapon-search"
+                      >Search weapons</label
+                    >
+                    <input
+                      id="weapon-search"
+                      type="search"
+                      class="input"
+                      placeholder="Find a weapon..."
+                    />
+                    <div id="weapon-picker" class="selection-options"></div>
+                  </section>
+                </div>
               </div>
-            </div>
-            <div class="selection-group">
-              <div
-                id="passive-slots"
-                class="passive-slots"
-                aria-label="Passive slots"
-              ></div>
-              <div id="passive-picker-modal" class="modal-backdrop" hidden>
-                <section
-                  class="modal selection-picker-dialog"
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="passive-picker-title"
-                >
-                  <div class="between selection-modal-head">
-                    <h2 id="passive-picker-title" class="heading">
-                      Choose a Passive
-                    </h2>
-                    <button
-                      type="button"
-                      class="modal-close-btn"
-                      data-action="close-passive-picker"
-                      aria-label="Close passive selection"
-                    >
-                      ×
-                    </button>
-                  </div>
-                  <label class="sr-only" for="passive-search"
-                    >Search passives</label
+              <div class="selection-group">
+                <div
+                  id="passive-slots"
+                  class="passive-slots"
+                  aria-label="Passive slots"
+                ></div>
+                <div id="passive-picker-modal" class="modal-backdrop" hidden>
+                  <section
+                    class="modal selection-picker-dialog"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="passive-picker-title"
                   >
-                  <input
-                    id="passive-search"
-                    type="search"
-                    class="input"
-                    placeholder="Find a passive..."
-                  />
-                  <div id="passive-picker" class="selection-options"></div>
-                </section>
+                    <div class="between selection-modal-head">
+                      <h2 id="passive-picker-title" class="heading">
+                        Choose a Passive
+                      </h2>
+                      <button
+                        type="button"
+                        class="modal-close-btn"
+                        data-action="close-passive-picker"
+                        aria-label="Close passive selection"
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <label class="sr-only" for="passive-search"
+                      >Search passives</label
+                    >
+                    <input
+                      id="passive-search"
+                      type="search"
+                      class="input"
+                      placeholder="Find a passive..."
+                    />
+                    <div id="passive-picker" class="selection-options"></div>
+                  </section>
+                </div>
               </div>
             </div>
           </section>
