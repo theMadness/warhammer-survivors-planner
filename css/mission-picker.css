@@ -1,0 +1,143 @@
+/* === 1. MISSION PICKER === */
+.stage-select-source {
+  display: none;
+}
+
+.stage-trigger {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 6rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  overflow: hidden;
+  border: 2px solid var(--t40-keyline);
+  border-radius: 0;
+  background: #090b09;
+  color: var(--zinc-100);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stage-trigger:hover,
+.stage-trigger[aria-expanded="true"] {
+  border-color: var(--accent-1);
+}
+
+.stage-trigger:focus-visible,
+.stage-option:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.stage-art {
+  position: absolute;
+  inset: 0;
+  background-image: var(--mission-image, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  filter: brightness(0.55);
+}
+
+.stage-trigger::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.08));
+  content: "";
+  pointer-events: none;
+}
+
+.stage-trigger-name,
+.stage-trigger-cue {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-fancy), serif;
+  text-shadow: 1px 1px #000;
+}
+
+.stage-trigger-name {
+  font-size: clamp(1rem, 2vw, 1.5rem);
+}
+
+.stage-trigger-cue {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+#stage-picker-modal {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.modal.stage-picker-dialog {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: var(--stage-picker-left, 0px);
+  width: min(565px, calc(100vw - var(--stage-picker-left, 0px)));
+  max-width: min(94vw, 565px);
+  max-height: none;
+  overflow: hidden;
+  transform: none;
+}
+
+.stage-picker-options {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  padding: 0.125rem;
+}
+
+.stage-option {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 5rem;
+  align-items: flex-start;
+  padding: 0.75rem 1rem;
+  overflow: hidden;
+  border: 2px solid var(--t40-keyline);
+  border-radius: 0;
+  background: #101410;
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.08)),
+    var(--mission-image, none);
+  background-position: center, center;
+  background-size:
+    100% 100%,
+    auto 100%;
+  background-repeat: no-repeat;
+  color: var(--zinc-100);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stage-option:hover {
+  background-color: transparent;
+  color: var(--zinc-100);
+}
+
+[data-universe] .stage-option[data-selected="true"] {
+  color: var(--accent-1);
+}
+
+.stage-option-name {
+  font-family: var(--font-fancy), serif;
+  font-size: clamp(1rem, 2.2vw, 1.5rem);
+  text-shadow: 1px 1px #000;
+}
+
+.callout[data-tone="stage"] > .row-wrap {
+  margin-top: 0.35rem;
+}
+
+.stage-pickups {
+  margin-block: 0.375rem;
+}
