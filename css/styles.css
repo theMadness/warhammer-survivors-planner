@@ -29,6 +29,22 @@
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
 
+  --color-black: #000;
+  --color-white: #fff;
+  --emerald-900: #064e3b;
+  --emerald-400: #34d399;
+  --emerald-300: #6ee7b7;
+  --amber-900: #78350f;
+  --amber-400: #fbbf24;
+  --amber-300: #fcd34d;
+  --red-400: #f87171;
+  --bg-selection-control: #101410;
+  --bd-selection-control: #48524a;
+  --bg-character-option: #171717;
+  --bd-character-option-inset: #252925;
+  --bd-character-option-shadow: #101310;
+  --accent-character-option-selected: #77c84a;
+
   --grid-cols: 9;
   --max-cell-size: 50px;
 
@@ -57,8 +73,8 @@
   --bd-divider: #1c3326;
   --bg-subpanel: #100f0f;
   --accent-1: #00ff60;
-  --accent-2: #34d399;
-  --accent-soft: color-mix(in srgb, #064e3b 90%, transparent);
+  --accent-2: var(--emerald-400);
+  --accent-soft: color-mix(in srgb, var(--emerald-900) 90%, transparent);
   --accent-soft-fg: #a7f3d0;
   --accent-bd: color-mix(in srgb, #10b981 80%, transparent);
   --dd-hover-bg: #122018;
@@ -94,13 +110,13 @@ button {
   --header-top: #e1bb76;
   --bg-panel: #1f2226;
   --bd-panel: color-mix(in srgb, #92400e 50%, transparent);
-  --bd-divider: color-mix(in srgb, #78350f 50%, transparent);
+  --bd-divider: color-mix(in srgb, var(--amber-900) 50%, transparent);
   --bg-subpanel: #0d1628;
   --accent-1: #38bdf8;
-  --accent-2: #fbbf24;
+  --accent-2: var(--amber-400);
   --accent-soft: color-mix(in srgb, #451a03 90%, transparent);
   --accent-soft-fg: #fde68a;
-  --accent-bd: color-mix(in srgb, #fbbf24 80%, transparent);
+  --accent-bd: color-mix(in srgb, var(--amber-400) 80%, transparent);
   --dd-hover-bg: #141c30;
   --dd-hover-fg: #fef3c7;
 }
@@ -111,7 +127,7 @@ button {
   padding: 0;
   font-size: var(--font-size);
   letter-spacing: 0.05em;
-  color: #fff;
+  color: var(--color-white);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -124,18 +140,18 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   background-color: #001307;
 
   &:hover {
-    background-color: #00ff60;
-    color: #000000;
+    background-color: var(--accent-1);
+    color: var(--color-black);
   }
 
   &:active {
-    background-color: #000000;
-    color: #ffffff;
+    background-color: var(--color-black);
+    color: var(--color-white);
   }
 
   &[aria-pressed="true"] {
     background-color: #003515;
-    color: #ffffff;
+    color: var(--color-white);
   }
 }
 
@@ -144,7 +160,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 
   &:hover {
     background-color: #9d6f1f;
-    color: #ffffff;
+    color: var(--color-white);
   }
 }
 
@@ -173,7 +189,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-x: 5;
   --inset: 3;
   --fill: linear-gradient(#001307, #001307);
-  --fg: #ffffff;
+  --fg: var(--color-white);
 
   box-sizing: border-box;
   justify-content: center;
@@ -201,7 +217,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-x: 6;
   --inset: 3;
   --fill: linear-gradient(#291c0e, #291c0e);
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 :where([data-universe="aos"]) :is(.btn, .seg-btn) {
@@ -215,7 +231,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-x: 5;
   --inset: 3;
   --fill: linear-gradient(#270303, #270303);
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 :where([data-universe="aos"]) .btn-danger {
@@ -225,7 +241,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-x: 5;
   --inset: 3;
   --fill: linear-gradient(#0f0200, #0f0200);
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 :is(.btn, .seg-btn, .select, .framed-input):hover {
@@ -235,7 +251,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-x: 5;
   --inset: 3;
   --fill: linear-gradient(#00ff60, #00ff60);
-  --fg: #000000;
+  --fg: var(--color-black);
 }
 
 :where([data-universe="aos"])
@@ -246,7 +262,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-x: 4;
   --inset: 3;
   --fill: linear-gradient(#9d6f1f, #9d6f1f);
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 .btn-danger:hover {
@@ -256,7 +272,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-x: 4;
   --inset: 3;
   --fill: linear-gradient(#c30000, #c30000);
-  --fg: #000000;
+  --fg: var(--color-black);
 }
 
 :where([data-universe="aos"]) .btn-danger:hover {
@@ -266,7 +282,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-x: 4;
   --inset: 3;
   --fill: linear-gradient(#c30000, #c30000);
-  --fg: #000000;
+  --fg: var(--color-black);
 }
 
 :is(.btn, .seg-btn):is(:focus-visible, [aria-pressed="true"]),
@@ -278,7 +294,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-x: 9;
   --inset: 5;
   --fill: linear-gradient(#003515, #003515);
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 :where([data-universe="aos"])
@@ -299,7 +315,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
     #402b16 calc(6 * var(--u)) calc(8 * var(--u)),
     #291c0e calc(8 * var(--u))
   );
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 .btn-danger:is(:focus-visible, [aria-pressed="true"]) {
@@ -316,7 +332,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
     #390800 calc(6 * var(--u)) calc(8 * var(--u)),
     #1d0400 calc(8 * var(--u))
   );
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 :where([data-universe="aos"])
@@ -327,7 +343,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-x: 9;
   --inset: 5;
   --fill: linear-gradient(#320700, #320700);
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 :is(.btn, .seg-btn):active {
@@ -336,8 +352,8 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --slice-b: 9;
   --slice-x: 9;
   --inset: 5;
-  --fill: linear-gradient(#000000, #000000);
-  --fg: #ffffff;
+  --fill: linear-gradient(var(--color-black), var(--color-black));
+  --fg: var(--color-white);
 }
 
 :where([data-universe="aos"]) :is(.btn, .seg-btn):active {
@@ -352,9 +368,9 @@ button:where(:not(.btn, .seg-btn, .tile)) {
     #8f581f calc(1 * var(--u)) calc(3 * var(--u)),
     #644423 calc(3 * var(--u)) calc(5 * var(--u)),
     #402b16 calc(5 * var(--u)) calc(7 * var(--u)),
-    #000000 calc(7 * var(--u))
+    var(--color-black) calc(7 * var(--u))
   );
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 .btn-danger:active {
@@ -370,9 +386,9 @@ button:where(:not(.btn, .seg-btn, .tile)) {
     #560c00 calc(4 * var(--u)) calc(6 * var(--u)),
     #390800 calc(6 * var(--u)) calc(8 * var(--u)),
     #1d0400 calc(8 * var(--u)) calc(10 * var(--u)),
-    #000000 calc(10 * var(--u))
+    var(--color-black) calc(10 * var(--u))
   );
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 :where([data-universe="aos"]) .btn-danger:active {
@@ -388,9 +404,9 @@ button:where(:not(.btn, .seg-btn, .tile)) {
     #520a00 calc(2 * var(--u)) calc(4 * var(--u)),
     #3f0800 calc(4 * var(--u)) calc(6 * var(--u)),
     #320700 calc(6 * var(--u)) calc(9 * var(--u)),
-    #000000 calc(9 * var(--u))
+    var(--color-black) calc(9 * var(--u))
   );
-  --fg: #ffffff;
+  --fg: var(--color-white);
 }
 
 /* ==========================================================================
@@ -694,7 +710,7 @@ button:disabled:not(.tile) {
   display: block;
   font-size: 1rem;
   letter-spacing: 0.04em;
-  color: #ffffff;
+  color: var(--color-white);
   margin-bottom: 0.375rem;
 }
 
@@ -722,7 +738,7 @@ button:disabled:not(.tile) {
 }
 
 .input-clear:hover {
-  color: #f87171;
+  color: var(--red-400);
 }
 
 .input {
@@ -898,7 +914,7 @@ button:disabled:not(.tile) {
   gap: 0;
   padding: 0;
   background: #070a13;
-  border: 1px solid #000;
+  border: 1px solid var(--color-black);
   border-radius: 0;
 }
 
@@ -987,7 +1003,7 @@ button:disabled:not(.tile) {
   justify-content: center;
   font-family: var(--font-mono);
   font-size: 1rem;
-  color: #fff;
+  color: var(--color-white);
   text-shadow:
     0 0 3px rgba(0, 0, 0, 0.9),
     0 0 6px rgba(0, 0, 0, 0.6);
@@ -1342,12 +1358,15 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 /* Outer container: thick green frame, dark band, faint keyline. */
 [data-universe="40k"] .panel {
   background: var(--t40-scan), var(--bg-panel);
-  border: 3px solid var(--t40-frame);
   border-radius: 0;
-  box-shadow:
-    inset 0 0 0 4px var(--t40-gap),
-    inset 0 0 0 5px var(--t40-keyline),
-    0 10px 25px -5px rgba(0, 0, 0, 0.6);
+}
+
+[data-universe="40k"] .col-left > .panel {
+  border: 3px solid transparent;
+  border-image-source: url("../i/tile/40k/frameborder.webp");
+  border-image-slice: 96 95 fill;
+  border-image-width: auto;
+  border-image-repeat: repeat;
 }
 
 /* Shared row frame: character list rows, synergy cards, callouts,
@@ -1374,7 +1393,7 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 [data-universe="40k"] .evo-op {
-  color: #ffffff;
+  color: var(--color-white);
 }
 
 /* Character selector list */
@@ -1531,10 +1550,10 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 .section-label-emerald {
-  color: #34d399;
+  color: var(--emerald-400);
 }
 .section-label-amber {
-  color: #fbbf24;
+  color: var(--amber-400);
 }
 .section-label-fuchsia {
   color: #e879f9;
@@ -1542,7 +1561,7 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 
 .matrix-ready-count {
   font-size: 11px;
-  color: #34d399;
+  color: var(--emerald-400);
 }
 
 .modal-close-btn {
@@ -1566,9 +1585,13 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   color: var(--zinc-400);
 }
 
-.summary-panel {
+.col-right > .summary-panel {
   position: sticky;
   top: 1rem;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
 }
 
 .summary-panel > .btn {
@@ -1582,34 +1605,19 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   gap: 1rem;
 }
 
-.summary-context,
 .summary-slots {
   display: grid;
   gap: 0.75rem;
-}
-
-.summary-context {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: 0.75rem;
+  border-block: 1px solid var(--bd-divider);
 }
 
-.summary-context > div,
 .summary-slots > div {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-}
-
-.summary-context strong {
-  color: var(--zinc-100);
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
-
-.summary-slots {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding-block: 0.75rem;
-  border-block: 1px solid var(--bd-divider);
 }
 
 .summary-slots > div > span:first-child {
@@ -1685,16 +1693,16 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 .boss-status[data-readiness="ready"] .readiness-indicator {
-  background: #34d399;
-  box-shadow: 0 0 0.5rem #34d399;
+  background: var(--emerald-400);
+  box-shadow: 0 0 0.5rem var(--emerald-400);
 }
 
 .boss-status[data-readiness="partial"] .readiness-indicator {
-  background: #fbbf24;
+  background: var(--amber-400);
 }
 
 .boss-status[data-readiness="missing"] .readiness-indicator {
-  background: #f87171;
+  background: var(--red-400);
 }
 
 .boss-list {
@@ -1705,13 +1713,13 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 
 .boss-entry-status {
   margin-left: auto;
-  color: #f87171;
+  color: var(--red-400);
   font-size: 0.625rem;
   text-transform: uppercase;
 }
 
 .boss-entry[data-covered="true"] .boss-entry-status {
-  color: #34d399;
+  color: var(--emerald-400);
 }
 
 @media (max-width: 639px) {
@@ -1734,14 +1742,14 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 
 /* All banes equipped — green background */
 .bane-block-ok {
-  background: color-mix(in srgb, #064e3b 55%, transparent);
-  border: 1px solid color-mix(in srgb, #34d399 50%, transparent);
+  background: color-mix(in srgb, var(--emerald-900) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--emerald-400) 50%, transparent);
 }
 
 /* Some banes equipped — amber background */
 .bane-block-partial {
-  background: color-mix(in srgb, #78350f 50%, transparent);
-  border: 1px solid color-mix(in srgb, #fbbf24 40%, transparent);
+  background: color-mix(in srgb, var(--amber-900) 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber-400) 40%, transparent);
 }
 
 /* No banes equipped — red background */
@@ -1758,7 +1766,7 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 .bane-entry-ok {
-  color: #6ee7b7;
+  color: var(--emerald-300);
 }
 
 .bane-entry-missing {
@@ -1776,6 +1784,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 .bane-check {
-  color: #34d399;
+  color: var(--emerald-400);
   font-size: 1rem;
 }

@@ -619,10 +619,7 @@ const render = () => {
         )
         .join("")}</div></div>`
     : `<div class="boss-status" data-readiness="unknown"><p class="meta">Choose a stage with an end boss to check your bane coverage.</p></div>`;
-  const characterName = selectedCharacter?.name || "No character selected";
-  const stageName = selectedStage?.name || "No stage selected";
   document.getElementById("build-summary").innerHTML =
-    `<div class="summary-context"><div><span class="meta">Survivor / Champion</span><strong>${esc(characterName)}</strong></div><div><span class="meta">Stage</span><strong>${esc(stageName)}</strong></div></div>` +
     `<div class="summary-slots"><div><span>Weapons</span>${renderSlotBar(buildAnalysis.weaponsUsed, CONFIG.SLOTS.MAX_WEAPONS, "")}</div><div><span>Passives</span>${renderSlotBar(buildAnalysis.passivesUsed, CONFIG.SLOTS.MAX_PASSIVES, "")}</div></div>` +
     `<section class="summary-section"><h3 class="sub-heading">Active Weapons</h3>${activeWeaponsMarkup}</section>` +
     `<section class="summary-section"><h3 class="sub-heading">Boss Readiness</h3>${bossSummary}</section>`;

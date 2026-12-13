@@ -3,13 +3,13 @@
 }
 
 .input-share-url {
-  color: #6ee7b7;
+  color: var(--emerald-300);
 }
 
 .import-error {
   margin: 0;
   font-size: 11px;
-  color: #f87171;
+  color: var(--red-400);
 }
 
 .bitbox-modal {

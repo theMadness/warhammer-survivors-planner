@@ -2,6 +2,40 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 describe("build layout", () => {
+  it("keeps mission deployment and loadout selection in one left panel", async () => {
+    const html = await readFile("index.html", "utf8");
+    document.open();
+    document.write(html);
+    document.close();
+
+    const leftColumn = document.querySelector(".col-left");
+    const leftPanel = leftColumn?.querySelector(":scope > .panel");
+    expect(leftColumn?.querySelectorAll(":scope > .panel")).toHaveLength(1);
+    expect(leftPanel?.querySelector(".selection-panel")).not.toBeNull();
+    expect(leftPanel?.textContent).toContain("Mission Deployment");
+    expect(leftPanel?.textContent).toContain("Loadout Selection");
+  });
+
+  it("uses the frameborder image with a filled, auto-sized repeating border on the 40K left panel", async () => {
+    const stylesheet = await readFile("css/styles.css", "utf8");
+    expect(stylesheet).toMatch(
+      /\[data-universe="40k"\]\s+\.col-left\s*>\s*\.panel\s*\{[^}]*border-image-source:\s*url\("\.\.\/i\/tile\/40k\/frameborder\.webp"\)\s*;[^}]*border-image-slice:\s*96\s+95\s+fill\s*;[^}]*border-image-width:\s*auto\s*;[^}]*border-image-repeat:\s*repeat\s*;/s,
+    );
+  });
+
+  it("removes the frame, padding, and background from the right column summary", async () => {
+    const html = await readFile("index.html", "utf8");
+    const stylesheet = await readFile("css/styles.css", "utf8");
+    document.open();
+    document.write(html);
+    document.close();
+
+    expect(document.querySelector(".col-right > .summary-panel")).not.toBeNull();
+    expect(stylesheet).toMatch(
+      /\.col-right > \.summary-panel\s*\{[^}]*padding:\s*0\s*;[^}]*border:\s*0\s*;[^}]*box-shadow:\s*none\s*;[^}]*background:\s*transparent\s*;/s,
+    );
+  });
+
   it("caps the left column at 644px on desktop", async () => {
     const stylesheet = await readFile("css/styles.css", "utf8");
     expect(stylesheet).toMatch(
@@ -48,6 +82,10 @@ describe("build layout", () => {
     document.write(html);
     document.close();
     await import("../js/app.js");
+
+    const buildSummary = document.getElementById("build-summary");
+    expect(buildSummary?.querySelector(".summary-context")).toBeNull();
+    expect(buildSummary?.querySelector(".summary-slots")).not.toBeNull();
 
     expect(document.getElementById("selection-search")).toBeNull();
     expect(document.getElementById("weapons-meta")).toBeNull();

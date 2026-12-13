@@ -55,7 +55,7 @@
   position: relative;
   z-index: 1;
   font-family: var(--font-fancy), serif;
-  text-shadow: 1px 1px #000;
+  text-shadow: 1px 1px var(--color-black);
 }
 
 .stage-trigger-name {
@@ -105,7 +105,7 @@
   overflow: hidden;
   border: 2px solid var(--t40-keyline);
   border-radius: 0;
-  background: #101410;
+  background: var(--bg-selection-control);
   background-image:
     linear-gradient(90deg, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.08)),
     var(--mission-image, none);
@@ -131,7 +131,7 @@
 .stage-option-name {
   font-family: var(--font-fancy), serif;
   font-size: clamp(1rem, 2.2vw, 1.5rem);
-  text-shadow: 1px 1px #000;
+  text-shadow: 1px 1px var(--color-black);
 }
 
 .callout[data-tone="stage"] > .row-wrap {

@@ -259,25 +259,25 @@
 }
 
 .pick-option-reason[data-reason="upgrade"] {
-  background: color-mix(in srgb, #34d399 16%, var(--bg-page));
-  color: #6ee7b7;
+  background: color-mix(in srgb, var(--emerald-400) 16%, var(--bg-page));
+  color: var(--emerald-300);
 }
 
 .pick-option-reason[data-reason="boss"] {
-  background: color-mix(in srgb, #fbbf24 16%, var(--bg-page));
-  color: #fcd34d;
+  background: color-mix(in srgb, var(--amber-400) 16%, var(--bg-page));
+  color: var(--amber-300);
 }
 
 .pick-option[data-selected="manual"] {
   border-color: color-mix(in srgb, var(--accent-1) 68%, var(--bd-divider));
   background: color-mix(in srgb, var(--accent-1) 16%, var(--bg-page));
-  color: #fff;
+  color: var(--color-white);
 }
 
 .pick-option[data-selected="true"] {
   border-color: color-mix(in srgb, var(--accent-1) 68%, var(--bd-divider));
   background: color-mix(in srgb, var(--accent-1) 16%, var(--bg-page));
-  color: #fff;
+  color: var(--color-white);
 }
 
 .pick-option[data-selected="char"],
@@ -288,11 +288,11 @@
 }
 
 .pick-option[data-upgrade-ready="true"]:not([data-is-sealed="true"]) {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #34d399 48%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--emerald-400) 48%, transparent);
 }
 
 .pick-option[data-boss-bane="true"] {
-  border-color: color-mix(in srgb, #fbbf24 58%, var(--bd-divider));
+  border-color: color-mix(in srgb, var(--amber-400) 58%, var(--bd-divider));
 }
 
 .pick-option[aria-disabled="true"] {

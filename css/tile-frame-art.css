@@ -64,7 +64,7 @@
 [data-universe="40k"] .character-option:hover:not([data-selected="true"]) {
   border-image-source: url("../i/tile/40k/character-frame-hover.webp");
   border-image-slice: 24 fill;
-  background-color: #171717;
+  background-color: var(--bg-character-option);
 }
 
 [data-universe="40k"] .character-option:active:not([data-selected="true"]) {
@@ -90,7 +90,7 @@
 [data-universe="aos"] .character-option:hover:not([data-selected="true"]) {
   border-image-source: url("../i/tile/aos/character-frame-hover.webp");
   border-image-slice: 23 fill;
-  background-color: #171717;
+  background-color: var(--bg-character-option);
 }
 
 [data-universe="aos"] .character-option:active:not([data-selected="true"]) {
