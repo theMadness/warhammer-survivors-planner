@@ -320,7 +320,10 @@ describe("stage artwork", () => {
     );
     expect(pickerCss).not.toMatch(/\.stage-option::before\s*\{/);
     expect(tileFrameCss).toMatch(
-      /\.stage-option:active:not\(\[data-selected="true"\]\)\s*\{[^}]*border-image-source:\s*url\("\.\.\/i\/tile\/40k\/select-active\.webp"\);/s,
+      /\.stage-option:active:not\(\[data-selected="true"\]\),[\s\S]*?\.stage-trigger:active::before\s*\{[^}]*border-image-source:\s*var\(--select-frame-active\);/s,
+    );
+    expect(tileFrameCss).toMatch(
+      /\[data-universe="40k"\]\s*\{[^}]*--select-frame-active:\s*url\("\.\.\/i\/tile\/40k\/select-active\.webp"\);/s,
     );
   });
 });

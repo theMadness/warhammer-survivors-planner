@@ -49,9 +49,6 @@
   z-index: 2;
   inset: -2px;
   border: 2px solid transparent;
-  border-image-slice: 17 fill;
-  border-image-width: auto;
-  border-image-repeat: repeat repeat;
   content: "";
   pointer-events: none;
 }

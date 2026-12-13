@@ -1,124 +1,43 @@
-[data-universe="40k"] .stage-option {
+[data-universe="40k"] {
+  --select-frame: url("../i/tile/40k/select.webp");
+  --select-frame-hover: url("../i/tile/40k/select-hover.webp");
+  --select-frame-active: url("../i/tile/40k/select-active.webp");
+  --select-frame-selected: url("../i/tile/40k/select-selected.webp");
+}
+
+[data-universe="aos"] {
+  --select-frame: url("../i/tile/aos/select.webp");
+  --select-frame-hover: url("../i/tile/aos/select-hover.webp");
+  --select-frame-active: url("../i/tile/aos/select-active.webp");
+  --select-frame-selected: url("../i/tile/aos/select-selected.webp");
+}
+
+.stage-option,
+.character-trigger,
+.stage-trigger::before {
   border-color: transparent;
-  border-image-source: url("../i/tile/40k/select.webp");
+  border-image-source: var(--select-frame);
   border-image-slice: 17 fill;
   border-image-width: auto;
   border-image-repeat: repeat repeat;
 }
 
-[data-universe="40k"] .character-trigger {
-  border-color: transparent;
-  border-image-source: url("../i/tile/40k/select.webp");
-  border-image-slice: 17 fill;
-  border-image-width: auto;
-  border-image-repeat: repeat repeat;
+.stage-option:hover:not([data-selected="true"]),
+.character-trigger:hover,
+.character-trigger[aria-expanded="true"],
+.stage-trigger:hover::before,
+.stage-trigger[aria-expanded="true"]::before {
+  border-image-source: var(--select-frame-hover);
 }
 
-[data-universe="40k"] .stage-trigger::before {
-  border-image-source: url("../i/tile/40k/select.webp");
+.stage-option:active:not([data-selected="true"]),
+.character-trigger:active,
+.stage-trigger:active::before {
+  border-image-source: var(--select-frame-active);
 }
 
-[data-universe="40k"] .stage-option:hover:not([data-selected="true"]) {
-  border-color: transparent;
-  border-image-source: url("../i/tile/40k/select-hover.webp");
-}
-
-[data-universe="40k"] .character-trigger:hover,
-[data-universe="40k"] .character-trigger[aria-expanded="true"] {
-  border-color: transparent;
-  border-image-source: url("../i/tile/40k/select-hover.webp");
-}
-
-[data-universe="40k"] .stage-trigger:hover::before,
-[data-universe="40k"] .stage-trigger[aria-expanded="true"]::before {
-  border-image-source: url("../i/tile/40k/select-hover.webp");
-}
-
-[data-universe="40k"] .stage-option:active:not([data-selected="true"]) {
-  border-color: transparent;
-  border-image-source: url("../i/tile/40k/select-active.webp");
-  border-image-slice: 17 fill;
-  border-image-width: auto;
-  border-image-repeat: repeat repeat;
-}
-
-[data-universe="40k"] .character-trigger:active {
-  border-color: transparent;
-  border-image-source: url("../i/tile/40k/select-active.webp");
-  border-image-slice: 17 fill;
-  border-image-width: auto;
-  border-image-repeat: repeat repeat;
-}
-
-[data-universe="40k"] .stage-trigger:active::before {
-  border-image-source: url("../i/tile/40k/select-active.webp");
-}
-
-[data-universe="40k"] .stage-option[data-selected="true"] {
-  border-color: transparent;
-  border-image-source: url("../i/tile/40k/select-selected.webp");
-  box-shadow: none;
-}
-
-[data-universe="aos"] .stage-option {
-  border-color: transparent;
-  border-image-source: url("../i/tile/aos/select.webp");
-  border-image-slice: 17 fill;
-  border-image-width: auto;
-  border-image-repeat: repeat repeat;
-}
-
-[data-universe="aos"] .character-trigger {
-  border-color: transparent;
-  border-image-source: url("../i/tile/aos/select.webp");
-  border-image-slice: 17 fill;
-  border-image-width: auto;
-  border-image-repeat: repeat repeat;
-}
-
-[data-universe="aos"] .stage-trigger::before {
-  border-image-source: url("../i/tile/aos/select.webp");
-}
-
-[data-universe="aos"] .stage-option:hover:not([data-selected="true"]) {
-  border-color: transparent;
-  border-image-source: url("../i/tile/aos/select-hover.webp");
-}
-
-[data-universe="aos"] .character-trigger:hover,
-[data-universe="aos"] .character-trigger[aria-expanded="true"] {
-  border-color: transparent;
-  border-image-source: url("../i/tile/aos/select-hover.webp");
-}
-
-[data-universe="aos"] .stage-trigger:hover::before,
-[data-universe="aos"] .stage-trigger[aria-expanded="true"]::before {
-  border-image-source: url("../i/tile/aos/select-hover.webp");
-}
-
-[data-universe="aos"] .stage-option:active:not([data-selected="true"]) {
-  border-color: transparent;
-  border-image-source: url("../i/tile/aos/select-active.webp");
-  border-image-slice: 17 fill;
-  border-image-width: auto;
-  border-image-repeat: repeat repeat;
-}
-
-[data-universe="aos"] .character-trigger:active {
-  border-color: transparent;
-  border-image-source: url("../i/tile/aos/select-active.webp");
-  border-image-slice: 17 fill;
-  border-image-width: auto;
-  border-image-repeat: repeat repeat;
-}
-
-[data-universe="aos"] .stage-trigger:active::before {
-  border-image-source: url("../i/tile/aos/select-active.webp");
-}
-
-[data-universe="aos"] .stage-option[data-selected="true"] {
-  border-color: transparent;
-  border-image-source: url("../i/tile/aos/select-selected.webp");
+.stage-option[data-selected="true"] {
+  border-image-source: var(--select-frame-selected);
   box-shadow: none;
 }
 
@@ -174,7 +93,8 @@
   color: var(--accent-1);
 }
 
-[data-universe="40k"] .weapon-slot:not(.weapon-slot-empty):not(.weapon-slot-grant) {
+[data-universe="40k"]
+  .weapon-slot:not(.weapon-slot-empty):not(.weapon-slot-grant) {
   background-image: url("../i/tile/40k/weapon.webp");
 }
 
@@ -190,7 +110,8 @@
   background-image: url("../i/tile/40k/passive-off.webp");
 }
 
-[data-universe="aos"] .weapon-slot:not(.weapon-slot-empty):not(.weapon-slot-grant) {
+[data-universe="aos"]
+  .weapon-slot:not(.weapon-slot-empty):not(.weapon-slot-grant) {
   background-image: url("../i/tile/aos/weapon.webp");
 }
 
