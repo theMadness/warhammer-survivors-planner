@@ -75,7 +75,7 @@ import {
 /** Build Analysis data consumed by the app renderer and grid tiles. */
 /**
  * @typedef {Object} AppBuildAnalysis
- * @property {{manualActive: Set<string>, charActive: Set<string>, stageActive: Set<string>, upgradedActive: Set<string>, evolvedBases: Set<string>, available: Set<string>}} items Active item IDs grouped by source and status.
+ * @property {{manualActive: Set<string>, charActive: Set<string>, stageActive: Set<string>, upgradedActive: Set<string>, evolvedBases: Set<string>}} items Active item IDs grouped by source and status.
  * @property {Set<string>} upgradeableWeapons Active weapons missing a required passive.
  * @property {number} weaponsUsed Number of occupied weapon slots.
  * @property {number} passivesUsed Number of occupied passive slots.
@@ -96,11 +96,10 @@ const ICONS = {
 /**
  *  @param {string} name Icon key.
  *  @param {number} [size] Icon width and height in pixels.
- *  @param {number} [sw] Stroke width.
  *  @returns {string} SVG markup for the named icon.
  */
-const svg = (name, size = 14, sw = 2) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">${ICONS[name] || ""}</svg>`;
+const svg = (name, size = 14) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">${ICONS[name] || ""}</svg>`;
 
 /**
  *  @param {string} id Weapon, passive, boss, or enemy short ID.

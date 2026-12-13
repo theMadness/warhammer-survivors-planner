@@ -133,7 +133,6 @@ export const Utils = {
  * @property {Set<string>} items.stageActive - IDs provided by the selected stage.
  * @property {Set<string>} items.upgradedActive - IDs represented by completed evolutions.
  * @property {Set<string>} items.evolvedBases - Base weapon IDs consumed by non-gift evolutions.
- * @property {Set<string>} items.available - IDs that may still be selected under slot limits.
  * @property {Set<string>} upgradeableWeapons - Active weapons missing a required passive.
  * @property {number} weaponsUsed - Number of occupied weapon slots.
  * @property {number} passivesUsed - Number of occupied passive slots.
@@ -508,7 +507,6 @@ const computeBuildAnalysis = (build) => {
       stageActive: new Set(),
       upgradedActive: new Set(),
       evolvedBases: new Set(),
-      available: new Set(),
     },
     weaponsUsed: 0,
     passivesUsed: 0,

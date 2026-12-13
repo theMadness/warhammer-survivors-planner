@@ -21,7 +21,6 @@ describe("computeBuildAnalysis", () => {
       expect(report.items.stageActive).toEqual(new Set());
       expect(report.items.upgradedActive).toEqual(new Set());
       expect(report.items.evolvedBases).toEqual(new Set());
-      expect(report.items.available).toEqual(new Set());
       expect(report.weaponsUsed).toBe(0);
       expect(report.passivesUsed).toBe(0);
       expect(report.bane.covered).toEqual(new Set());
