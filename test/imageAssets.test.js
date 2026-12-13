@@ -9,7 +9,10 @@ import {
   WEAPONS,
 } from "../js/data.js";
 
-const characterArtMap = readFileSync("js/app.js", "utf8").match(
+const characterArtMap = readFileSync(
+  "js/features/character-selection/characterPicker.js",
+  "utf8",
+).match(
   /const CHARACTER_ART_CLASSES = \{([\s\S]*?)\n\};/,
 )[1];
 const characterArtCss = readFileSync("css/character-art.css", "utf8");

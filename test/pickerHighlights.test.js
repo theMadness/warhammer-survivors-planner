@@ -8,7 +8,7 @@ describe("selection picker recommendations", () => {
     document.write(html);
     document.close();
     await import("../js/app.js?picker-highlights");
-    await import("../js/missionPicker.js?picker-highlights");
+    await import("../js/features/mission-selection/missionPicker.js?picker-highlights");
 
     document.querySelector("#weapon-slots .weapon-slot-empty").click();
     expect(

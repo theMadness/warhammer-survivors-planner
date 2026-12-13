@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const styles = readFileSync("css/tile-frame-art.css", "utf8");
-const styleEntry = readFileSync("css/styles.css", "utf8");
+const styleEntry = readFileSync("css/main.css", "utf8");
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const frameRules = [
   [".stage-option", "select"],

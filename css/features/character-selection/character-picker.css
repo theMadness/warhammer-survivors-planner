@@ -1,0 +1,350 @@
+.character-selector {
+  position: relative;
+}
+
+.character-trigger {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 7rem;
+  align-items: center;
+  padding: 0.5rem;
+  overflow: hidden;
+  border: 2px solid #48524a;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #101410 0,
+      #101410 3px,
+      #141914 3px,
+      #141914 5px
+    );
+  box-shadow: inset 0 0 0 1px #050705;
+  color: var(--zinc-100);
+  text-align: left;
+}
+
+.character-trigger:hover,
+.character-trigger[aria-expanded="true"] {
+  border-color: var(--accent-bd);
+  background-color: #171d17;
+}
+
+.character-trigger:focus-visible,
+.character-option:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.character-profile {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.character-profile-portrait {
+  display: flex;
+  flex: 0 0 4.75rem;
+  height: 5.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #353d35;
+  background: #0c100c;
+  box-shadow: inset 0 0 0 2px #080a08;
+}
+
+.character-art-stack {
+  position: relative;
+  display: block;
+}
+
+.character-art-stack-portrait {
+  width: 100%;
+  height: 100%;
+}
+
+.character-art-stack-portrait .character-art-portrait {
+  position: absolute;
+  width: 62%;
+  height: 100%;
+}
+
+.character-art-stack-portrait .character-art-portrait:first-child {
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+}
+
+.character-art-stack-portrait .character-art-portrait + .character-art-portrait {
+  left: 0;
+  bottom: 8%;
+  z-index: 1;
+  transform: scaleX(-1);
+}
+
+.character-art-stack-sprite {
+  width: 4.25rem;
+  height: 4.25rem;
+}
+
+.character-art-stack-sprite .character-art-sprite {
+  position: absolute;
+  width: 2.75rem;
+  height: 3.75rem;
+}
+
+.character-art-stack-sprite .character-art-sprite:first-child {
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+}
+
+.character-art-stack-sprite .character-art-sprite + .character-art-sprite {
+  left: 0;
+  bottom: 0.25rem;
+  z-index: 1;
+  transform: scaleX(-1);
+}
+
+.character-profile-sprite .sprite-icon {
+  width: 4.25rem;
+  height: 4.25rem;
+  image-rendering: pixelated;
+}
+
+.character-profile-initial,
+.character-profile-empty {
+  color: var(--accent-1);
+  font-family: var(--font-fancy), serif;
+  font-size: 2.25rem;
+}
+
+.character-profile-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.character-profile-name {
+  color: var(--accent-1);
+  font-family: var(--font-fancy), serif;
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  line-height: 1.1;
+  text-shadow: 1px 1px #000;
+}
+
+.character-profile-passive {
+  color: var(--zinc-100);
+  font-family: var(--font-fancy), serif;
+  font-size: clamp(0.8rem, 1.15vw, 1rem);
+  line-height: 1.25;
+  text-shadow: 1px 1px #000;
+}
+
+.character-profile-weapons {
+  display: flex;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  gap: 0.25rem;
+  margin: 0 0.25rem 0.125rem 0;
+}
+
+.character-profile-weapon {
+  display: flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #d5b44b;
+  border-radius: 50%;
+  background: #16130a;
+}
+
+.character-profile-weapon .sprite-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 680px) {
+  .character-profile-portrait {
+    flex-basis: 3.75rem;
+    height: 4.5rem;
+  }
+
+  .character-profile-sprite .sprite-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  .character-art-stack-sprite {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  .character-art-stack-sprite .character-art-sprite {
+    width: 2.25rem;
+    height: 3rem;
+  }
+
+  .character-profile-weapons {
+    display: none;
+  }
+}
+
+.char-picker {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  width: auto;
+  overflow: hidden;
+  border: 1px solid #48524a;
+  background: #101410;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.9);
+}
+
+.char-picker-panel {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.char-picker-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.char-picker-search {
+  flex: 0 0 auto;
+}
+
+.char-picker-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 140px));
+  align-content: start;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding-right: 0.125rem;
+}
+
+.character-option {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 140px;
+  min-width: 0;
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 8px;
+  overflow: visible;
+  border: 8px solid #646b65;
+  border-radius: 0;
+  background: #171717;
+  color: var(--zinc-300);
+  text-align: center;
+  box-shadow: inset 0 0 0 3px #252925, inset 0 0 0 4px #101310;
+}
+
+.character-option-none {
+  border-style: dashed;
+}
+
+.character-option-none-mark {
+  color: var(--zinc-500);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.character-option-none-label {
+  font-size: 0.75rem;
+}
+
+.character-option:hover,
+.character-option[data-active="true"] {
+  border-color: #9aa39b;
+}
+
+.character-option[data-selected="true"] {
+  border-color: #77c84a;
+  box-shadow:
+    inset 0 0 0 3px #252925,
+    inset 0 0 0 5px #77c84a,
+    0 0 0 1px #101310;
+  color: var(--accent-1);
+}
+
+.character-option-portrait {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.character-option-weapons {
+  display: flex;
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  z-index: 3;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+}
+
+.character-option-weapons .sprite-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  image-rendering: pixelated;
+}
+
+.character-option-initial {
+  color: var(--accent-1);
+  font-family: var(--font-fancy), serif;
+  font-size: 1.75rem;
+}
+
+.character-option-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.7rem;
+  line-height: 1.1;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.char-picker-empty {
+  color: var(--zinc-400);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.char-picker-empty {
+  grid-column: 1 / -1;
+  padding: 0.75rem;
+}

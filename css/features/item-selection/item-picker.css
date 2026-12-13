@@ -1,0 +1,306 @@
+.selection-panel {
+  min-width: 0;
+}
+
+.selection-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.selection-group-head {
+  min-height: 2rem;
+}
+
+.selection-count {
+  color: var(--zinc-400);
+  font-size: 0.75rem;
+}
+
+.weapon-slots,
+.passive-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.weapon-slot,
+.passive-slot {
+  min-width: 0;
+  min-height: 5rem;
+  border: 1px solid var(--bd-divider);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-page) 78%, transparent);
+}
+
+.weapon-slot-empty,
+.passive-slot-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.25rem;
+  border-style: dashed;
+  color: var(--zinc-400);
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+}
+
+.weapon-slot-bestower-neutral .sprite-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.weapon-slot-empty:hover:not(:disabled),
+.passive-slot-empty:hover:not(:disabled),
+.weapon-slot-item:hover:not(:disabled),
+.passive-slot-item:hover:not(:disabled) {
+  border-color: var(--accent-1);
+  background-color: color-mix(in srgb, var(--accent-1) 14%, var(--bg-page));
+  color: var(--zinc-100);
+}
+
+.weapon-slot-plus {
+  color: var(--accent-1);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.weapon-slot-filled {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.125rem;
+  padding: 0.25rem;
+}
+
+.weapon-slot-grant {
+  position: relative;
+  overflow: hidden;
+}
+
+.weapon-slot-bestower-background {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.weapon-slot-bestower-background .sprite-icon {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.weapon-slot-grant .weapon-slot-item {
+  position: relative;
+  z-index: 1;
+}
+
+.passive-slot-filled {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.125rem;
+  padding: 0.25rem;
+}
+
+.weapon-slot-item {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.125rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--zinc-200);
+  text-align: center;
+}
+
+.weapon-slot-item-locked {
+  cursor: not-allowed;
+}
+
+.weapon-slot-lock {
+  color: var(--zinc-400);
+  font-size: 0.5625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.passive-slot-item {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.125rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--zinc-200);
+  text-align: center;
+}
+
+.weapon-slot-item .sprite-icon,
+.passive-slot-item .sprite-icon {
+  width: 2rem;
+  height: 2rem;
+  image-rendering: pixelated;
+}
+
+.weapon-slot-name,
+.passive-slot-name {
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.selection-picker-dialog {
+  width: 100%;
+  max-width: min(94vw, 72rem);
+  max-height: 92vh;
+  overflow: auto;
+}
+
+.selection-modal-head {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--bd-divider);
+}
+
+.selection-modal-head .modal-close-btn {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--bd-divider);
+  border-radius: var(--radius-md);
+  color: var(--zinc-300);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.selection-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(5rem, 1fr));
+  gap: 0.375rem;
+  max-height: 19rem;
+  overflow: auto;
+  padding: 0.125rem;
+}
+
+.pick-option {
+  min-width: 0;
+  min-height: 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.25rem;
+  border: 1px solid var(--bd-divider);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-page) 78%, transparent);
+  color: var(--zinc-200);
+  text-align: center;
+  cursor: pointer;
+}
+
+.pick-option:hover:not([aria-disabled="true"]),
+.pick-option:focus-visible {
+  border-color: var(--accent-1);
+  background: color-mix(in srgb, var(--accent-1) 14%, var(--bg-page));
+}
+
+.pick-option-none {
+  border-style: dashed;
+  color: var(--zinc-400);
+}
+
+.pick-option .sprite-icon {
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  image-rendering: pixelated;
+}
+
+.pick-option-name {
+  min-width: 0;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.pick-option-status {
+  flex-shrink: 0;
+  color: var(--zinc-400);
+  font-size: 0.5625rem;
+  text-transform: uppercase;
+}
+
+.pick-option-recommendations {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.pick-option-reason {
+  padding: 0.125rem 0.3rem;
+  border-radius: 999px;
+  font-size: 0.5rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.pick-option-reason[data-reason="upgrade"] {
+  background: color-mix(in srgb, #34d399 16%, var(--bg-page));
+  color: #6ee7b7;
+}
+
+.pick-option-reason[data-reason="boss"] {
+  background: color-mix(in srgb, #fbbf24 16%, var(--bg-page));
+  color: #fcd34d;
+}
+
+.pick-option[data-selected="manual"] {
+  border-color: color-mix(in srgb, var(--accent-1) 68%, var(--bd-divider));
+  background: color-mix(in srgb, var(--accent-1) 16%, var(--bg-page));
+  color: #fff;
+}
+
+.pick-option[data-selected="true"] {
+  border-color: color-mix(in srgb, var(--accent-1) 68%, var(--bd-divider));
+  background: color-mix(in srgb, var(--accent-1) 16%, var(--bg-page));
+  color: #fff;
+}
+
+.pick-option[data-selected="char"],
+.pick-option[data-selected="stage"],
+.pick-option[data-selected="upgrade"] {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent-2) 60%, var(--bd-divider));
+}
+
+.pick-option[data-upgrade-ready="true"]:not([data-is-sealed="true"]) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #34d399 48%, transparent);
+}
+
+.pick-option[data-boss-bane="true"] {
+  border-color: color-mix(in srgb, #fbbf24 58%, var(--bd-divider));
+}
+
+.pick-option[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.selection-empty {
+  grid-column: 1 / -1;
+  color: var(--zinc-400);
+}

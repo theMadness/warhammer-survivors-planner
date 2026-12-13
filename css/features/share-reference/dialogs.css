@@ -1,0 +1,49 @@
+.input-site-url {
+  color: var(--zinc-300);
+}
+
+.input-share-url {
+  color: #6ee7b7;
+}
+
+.import-error {
+  margin: 0;
+  font-size: 11px;
+  color: #f87171;
+}
+
+.bitbox-modal {
+  width: 100%;
+  max-width: min(94vw, 92rem);
+  max-height: 92vh;
+  overflow: auto;
+}
+
+.bitbox-reference-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .bitbox-reference-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bitbox-modal .grid {
+  --grid-cols: 9;
+  --grid-gap: 0.5rem;
+  --max-cell-size: 4rem;
+  margin-inline: auto;
+}
+
+.bitbox-modal .modal-close-btn {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--bd-divider);
+  border-radius: var(--radius-md);
+  color: var(--zinc-300);
+  font-size: 1.5rem;
+  line-height: 1;
+}

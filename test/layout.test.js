@@ -10,7 +10,10 @@ describe("build layout", () => {
   });
 
   it("uses balanced nine-column grids in the bit box reference", async () => {
-    const stylesheet = await readFile("css/styles.css", "utf8");
+    const stylesheet = await readFile(
+      "css/features/share-reference/dialogs.css",
+      "utf8",
+    );
     expect(stylesheet).toMatch(
       /\.bitbox-modal\s+\.grid\s*\{[^}]*--grid-cols:\s*9\s*;[^}]*--grid-gap:\s*0\.5rem\s*;[^}]*--max-cell-size:\s*4rem\s*;[^}]*margin-inline:\s*auto\s*;/s,
     );
@@ -18,7 +21,10 @@ describe("build layout", () => {
 
   it("places Bit Box reference sections in two columns on wider screens", async () => {
     const html = await readFile("index.html", "utf8");
-    const stylesheet = await readFile("css/styles.css", "utf8");
+    const stylesheet = await readFile(
+      "css/features/share-reference/dialogs.css",
+      "utf8",
+    );
     document.open();
     document.write(html);
     document.close();

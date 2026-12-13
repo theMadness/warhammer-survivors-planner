@@ -1,3 +1,11 @@
+## Browser app structure
+
+- `index.html` loads `css/main.css` and `js/main.js` as the browser entry points; the app uses native CSS and ES modules with no build step.
+- `css/main.css` owns cascade order: shared tile-frame art, global styles, character and item selection, share/reference dialogs, shared item and character art, then mission selection.
+- Shared tokens and layout stay in `css/styles.css`; reusable artwork mappings stay in shared CSS files until a specific feature owns them.
+- Feature behavior and styling use matching `js/features/<feature>/` and `css/features/<feature>/` directories, including `character-selection`, `item-selection`, `mission-selection`, and `share-reference`.
+- `js/main.js` loads the app controller before the mission picker. `js/app.js` owns shared UI state, rendering, and integration while importing character, item, and share/reference features; `js/core.js` and `js/data.js` remain shared logic and data.
+
 ## Sprite extraction
 
 Use the command-line extractor to export PNGs for matching sprite descriptors from the Unity Bulk Export files. It requires Node.js and [ImageMagick](https://imagemagick.org/) (`magick` on `PATH`, or provide its executable with `--magick`). By default it searches both `references/Bulk Export/Assets/Resources/spritesheets` and the `ws_broncos` DLC sprites under `references/Bulk Export/Assets/BundledAssets/dlc`.

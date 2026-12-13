@@ -16,12 +16,21 @@ import computeBuildAnalysis, {
   emptyBuild,
   encodeBuildHash,
   GAME_DATA,
-  getFilteredChars,
   PASSIVES,
   STAGES,
   Utils,
   WEAPONS,
 } from "./core.js";
+import {
+  renderCharacterPicker,
+  renderCharacterSummary,
+} from "./features/character-selection/characterPicker.js";
+import { renderSelectionOption } from "./features/item-selection/itemSelection.js";
+import {
+  copyShareUrl,
+  renderReferenceGrid,
+  renderShareDialog,
+} from "./features/share-reference/dialogs.js";
 
 /** @typedef {"40k"|"aos"} UniverseKey */
 
@@ -114,125 +123,8 @@ const spriteHtml = (id) => {
       )}</span>`;
 };
 
-const CHARACTER_ART_CLASSES = {
-  mc: "character_malum",
-  tbk: "character_kozlowski",
-  bla: "character_brotherluca",
-  san: "character_novena",
-  ctg: "character_garadon",
-  loc: "character_catachan",
-  k9: "character_k9",
-  mm: "character_arbites_vigilant",
-  csy: "character_yarrick",
-  cmc: "character_calgar",
-  cel: "character_saint_celestine",
-  cav: "character_veyrath",
-  sfu: "character_sergeant_furan",
-  kcp: "character_pask",
-  csa: "character_celestiant_aveline",
-  cf: "character_fobaran",
-  btc: "character_castellan",
-  clm: "character_mephiston",
-  ldt: "character_titus",
-  tda: "character_technoarcheologist",
-  bva: "character_techpriest_manipulus",
-  hmv: "character_morvenn_vahl",
-  agv: "character_brother_vesparin",
-  ikg: "character_greyfax",
-  kpb: "character_pask_b",
-  nbt: "character_neave",
-  acl: "character_callis",
-  lca: "character_lorai",
-  jbn: "character_freeguild_fusilier",
-  sgb: "character_shakana",
-  saz: "character_stormcaster",
-  hsw: "character_hendrick",
-  htl: "character_toll",
-  ggr: "character_gotrek",
-  ulg: "character_auricrunemaster",
-  rox: "character_rostus_oxenhammer",
-  mvr: "character_mistress_verentia",
-  mdc: "character_major_docheval",
-  lcb: "character_carthalos",
-  ycs: "character_yndrasta",
-  mwc: "character_maleneth_witchblade",
-  lrv: "character_lyssa_revenya",
-  vak: "character_valius",
-  lmb: "character_brokk",
-  dfl: "character_drekki_flynt",
-  cph: "character_celestant_prime",
-  kyr: "character_kyrae",
-  lug: "character_lugash",
-};
-
-const CHARACTER_ART_PAIRS = {
-  mmk: ["mm", "k9"],
-  k9m: ["k9", "mm"],
-  cig: ["cel", "ikg"],
-  igc: ["ikg", "cel"],
-  ach: ["acl", "htl"],
-  hta: ["htl", "acl"],
-  ggm: ["ggr", "mwc"],
-  mwg: ["mwc", "ggr"],
-};
-
-const getCharacterArtKeys = (charKey) =>
-  CHARACTER_ART_PAIRS[charKey] ||
-  (CHARACTER_ART_CLASSES[charKey] ? [charKey] : []);
-
-const renderCharacterArtParts = (charKey, artClass) =>
-  getCharacterArtKeys(charKey)
-    .map((key) => `<span class="${artClass} char-${key}"></span>`)
-    .join("");
-
 // Keep top-level alias for esc
 const esc = Utils.esc;
-
-/** @param {string|null} charKey Character ID to display. @returns {string} Character detail markup. */
-const renderCharacterSummary = (charKey) => {
-  const character = charKey ? CHARACTERS[charKey] || null : null;
-  if (!character) {
-    return (
-      `<span class="character-profile">` +
-      `<span class="character-profile-portrait character-profile-empty" aria-hidden="true">?</span>` +
-      `<span class="character-profile-copy">` +
-      `<span class="character-profile-name">Choose a survivor</span>` +
-      `<span class="character-profile-passive">Select a character to see their starting weapon and ability.</span>` +
-      `</span>` +
-      `</span>`
-    );
-  }
-
-  const weapons = character.weapons || [];
-  const charName = `${character.name}${character.alt ? " (Alt Skin)" : ""}`;
-  const artKeys = getCharacterArtKeys(charKey);
-  const portrait = artKeys.length > 1
-    ? `<span class="character-profile-sprite character-art-stack character-art-stack-sprite">${renderCharacterArtParts(charKey, "character-art-sprite")}</span>`
-    : artKeys.length
-      ? `<span class="character-profile-sprite character-art-sprite char-${artKeys[0]}"></span>`
-      : weapons.length
-        ? `<span class="character-profile-sprite">${spriteHtml(weapons[0])}</span>`
-        : `<span class="character-profile-initial">${esc(character.name.slice(0, 1))}</span>`;
-  const weaponIcons = weapons
-    .map(
-      (weaponId) =>
-        `<span class="character-profile-weapon" title="${esc(`Starting weapon: ${Utils.resolveName(weaponId)}`)}">${spriteHtml(weaponId)}</span>`,
-    )
-    .join("");
-
-  return (
-    `<span class="character-profile">` +
-    `<span class="character-profile-portrait" aria-hidden="true">${portrait}</span>` +
-    `<span class="character-profile-copy">` +
-    `<span class="character-profile-name">${esc(charName)}</span>` +
-    `<span class="character-profile-passive">${esc(character.passive || "Ability not documented.")}</span>` +
-    `</span>` +
-    (weaponIcons
-      ? `<span class="character-profile-weapons" role="group" aria-label="Starting weapons">${weaponIcons}</span>`
-      : "") +
-    `</span>`
-  );
-};
 
 /** @param {string|null} charKey Character ID to display. @param {boolean} preview Whether this is a temporary preview. */
 const updateCharacterTrigger = (charKey, preview = false) => {
@@ -246,7 +138,7 @@ const updateCharacterTrigger = (charKey, preview = false) => {
     entry ? `${entry.name}${entry.alt ? " (Alt Skin)" : ""}` : null;
   const displayedName = characterName(character);
   const selectedName = characterName(selectedCharacter);
-  trigger.innerHTML = renderCharacterSummary(charKey);
+  trigger.innerHTML = renderCharacterSummary(charKey, spriteHtml);
   trigger.setAttribute(
     "aria-label",
     preview
@@ -417,17 +309,6 @@ const togglePassive = (pName) => {
   if (patch) updateBuild(patch);
 };
 
-/** @param {string} url URL to copy. @returns {Promise<boolean>} Whether a copy attempt succeeded. */
-const copyShareUrl = async (url) => {
-  try {
-    if (!navigator.clipboard || !window.isSecureContext) return false;
-    await navigator.clipboard.writeText(url);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 /* ==========================================================================
   4. DERIVED STATE COMPUTATION
   ========================================================================== */
@@ -466,81 +347,6 @@ const renderCell = (
     `<div class="tile" role="img" aria-label="${esc(`${Utils.resolveName(id)}${isSealed ? ", excluded" : selected !== "no" ? ", selected" : ""}`)}" ${Utils.toDataAttributes(tileData)} title="${esc(`${Utils.resolveName(id)} — ${Utils.getDescription(id)}`)}">` +
     `<div class="tile-sprite">${spriteHtml(id)}</div>` +
     `</div>`
-  );
-};
-
-/** @param {"weapon"|"passive"} kind Item category. @param {string} id Item ID. @returns {string} Neutral reference tile, assuming the current item limit has been reached. */
-const renderReferenceCell = (kind, id) => {
-  const tile = deriveItemTileData(kind, id, buildAnalysis);
-  if (!tile) return "";
-  return renderCell(
-    {
-      ...tile,
-      selected: "no",
-      hinted: false,
-      surpassed: false,
-      isSealed:
-        tile.selected === "no" &&
-        (kind === "passive" || WEAPONS[id]?.type === "base"),
-    },
-    kind,
-  );
-};
-
-/** @param {string} weaponId Base weapon ID. @param {Set<string>} bossIds Selected stage boss IDs. */
-const findStageBossBane = (weaponId, bossIds) => {
-  const visited = new Set();
-  let currentId = weaponId;
-  while (currentId && !visited.has(currentId)) {
-    visited.add(currentId);
-    const weapon = WEAPONS[currentId];
-    if (!weapon) return null;
-    if (bossIds.has(weapon.baneOf))
-      return { weaponId: currentId, bossId: weapon.baneOf };
-    currentId = weapon.evolution;
-  }
-  return null;
-};
-
-/** @param {"weapon"|"passive"} type Item category. @param {string} id Item short ID. @param {Set<string>} bossIds Selected stage boss IDs. */
-const renderSelectionOption = (type, id, bossIds = new Set()) => {
-  const tile = deriveItemTileData(type, id, buildAnalysis);
-  if (!tile) return "";
-  const item = type === "weapon" ? WEAPONS[id] : PASSIVES[id];
-  const upgradeReady = tile.hinted && tile.toggleable;
-  const bossBane = type === "weapon" ? findStageBossBane(id, bossIds) : null;
-  const selected = tile.selected !== "no";
-  const status =
-    tile.selected === "manual"
-      ? "Selected"
-      : tile.selected === "char"
-        ? "Starting"
-        : tile.selected === "stage"
-          ? "Stage"
-          : tile.selected === "upgrade"
-            ? "Upgrade"
-            : tile.isSealed
-              ? "Slots full"
-              : "";
-  const tagName = tile.toggleable ? "button" : "div";
-  const controlAttributes = tile.toggleable
-    ? `type="button" data-action="toggle" data-name="${esc(id)}" aria-pressed="${selected}"`
-    : `aria-disabled="true"`;
-  const recommendations =
-    (upgradeReady
-      ? `<span class="pick-option-reason" data-reason="upgrade">Upgrade ready</span>`
-      : "") +
-    (bossBane
-      ? `<span class="pick-option-reason" data-reason="boss" title="${esc(`Evolves into ${WEAPONS[bossBane.weaponId].name}, Bane of ${Utils.resolveName(bossBane.bossId)}`)}">Boss bane</span>`
-      : "");
-  return (
-    `<${tagName} class="pick-option" data-name="${esc(id)}" data-selected="${tile.selected}" data-hinted="${tile.hinted}" data-upgrade-ready="${upgradeReady}" data-boss-bane="${Boolean(bossBane)}"${tile.isSealed ? ` data-is-sealed="true"` : ""} ${controlAttributes} title="${esc(`${item.name} — ${item.description}`)}">` +
-    `${spriteHtml(id)}<span class="pick-option-name">${esc(item.name)}</span>` +
-    (status ? `<span class="pick-option-status">${status}</span>` : "") +
-    (recommendations
-      ? `<span class="pick-option-recommendations">${recommendations}</span>`
-      : "") +
-    `</${tagName}>`
   );
 };
 
@@ -615,69 +421,18 @@ const render = () => {
   const ddEl = document.getElementById("char-dropdown");
   ddEl.hidden = !state.charOpen;
   if (state.charOpen) {
-    const list = getFilteredChars(
-      state.universe,
-      state.charQuery,
-      build.character,
-    );
-    if (!list.some(([key]) => key === state.charPreview)) {
-      const selectedIndex = list.findIndex(([key]) => key === build.character);
-      state.charHighlight = selectedIndex >= 0 ? selectedIndex + 1 : 0;
-      state.charPreview = selectedIndex >= 0 ? list[selectedIndex][0] : null;
-    } else {
-      state.charHighlight = state.charPreview
-        ? list.findIndex(([key]) => key === state.charPreview) + 1
-        : 0;
-    }
+    const picker = renderCharacterPicker({
+      universe: state.universe,
+      query: state.charQuery,
+      selectedCharacter: build.character,
+      preview: state.charPreview,
+      highlight: state.charHighlight,
+      spriteHtml,
+    });
+    state.charHighlight = picker.highlight;
+    state.charPreview = picker.preview;
     updateCharacterTrigger(state.charPreview || build.character, !!state.charPreview);
-    const options = list
-      .map(([key, character], idx) => {
-        const weapons = character.weapons || [];
-        const weaponNames = weapons.map((id) => Utils.resolveName(id));
-        const charName = `${character.name}${character.alt ? " (Alt Skin)" : ""}`;
-        const description = character.passive
-          ? `${charName}. ${character.passive}`
-          : `${charName}. Ability not documented.`;
-        const artKeys = getCharacterArtKeys(key);
-        const portraitMarkup = artKeys.length > 1
-          ? `<span class="character-option-portrait" aria-hidden="true"><span class="character-art-stack character-art-stack-portrait">${renderCharacterArtParts(key, "character-art-portrait")}</span></span>`
-          : artKeys.length
-            ? `<span class="character-option-portrait" aria-hidden="true"><span class="character-art-portrait char-${artKeys[0]}"></span></span>`
-            : `<span class="character-option-portrait" aria-hidden="true"><span class="character-option-initial">${esc(character.name.slice(0, 1))}</span></span>`;
-        const weaponMarkup = weapons.length
-          ? `<span class="character-option-weapons" aria-hidden="true">${weapons
-              .map(
-                (weaponId) =>
-                  `<span class="character-option-weapon" title="${esc(`Starting weapon: ${Utils.resolveName(weaponId)}`)}">${spriteHtml(weaponId)}</span>`,
-              )
-              .join("")}</span>`
-          : "";
-        const weaponHint = weaponNames.length
-          ? `Starting weapon${weaponNames.length > 1 ? "s" : ""}: ${weaponNames.join(" and ")}. `
-          : "Starting weapon not documented. ";
-        return (
-          `<button type="button" class="character-option" data-action="select-char" data-key="${esc(key)}" data-idx="${idx + 1}" data-selected="${key === build.character}" data-active="${idx + 1 === state.charHighlight}" aria-pressed="${key === build.character}" aria-label="${esc(`${description} ${weaponHint}Click to select.`)}">` +
-          weaponMarkup +
-          portraitMarkup +
-          `<span class="sr-only character-option-name">${esc(charName)}</span>` +
-          `</button>`
-        );
-      })
-      .join("");
-    ddEl.innerHTML =
-      `<div class="char-picker-panel" role="dialog" aria-labelledby="char-picker-title">` +
-      `<span id="char-picker-title" class="sr-only">Choose a survivor</span>` +
-      `<div class="char-picker-layout">` +
-      `<label class="sr-only" for="char-input">Search survivors</label>` +
-      `<input id="char-input" type="search" class="input char-picker-search" placeholder="Find a survivor..." value="${esc(state.charQuery)}" autocomplete="off" />` +
-      `<div class="char-picker-options" role="group" aria-label="Survivors">` +
-      `<button type="button" class="character-option character-option-none" data-action="select-char" data-key="" data-idx="0" data-selected="${!build.character}" data-active="${state.charHighlight === 0}" aria-pressed="${!build.character}" aria-label="No character. Click to clear the selection."><span class="character-option-none-mark" aria-hidden="true">—</span><span class="character-option-none-label">No character</span></button>` +
-      (list.length
-        ? options
-        : `<div class="char-picker-empty">No survivors match “${esc(state.charQuery)}”.</div>`) +
-      `</div>` +
-      `</div>` +
-      `</div>`;
+    ddEl.innerHTML = picker.markup;
   }
 
   const stageSelect = document.getElementById("stage-select");
@@ -753,7 +508,15 @@ const render = () => {
     : `<button type="button" class="pick-option pick-option-none" data-action="clear-weapon-slot"><span class="pick-option-name">Nothing</span></button>` +
       (selectableWeapons.length
         ? selectableWeapons
-            .map((id) => renderSelectionOption("weapon", id, stageBossIds))
+            .map((id) =>
+              renderSelectionOption({
+                type: "weapon",
+                id,
+                bossIds: stageBossIds,
+                buildAnalysis,
+                spriteHtml,
+              }),
+            )
             .join("")
         : `<p class="empty selection-empty">No weapons match this search.</p>`);
   const selectedWeapons = build.weapons || [];
@@ -811,7 +574,16 @@ const render = () => {
   document.getElementById("passive-picker").innerHTML =
     `<button type="button" class="pick-option pick-option-none" data-action="clear-passive-slot"><span class="pick-option-name">Nothing</span></button>` +
     (selectablePassives.length
-      ? selectablePassives.map((id) => renderSelectionOption("passive", id)).join("")
+      ? selectablePassives
+          .map((id) =>
+            renderSelectionOption({
+              type: "passive",
+              id,
+              buildAnalysis,
+              spriteHtml,
+            }),
+          )
+          .join("")
       : `<p class="empty selection-empty">No passives match this search.</p>`);
   const selectedPassives = build.passives || [];
   document.getElementById("passive-slots").innerHTML = Array.from(
@@ -907,35 +679,36 @@ const render = () => {
   // Render the complete weapons and passives lists in the reference.
   const wExtras = bonusW.length ? `<span>+${bonusW.length} Stage</span>` : "";
   document.getElementById("reference-weapons-meta").innerHTML = wExtras;
-
-  document.getElementById("weapons-grid").innerHTML = allWeaponsOrder.length
-    ? `<div class="grid">${allWeaponsOrder.map((w) => renderReferenceCell("weapon", w)).join("")}</div>`
-    : `<div class="grid-empty">No weapons or evolutions available.</div>`;
+  document.getElementById("weapons-grid").innerHTML = renderReferenceGrid(
+    "weapon",
+    allWeaponsOrder,
+    buildAnalysis,
+    renderCell,
+    "No weapons or evolutions available.",
+  );
 
   const pExtras = bonusP.length ? `<span>+${bonusP.length} Stage</span>` : "";
   document.getElementById("reference-passives-meta").innerHTML = pExtras;
-
-  document.getElementById("passives-grid").innerHTML = universePassives.length
-    ? `<div class="grid">${universePassives.map((p) => renderReferenceCell("passive", p)).join("")}</div>`
-    : `<div class="grid-empty">No passives available.</div>`;
+  document.getElementById("passives-grid").innerHTML = renderReferenceGrid(
+    "passive",
+    universePassives,
+    buildAnalysis,
+    renderCell,
+    "No passives available.",
+  );
 
   const modalEl = document.getElementById("modal");
   modalEl.hidden = !state.shareOpen;
   if (state.shareOpen) {
-    const cleanBase = (state.publicSiteUrl || CONFIG.URLS.DEFAULT_SITES)
-      .split("#")[0]
-      .trim();
-    const fullUrl = hash ? `${cleanBase}#${hash}` : cleanBase;
-    modalEl.innerHTML =
-      `<div class="modal">` +
-      `<div class="panel-head"><h3 class="heading">${svg("share", 16)}<span>Share or Load Run Build</span></h3><button type="button" data-action="close-share" class="modal-close-btn">${svg("x", 16)}</button></div>` +
-      (isGoogleSites
-        ? `<div class="callout" data-tone="char google-sites-callout">Google Sites embed detected: links automatically target your public Google Sites page URL instead of the internal iframe host.</div>`
-        : "") +
-      `<div><label class="label label-sm" for="site-url">Hosted Page URL</label><input id="site-url" type="text" class="input mono input-site-url" value="${esc(state.publicSiteUrl)}" /></div>` +
-      `<div><label class="label label-sm" for="share-url">Shareable Build Link</label><div class="row"><input id="share-url" type="text" readonly class="input mono input-share-url" value="${esc(fullUrl)}" /><button type="button" class="btn" data-variant="primary" data-action="copy-share">${svg("copy", 14)}<span>${state.copied ? "Copied!" : "Copy"}</span></button></div></div>` +
-      `<div class="divider-top stack-sm"><label class="label label-sm m-0" for="import-input">Load Shared Build (Paste URL or #build=... Hash)</label><div class="row"><input id="import-input" type="text" class="input mono" placeholder="https://sites.google.com/...#build=..." value="${esc(state.importText)}" /><button type="button" class="btn" data-variant="amber" data-action="load-share">${svg("upload", 14)}<span>Load</span></button></div>${state.importError ? `<p class="import-error">${esc(state.importError)}</p>` : ""}</div>` +
-      `</div>`;
+    modalEl.innerHTML = renderShareDialog({
+      publicSiteUrl: state.publicSiteUrl,
+      shareHash: hash,
+      copied: state.copied,
+      isGoogleSites,
+      importText: state.importText,
+      importError: state.importError,
+      svg,
+    });
   }
 };
 

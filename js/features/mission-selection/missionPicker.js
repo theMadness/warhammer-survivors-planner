@@ -1,4 +1,4 @@
-import { PASSIVES, STAGES, Utils, WEAPONS } from "./core.js";
+import { PASSIVES, STAGES, Utils, WEAPONS } from "../../core.js";
 
 const renderSprite = (id) => {
   const assetType = WEAPONS[id] ? "weapons" : PASSIVES[id] ? "passives" : null;
@@ -61,21 +61,6 @@ const renderStageCallout = (stage) => {
     : "";
 };
 
-const ensureStylesheet = (href) => {
-  if (
-    [...document.querySelectorAll('link[rel="stylesheet"]')].some(
-      (link) => link.getAttribute("href") === href,
-    )
-  ) {
-    return;
-  }
-
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = href;
-  document.head.append(link);
-};
-
 const ensurePickerMarkup = (app, stageSelect) => {
   if (document.getElementById("stage-trigger")) return;
 
@@ -115,8 +100,6 @@ export const initializeMissionPicker = () => {
   const stageSelect = document.getElementById("stage-select");
   if (!app || !stageSelect) return;
 
-  ensureStylesheet("css/mission-art.css");
-  ensureStylesheet("css/mission-picker.css");
   ensurePickerMarkup(app, stageSelect);
 
   const trigger = document.getElementById("stage-trigger");

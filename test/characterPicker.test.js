@@ -3,29 +3,32 @@ import { describe, expect, it, vi } from "vitest";
 
 describe("character picker", () => {
   it("fills the viewport edge and uses responsive grid columns", async () => {
-    const stylesheet = await readFile("css/styles.css", "utf8");
+    const pickerStylesheet = await readFile(
+      "css/features/character-selection/character-picker.css",
+      "utf8",
+    );
     const characterArtStylesheet = await readFile("css/character-art.css", "utf8");
     const portraitStyles = characterArtStylesheet.match(
       /\.character-art-portrait\s*\{([^}]*)\}/,
     )?.[1];
-    const pickerStyles = stylesheet.match(/\.char-picker\s*\{([^}]*)\}/)?.[1];
-    const cardStyles = stylesheet.match(/\.character-option\s*\{([^}]*)\}/)?.[1];
-    const weaponStyles = stylesheet.match(
+    const pickerStyles = pickerStylesheet.match(/\.char-picker\s*\{([^}]*)\}/)?.[1];
+    const cardStyles = pickerStylesheet.match(/\.character-option\s*\{([^}]*)\}/)?.[1];
+    const weaponStyles = pickerStylesheet.match(
       /\.character-option-weapons\s*\{([^}]*)\}/,
     )?.[1];
-    const secondPortraitStyles = stylesheet.match(
+    const secondPortraitStyles = pickerStylesheet.match(
       /\.character-art-stack-portrait \.character-art-portrait \+ \.character-art-portrait\s*\{([^}]*)\}/,
     )?.[1];
-    const primaryPortraitStyles = stylesheet.match(
+    const primaryPortraitStyles = pickerStylesheet.match(
       /\.character-art-stack-portrait \.character-art-portrait:first-child\s*\{([^}]*)\}/,
     )?.[1];
-    const secondSpriteStyles = stylesheet.match(
+    const secondSpriteStyles = pickerStylesheet.match(
       /\.character-art-stack-sprite \.character-art-sprite \+ \.character-art-sprite\s*\{([^}]*)\}/,
     )?.[1];
-    const primarySpriteStyles = stylesheet.match(
+    const primarySpriteStyles = pickerStylesheet.match(
       /\.character-art-stack-sprite \.character-art-sprite:first-child\s*\{([^}]*)\}/,
     )?.[1];
-    const optionStyles = stylesheet.match(
+    const optionStyles = pickerStylesheet.match(
       /\.char-picker-options\s*\{([^}]*)\}/,
     )?.[1];
 

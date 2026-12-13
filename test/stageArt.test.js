@@ -5,21 +5,25 @@ import { describe, expect, it } from "vitest";
 describe("stage artwork", () => {
   it("uses CSS mission-art classes in the dialog selector", async () => {
     const html = await readFile("index.html", "utf8");
-    const missionArtCss = await readFile("css/mission-art.css", "utf8");
-    const missionPickerCss = await readFile("css/mission-picker.css", "utf8");
-    expect(html).toContain('src="js/missionPicker.js"');
+    const missionArtCss = await readFile(
+      "css/features/mission-selection/mission-art.css",
+      "utf8",
+    );
+    const missionPickerCss = await readFile(
+      "css/features/mission-selection/mission-picker.css",
+      "utf8",
+    );
+    expect(html).toContain('src="js/main.js"');
     localStorage.clear();
     document.open();
     document.write(html);
     document.close();
     await import("../js/app.js?stage-art");
-    await import("../js/missionPicker.js?stage-art");
+    await import("../js/features/mission-selection/missionPicker.js?stage-art");
     expect(
-      document.querySelector('link[href="css/mission-art.css"]'),
+      document.querySelector('link[href="css/main.css"]'),
     ).not.toBeNull();
-    expect(
-      document.querySelector('link[href="css/mission-picker.css"]'),
-    ).not.toBeNull();
+    expect(document.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(1);
 
     const stageTrigger = document.getElementById("stage-trigger");
     const stageArt = stageTrigger.querySelector("#stage-art");
@@ -30,7 +34,7 @@ describe("stage artwork", () => {
     expect(stageTrigger.textContent).not.toContain("Optional");
     expect(stageTrigger.getAttribute("aria-label")).not.toContain("Optional");
     expect(missionArtCss).toContain(
-      '.mission-040k {\n  --mission-image: url("../i/mission/040k.webp");',
+      '.mission-040k {\n  --mission-image: url("../../../i/mission/040k.webp");',
     );
     expect(missionPickerCss).toContain("background-size: auto 100%;");
     expect(missionPickerCss).toMatch(
@@ -100,7 +104,7 @@ describe("stage artwork", () => {
     stageOption.click();
     expect(stageArt.classList.contains("mission-ib")).toBe(true);
     expect(missionArtCss).toContain(
-      '.mission-ib {\n  --mission-image: url("../i/mission/ib.webp");',
+      '.mission-ib {\n  --mission-image: url("../../../i/mission/ib.webp");',
     );
     expect(stageTrigger.textContent).toContain("Imperial Bastion");
     expect(stageModal.hidden).toBe(true);
@@ -193,7 +197,10 @@ describe("stage artwork", () => {
   });
 
   it("maps AoS mission artwork classes to existing images", async () => {
-    const missionArtCss = await readFile("css/mission-art.css", "utf8");
+    const missionArtCss = await readFile(
+      "css/features/mission-selection/mission-art.css",
+      "utf8",
+    );
 
     for (const id of [
       "0aos",
@@ -207,28 +214,42 @@ describe("stage artwork", () => {
       "nec",
     ]) {
       expect(missionArtCss).toContain(
-        `.mission-${id} {\n  --mission-image: url("../i/mission/${id}.webp");`,
+        `.mission-${id} {\n  --mission-image: url("../../../i/mission/${id}.webp");`,
       );
       expect(existsSync(`i/mission/${id}.webp`)).toBe(true);
+      expect(
+        existsSync(
+          `css/features/mission-selection/../../../i/mission/${id}.webp`,
+        ),
+      ).toBe(true);
     }
   });
 
   it("keeps stage-option text readable on hover", async () => {
-    const pickerCss = await readFile("css/mission-picker.css", "utf8");
+    const pickerCss = await readFile(
+      "css/features/mission-selection/mission-picker.css",
+      "utf8",
+    );
     expect(pickerCss).toMatch(
       /\.stage-option:hover\s*\{[^}]*background-color:\s*transparent;[^}]*color:\s*var\(--zinc-100\);/s,
     );
   });
 
   it("fills the stage dialog with scrollable stage options", async () => {
-    const pickerCss = await readFile("css/mission-picker.css", "utf8");
+    const pickerCss = await readFile(
+      "css/features/mission-selection/mission-picker.css",
+      "utf8",
+    );
     expect(pickerCss).toMatch(
       /\.stage-picker-options\s*\{[^}]*flex:\s*1 1 auto;[^}]*min-height:\s*0;[^}]*max-height:\s*none;[^}]*overflow-y:\s*auto;/s,
     );
   });
 
   it("caps the stage dialog width at 565px", async () => {
-    const pickerCss = await readFile("css/mission-picker.css", "utf8");
+    const pickerCss = await readFile(
+      "css/features/mission-selection/mission-picker.css",
+      "utf8",
+    );
     expect(pickerCss).toMatch(
       /\.modal\.stage-picker-dialog\s*\{[^}]*width:\s*min\(565px,/s,
     );
@@ -238,14 +259,20 @@ describe("stage artwork", () => {
   });
 
   it("does not dim or blur the page behind the stage picker", async () => {
-    const pickerCss = await readFile("css/mission-picker.css", "utf8");
+    const pickerCss = await readFile(
+      "css/features/mission-selection/mission-picker.css",
+      "utf8",
+    );
     expect(pickerCss).toMatch(
       /#stage-picker-modal\s*\{[^}]*background:\s*transparent;[^}]*backdrop-filter:\s*none;/s,
     );
   });
 
   it("removes picker pickup styling and highlights the selected stage", async () => {
-    const pickerCss = await readFile("css/mission-picker.css", "utf8");
+    const pickerCss = await readFile(
+      "css/features/mission-selection/mission-picker.css",
+      "utf8",
+    );
     expect(pickerCss).not.toMatch(/\.stage-option-items/);
     expect(pickerCss).toMatch(
       /\.stage-option\[data-selected="true"\]\s*\{[^}]*color:\s*var\(--accent-1\);/s,
@@ -253,7 +280,10 @@ describe("stage artwork", () => {
   });
 
   it("paints stage artwork beneath the border image", async () => {
-    const pickerCss = await readFile("css/mission-picker.css", "utf8");
+    const pickerCss = await readFile(
+      "css/features/mission-selection/mission-picker.css",
+      "utf8",
+    );
     const tileFrameCss = await readFile("css/tile-frame-art.css", "utf8");
     expect(pickerCss).toMatch(
       /\.stage-option\s*\{[^}]*background-image:[^}]*var\(--mission-image, none\);/s,

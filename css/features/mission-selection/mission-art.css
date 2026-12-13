@@ -1,0 +1,72 @@
+/* === 1. MISSION ART ASSETS === */
+.mission-040k {
+  --mission-image: url("../../../i/mission/040k.webp");
+}
+
+.mission-ib {
+  --mission-image: url("../../../i/mission/ib.webp");
+}
+
+.mission-gld {
+  --mission-image: url("../../../i/mission/gld.webp");
+}
+
+.mission-os {
+  --mission-image: url("../../../i/mission/os.webp");
+}
+
+.mission-isy {
+  --mission-image: url("../../../i/mission/isy.webp");
+}
+
+.mission-dwi {
+  --mission-image: url("../../../i/mission/dwi.webp");
+}
+
+.mission-dwt {
+  --mission-image: url("../../../i/mission/dwt.webp");
+}
+
+.mission-ht40 {
+  --mission-image: url("../../../i/mission/ht40.webp");
+}
+
+.mission-ptw {
+  --mission-image: url("../../../i/mission/ptw.webp");
+}
+
+.mission-0aos {
+  --mission-image: url("../../../i/mission/0aos.webp");
+}
+
+.mission-tgp {
+  --mission-image: url("../../../i/mission/tgp.webp");
+}
+
+.mission-ssp {
+  --mission-image: url("../../../i/mission/ssp.webp");
+}
+
+.mission-bws {
+  --mission-image: url("../../../i/mission/bws.webp");
+}
+
+.mission-ue {
+  --mission-image: url("../../../i/mission/ue.webp");
+}
+
+.mission-ttc {
+  --mission-image: url("../../../i/mission/ttc.webp");
+}
+
+.mission-gnw {
+  --mission-image: url("../../../i/mission/gnw.webp");
+}
+
+.mission-htaos {
+  --mission-image: url("../../../i/mission/htaos.webp");
+}
+
+.mission-nec {
+  --mission-image: url("../../../i/mission/nec.webp");
+}
