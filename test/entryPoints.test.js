@@ -18,23 +18,27 @@ describe("browser entry points", () => {
   it("preserves stylesheet cascade and module initialization order", async () => {
     const stylesheetEntry = await readFile("css/main.css", "utf8");
     const moduleEntry = await readFile("js/main.js", "utf8");
+    const cascadeLayers = stylesheetEntry
+      .match(/^@layer ([^;]+);$/m)[1]
+      .split(", ");
     const stylesheetImports = [
-      ...stylesheetEntry.matchAll(/^@import "([^"]+)";$/gm),
-    ].map(([, href]) => href);
+      ...stylesheetEntry.matchAll(/^@import "([^"]+)" layer\(([^)]+)\);$/gm),
+    ].map(([, href, layer]) => [href, layer]);
     const moduleImports = [
       ...moduleEntry.matchAll(/^import "([^"]+)";$/gm),
     ].map(([, src]) => src);
 
+    expect(cascadeLayers).toEqual(["base", "artwork", "components", "theme"]);
     expect(stylesheetImports).toEqual([
-      "./tile-frame-art.css",
-      "./styles.css",
-      "./features/character-selection/character-picker.css",
-      "./features/item-selection/item-picker.css",
-      "./features/share-reference/dialogs.css",
-      "./item-art.css",
-      "./character-art.css",
-      "./features/mission-selection/mission-art.css",
-      "./features/mission-selection/mission-picker.css",
+      ["./styles.css", "base"],
+      ["./item-art.css", "artwork"],
+      ["./character-art.css", "artwork"],
+      ["./features/mission-selection/mission-art.css", "artwork"],
+      ["./features/character-selection/character-picker.css", "components"],
+      ["./features/item-selection/item-picker.css", "components"],
+      ["./features/share-reference/dialogs.css", "components"],
+      ["./features/mission-selection/mission-picker.css", "components"],
+      ["./tile-frame-art.css", "theme"],
     ]);
     expect(moduleImports).toEqual([
       "./app.js",

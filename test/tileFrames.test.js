@@ -27,10 +27,7 @@ const frameRules = [
   ['.character-option[data-selected="true"]', "character-frame-selected"],
 ];
 const loadoutFrameRules = [
-  [
-    '.weapon-slot:not(.weapon-slot-empty):not(.weapon-slot-grant)',
-    "weapon",
-  ],
+  [".weapon-slot:not(.weapon-slot-empty):not(.weapon-slot-grant)", "weapon"],
   [".weapon-slot-empty:not(.weapon-slot-grant)", "weapon-off"],
   [".passive-slot:not(.passive-slot-empty)", "passive"],
   [".passive-slot-empty", "passive-off"],
@@ -38,7 +35,9 @@ const loadoutFrameRules = [
 
 describe("universe selection frames", () => {
   it("loads the frame stylesheet", () => {
-    expect(styleEntry).toMatch(/^@import "\.\/tile-frame-art\.css";/);
+    expect(styleEntry).toMatch(
+      /^@import "\.\/tile-frame-art\.css" layer\(theme\);$/m,
+    );
   });
 
   it("keeps AoS weapon and passive slot fills transparent over frame artwork", () => {

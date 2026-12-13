@@ -1,9 +1,11 @@
-@import "./tile-frame-art.css";
-@import "./styles.css";
-@import "./features/character-selection/character-picker.css";
-@import "./features/item-selection/item-picker.css";
-@import "./features/share-reference/dialogs.css";
-@import "./item-art.css";
-@import "./character-art.css";
-@import "./features/mission-selection/mission-art.css";
-@import "./features/mission-selection/mission-picker.css";
+@layer base, artwork, components, theme;
+
+@import "./styles.css" layer(base);
+@import "./item-art.css" layer(artwork);
+@import "./character-art.css" layer(artwork);
+@import "./features/mission-selection/mission-art.css" layer(artwork);
+@import "./features/character-selection/character-picker.css" layer(components);
+@import "./features/item-selection/item-picker.css" layer(components);
+@import "./features/share-reference/dialogs.css" layer(components);
+@import "./features/mission-selection/mission-picker.css" layer(components);
+@import "./tile-frame-art.css" layer(theme);

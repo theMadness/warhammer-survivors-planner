@@ -40,7 +40,7 @@ describe("stage artwork", () => {
     );
     expect(missionPickerCss).toMatch(/\.stage-art\s*\{[^}]*z-index:\s*0;/s);
     expect(missionPickerCss).toMatch(
-      /\.stage-trigger::after\s*\{[^}]*z-index:\s*1;/s,
+      /\.stage-art\s*\{[^}]*filter:\s*brightness\(0\.55\);/s,
     );
     expect(missionPickerCss).toMatch(
       /\.stage-trigger::before\s*\{[^}]*z-index:\s*2;/s,
@@ -53,9 +53,6 @@ describe("stage artwork", () => {
     );
     expect(missionPickerCss).toContain(
       "--stage-overlay-soft: color-mix(in srgb, var(--accent-1) 4%, transparent);",
-    );
-    expect(missionPickerCss).toMatch(
-      /\.stage-trigger::after\s*\{[^}]*var\(--stage-overlay-strong\)/s,
     );
     expect(missionPickerCss).toMatch(
       /\.modal\.stage-picker-dialog\s*\{[^}]*top:\s*0;[^}]*bottom:\s*0;[^}]*max-height:\s*none;[^}]*transform:\s*none;/s,

@@ -44,25 +44,12 @@
   filter: brightness(0.55);
 }
 
-.stage-trigger::after {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--stage-overlay-strong),
-    var(--stage-overlay-soft)
-  );
-  content: "";
-  pointer-events: none;
-}
-
 .stage-trigger::before {
   position: absolute;
   z-index: 2;
   inset: -2px;
   border: 2px solid transparent;
-  border-image-slice: 17;
+  border-image-slice: 17 fill;
   border-image-width: auto;
   border-image-repeat: repeat repeat;
   content: "";
