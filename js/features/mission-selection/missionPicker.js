@@ -21,8 +21,7 @@ const ensurePickerMarkup = (app, stageSelect) => {
   trigger.setAttribute("aria-expanded", "false");
   trigger.innerHTML =
     '<span id="stage-art" class="stage-art" aria-hidden="true"></span>' +
-    '<span id="stage-trigger-name" class="stage-trigger-name">Select Stage</span>' +
-    '<span class="stage-trigger-cue" aria-hidden="true">⌄</span>';
+    '<span id="stage-trigger-name" class="stage-trigger-name">Select Stage</span>';
   stageSelect.insertAdjacentElement("afterend", trigger);
 
   const modal = document.createElement("div");
@@ -85,6 +84,9 @@ const initializeMissionPicker = () => {
         option.dataset.selected = String(selected);
         option.setAttribute("aria-pressed", String(selected));
         option.setAttribute("aria-label", name);
+        if (!key) {
+          option.classList.add("stage-option-none");
+        }
         label.className = "stage-option-name";
         label.textContent = name;
         option.append(label);

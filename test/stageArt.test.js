@@ -27,6 +27,7 @@ describe("stage artwork", () => {
     expect(stageArt.tagName).toBe("SPAN");
     expect(stageArt.classList.contains("mission-040k")).toBe(true);
     expect(stageArt.hidden).toBe(false);
+    expect(stageTrigger.querySelector(".stage-trigger-cue")).toBeNull();
     expect(stageTrigger.getAttribute("aria-haspopup")).toBe("dialog");
     expect(stageTrigger.textContent).not.toContain("Optional");
     expect(stageTrigger.getAttribute("aria-label")).not.toContain("Optional");
@@ -34,6 +35,28 @@ describe("stage artwork", () => {
       '.mission-040k {\n  --mission-image: url("../../../i/mission/040k.webp");',
     );
     expect(missionPickerCss).toContain("background-size: auto 100%;");
+    expect(missionPickerCss).toMatch(
+      /\.stage-trigger\s*\{[^}]*isolation:\s*isolate;/s,
+    );
+    expect(missionPickerCss).toMatch(/\.stage-art\s*\{[^}]*z-index:\s*0;/s);
+    expect(missionPickerCss).toMatch(
+      /\.stage-trigger::after\s*\{[^}]*z-index:\s*1;/s,
+    );
+    expect(missionPickerCss).toMatch(
+      /\.stage-trigger::before\s*\{[^}]*z-index:\s*2;/s,
+    );
+    expect(missionPickerCss).toMatch(
+      /\.stage-trigger-name\s*\{[^}]*z-index:\s*3;/s,
+    );
+    expect(missionPickerCss).toContain(
+      "--stage-overlay-strong: color-mix(in srgb, var(--accent-1) 20%, transparent);",
+    );
+    expect(missionPickerCss).toContain(
+      "--stage-overlay-soft: color-mix(in srgb, var(--accent-1) 4%, transparent);",
+    );
+    expect(missionPickerCss).toMatch(
+      /\.stage-trigger::after\s*\{[^}]*var\(--stage-overlay-strong\)/s,
+    );
     expect(missionPickerCss).toMatch(
       /\.modal\.stage-picker-dialog\s*\{[^}]*top:\s*0;[^}]*bottom:\s*0;[^}]*max-height:\s*none;[^}]*transform:\s*none;/s,
     );
@@ -79,6 +102,8 @@ describe("stage artwork", () => {
     stageTrigger.click();
     expect(stageModal.hidden).toBe(false);
 
+    const noStageOption = stageModal.querySelector('[data-key=""]');
+    expect(noStageOption.querySelector(".null-selection-icon")).toBeNull();
     const stageOption = stageModal.querySelector('[data-key="ib"]');
     expect(stageOption.classList.contains("mission-ib")).toBe(true);
     expect(stageOption.querySelector("img")).toBeNull();

@@ -63,6 +63,34 @@ describe("character picker", () => {
     expect(portraitStyles).toContain("background-position: center bottom;");
   });
 
+  it("uses the wax seal asset for null-selection markers", async () => {
+    const styles = await readFile("css/styles.css", "utf8");
+    const characterPickerStyles = await readFile(
+      "css/features/character-selection/character-picker.css",
+      "utf8",
+    );
+    const itemPickerStyles = await readFile(
+      "css/features/item-selection/item-picker.css",
+      "utf8",
+    );
+    const iconStyles = styles.match(
+      /\.null-selection-icon\s*\{([^}]*)\}/,
+    )?.[1];
+    const characterNullIconStyles = characterPickerStyles.match(
+      /\.character-option-none \.null-selection-icon\s*\{([^}]*)\}/,
+    )?.[1];
+    const itemNullIconStyles = itemPickerStyles.match(
+      /\.pick-option \.null-selection-icon\s*\{([^}]*)\}/,
+    )?.[1];
+
+    expect(iconStyles).toContain('url("../i/tile/waxseal.webp")');
+    expect(iconStyles).toContain("left top / 200% 200% no-repeat");
+    expect(characterNullIconStyles).toContain("width: 6rem;");
+    expect(characterNullIconStyles).toContain("height: 6rem;");
+    expect(itemNullIconStyles).toContain("width: 2rem;");
+    expect(itemNullIconStyles).toContain("height: 2rem;");
+  });
+
   it("previews on hover and only changes the build after a click", async () => {
     const html = await readFile("index.html", "utf8");
     document.open();
@@ -74,6 +102,11 @@ describe("character picker", () => {
     const dropdown = document.getElementById("char-dropdown");
     expect(document.getElementById("char-clear")).toBeNull();
     expect(trigger.querySelector(".character-trigger-cue")).toBeNull();
+    expect(
+      trigger.querySelector(
+        ".character-profile-empty .character-art-portrait.char-mc",
+      ),
+    ).not.toBeNull();
     vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue({ right: 320 });
     trigger.click();
 
@@ -85,6 +118,8 @@ describe("character picker", () => {
     expect(dropdown.hidden).toBe(false);
     const noneOption = dropdown.querySelector(".character-option-none");
     expect(noneOption).not.toBeNull();
+    expect(noneOption.querySelector(".null-selection-icon")).not.toBeNull();
+    expect(noneOption.textContent.trim()).toBe("");
     expect(noneOption.getAttribute("aria-label")).toContain("No character");
     expect(dropdown.querySelector("#char-picker-preview")).toBeNull();
     expect(dropdown.querySelector(".char-picker-header")).toBeNull();
@@ -296,6 +331,11 @@ describe("character picker", () => {
     document
       .querySelector('[data-action="switch-universe"][data-val="aos"]')
       .click();
+    expect(
+      trigger.querySelector(
+        ".character-profile-empty .character-art-portrait.char-nbt",
+      ),
+    ).not.toBeNull();
     verifyDualCharacterArt("ach", "acl", "htl");
     verifyDualCharacterArt("hta", "htl", "acl");
     verifyDualCharacterArt("ggm", "ggr", "mwc");

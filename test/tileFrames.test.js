@@ -11,6 +11,7 @@ const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const frameRules = [
   [".stage-option", "select"],
   [".character-trigger", "select"],
+  [".stage-trigger::before", "select"],
   ['.stage-option:hover:not([data-selected="true"])', "select-hover"],
   ['.stage-option:active:not([data-selected="true"])', "select-active"],
   ['.stage-option[data-selected="true"]', "select-selected"],
@@ -65,20 +66,23 @@ describe("universe selection frames", () => {
   );
 
   it.each(["40k", "aos"])(
-    "uses %s hover and active frames for the character trigger",
+    "uses %s hover and active frames for both picker triggers",
     (universe) => {
-      expect(styles).toContain(
-        `[data-universe="${universe}"] .character-trigger:hover`,
-      );
-      expect(styles).toContain(
-        `url("../i/tile/${universe}/select-hover.webp")`,
-      );
-      expect(styles).toContain(
-        `[data-universe="${universe}"] .character-trigger:active`,
-      );
-      expect(styles).toContain(
-        `url("../i/tile/${universe}/select-active.webp")`,
-      );
+      for (const trigger of [".character-trigger", ".stage-trigger"]) {
+        const frame = trigger === ".stage-trigger" ? "::before" : "";
+        expect(styles).toContain(
+          `[data-universe="${universe}"] ${trigger}:hover${frame}`,
+        );
+        expect(styles).toContain(
+          `url("../i/tile/${universe}/select-hover.webp")`,
+        );
+        expect(styles).toContain(
+          `[data-universe="${universe}"] ${trigger}:active${frame}`,
+        );
+        expect(styles).toContain(
+          `url("../i/tile/${universe}/select-active.webp")`,
+        );
+      }
     },
   );
 

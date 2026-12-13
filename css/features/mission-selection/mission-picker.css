@@ -3,8 +3,15 @@
   display: none;
 }
 
+.stage-trigger,
+.stage-option {
+  --stage-overlay-strong: color-mix(in srgb, var(--accent-1) 20%, transparent);
+  --stage-overlay-soft: color-mix(in srgb, var(--accent-1) 4%, transparent);
+}
+
 .stage-trigger {
   position: relative;
+  isolation: isolate;
   display: flex;
   width: 100%;
   min-height: 6rem;
@@ -12,18 +19,12 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  overflow: hidden;
-  border: 2px solid var(--t40-keyline);
+  border: 2px solid transparent;
   border-radius: 0;
   background: #090b09;
   color: var(--zinc-100);
   text-align: left;
   cursor: pointer;
-}
-
-.stage-trigger:hover,
-.stage-trigger[aria-expanded="true"] {
-  border-color: var(--accent-1);
 }
 
 .stage-trigger:focus-visible,
@@ -34,6 +35,7 @@
 
 .stage-art {
   position: absolute;
+  z-index: 0;
   inset: 0;
   background-image: var(--mission-image, none);
   background-position: center;
@@ -44,27 +46,38 @@
 
 .stage-trigger::after {
   position: absolute;
+  z-index: 1;
   inset: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.08));
+  background: linear-gradient(
+    90deg,
+    var(--stage-overlay-strong),
+    var(--stage-overlay-soft)
+  );
   content: "";
   pointer-events: none;
 }
 
-.stage-trigger-name,
-.stage-trigger-cue {
+.stage-trigger::before {
+  position: absolute;
+  z-index: 2;
+  inset: -2px;
+  border: 2px solid transparent;
+  border-image-slice: 17;
+  border-image-width: auto;
+  border-image-repeat: repeat repeat;
+  content: "";
+  pointer-events: none;
+}
+
+.stage-trigger-name {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   font-family: var(--font-fancy), serif;
   text-shadow: 1px 1px var(--color-black);
 }
 
 .stage-trigger-name {
   font-size: clamp(1rem, 2vw, 1.5rem);
-}
-
-.stage-trigger-cue {
-  font-size: 1.5rem;
-  line-height: 1;
 }
 
 #stage-picker-modal {
@@ -107,7 +120,11 @@
   border-radius: 0;
   background: var(--bg-selection-control);
   background-image:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.08)),
+    linear-gradient(
+      90deg,
+      var(--stage-overlay-strong),
+      var(--stage-overlay-soft)
+    ),
     var(--mission-image, none);
   background-position: center, center;
   background-size:
@@ -117,6 +134,15 @@
   color: var(--zinc-100);
   text-align: left;
   cursor: pointer;
+}
+
+.stage-option-none {
+  align-items: center;
+  background-image: linear-gradient(
+    90deg,
+    var(--stage-overlay-strong),
+    var(--stage-overlay-soft)
+  );
 }
 
 .stage-option:hover {

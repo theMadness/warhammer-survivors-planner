@@ -73,12 +73,13 @@ const renderCharacterArtParts = (charKey, artClass) =>
     .map((key) => `<span class="${artClass} char-${key}"></span>`)
     .join("");
 
-export const renderCharacterSummary = (charKey, spriteHtml) => {
+export const renderCharacterSummary = (charKey, spriteHtml, universe) => {
   const character = charKey ? CHARACTERS[charKey] || null : null;
   if (!character) {
+    const emptyPortraitKey = universe === "aos" ? "nbt" : "mc";
     return (
       `<span class="character-profile">` +
-      `<span class="character-profile-portrait character-profile-empty" aria-hidden="true">?</span>` +
+      `<span class="character-profile-portrait character-profile-empty" aria-hidden="true"><span class="character-art-portrait char-${emptyPortraitKey}"></span></span>` +
       `<span class="character-profile-copy">` +
       `<span class="character-profile-name">Choose a survivor</span>` +
       `<span class="character-profile-passive">Select a character to see their starting weapon and ability.</span>` +
@@ -187,7 +188,7 @@ export const renderCharacterPicker = ({
       `<label class="sr-only" for="char-input">Search survivors</label>` +
       `<input id="char-input" type="search" class="input char-picker-search" placeholder="Find a survivor..." value="${esc(query)}" autocomplete="off" />` +
       `<div class="char-picker-options" role="group" aria-label="Survivors">` +
-      `<button type="button" class="character-option character-option-none" data-action="select-char" data-key="" data-idx="0" data-selected="${!selectedCharacter}" data-active="${highlightIndex === 0}" aria-pressed="${!selectedCharacter}" aria-label="No character. Click to clear the selection."><span class="character-option-none-mark" aria-hidden="true">—</span><span class="character-option-none-label">No character</span></button>` +
+      `<button type="button" class="character-option character-option-none" data-action="select-char" data-key="" data-idx="0" data-selected="${!selectedCharacter}" data-active="${highlightIndex === 0}" aria-pressed="${!selectedCharacter}" aria-label="No character. Click to clear the selection."><span class="null-selection-icon" aria-hidden="true"></span></button>` +
       (list.length
         ? options
         : `<div class="char-picker-empty">No survivors match “${esc(query)}”.</div>`) +
