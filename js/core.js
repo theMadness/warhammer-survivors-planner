@@ -86,16 +86,10 @@ export const Utils = {
 /** @typedef {(typeof CHARACTERS)[string]} Character */
 /** @typedef {(typeof STAGES)[string]} Stage */
 
-/** A selected weapon stored in a build, with the fields needed by build analysis logic. */
+/** A selected weapon stored in a build. */
 /**
  * @typedef {Object} WeaponSelection
  * @property {string} name - Weapon short ID.
- * @property {string|null} [passive] - Passive short ID required for its evolution.
- * @property {string|null} [evolution] - Evolved weapon short ID.
- * @property {string} type - Weapon category copied from the data table.
- * @property {string|null} [description] - Optional display description.
- * @property {boolean} [isGrantBase] - Whether this selection represents a grant slot.
- * @property {boolean} [isEvolved] - Whether this selection is an evolved weapon.
  */
 
 /** Current planner selection for one universe. */
@@ -153,43 +147,6 @@ export const Utils = {
  * @property {string} weaponId - Bane weapon short ID.
  * @property {string} bossId - Endboss short ID this weapon counters.
  * @property {boolean} selected - Whether the weapon or its evolution is active.
- */
-
-/** Visual status flags derived for a weapon or passive grid tile. */
-/**
- * @typedef {Object} ItemTileData
- * @property {"weapon"|"passive"|"evolution"} kind - Tile category used by the renderer.
- * @property {string} state - Tile state token from CONFIG.TILE_STATES.
- * @property {boolean} waxSeal - Whether to display the sealed-item mark.
- * @property {boolean} evoLock - Whether the evolution is locked.
- * @property {boolean} evoReady - Whether its evolution is ready.
- * @property {boolean} full - Whether the relevant selection limit is full.
- * @property {boolean} brackets - Whether tile brackets are shown.
- * @property {boolean} disabled - Whether the tile cannot be interacted with.
- * @property {boolean} clickable - Whether the tile should render as an interactive control.
- * @property {boolean} isGift - Whether this weapon is a gift.
- * @property {boolean} isEvolved - Whether this weapon is an evolution.
- */
-
-/** A weapon/passive/evolution combination rendered by the synergy matrix. */
-/**
- * @typedef {Object} SynergyRecipe
- * @property {string} weapon - Base weapon short ID.
- * @property {string|null} passive - Required passive short ID, or null for a direct upgrade.
- * @property {string} evolution - Resulting weapon short ID.
- * @property {"paired"|"direct"} kind - Recipe component pattern.
- * @property {string[]} composition - Ordered IDs making up the recipe.
- * @property {string[]} missing - Missing ingredient kinds, if any.
- * @property {{weapon: boolean, passive: boolean, evolution: boolean}} owned - Whether each recipe item is active.
- * @property {boolean} canAdd - Whether the missing ingredient fits in its slot.
- */
-
-/** Complete and incomplete evolution recipes. */
-/**
- * @typedef {Object} SynergyMatrixData
- * @property {SynergyRecipe[]} complete - Recipes whose evolution is already active.
- * @property {SynergyRecipe[]} missingPassive - Active weapons missing their passive.
- * @property {SynergyRecipe[]} missingWeapon - Equipped passives missing a weapon.
  */
 
 /** @returns {Build} A fresh build with no selections. */
@@ -261,24 +218,12 @@ export const decodeBuildInput = (raw) => {
       .filter(([, w]) => w.universe === universe || w.universe === "shared")
       .filter(([, w]) => w.type === "base" || w.type === "grant");
     for (const [id, w] of baseWeapons) {
-      weaponLookup.set(id, {
-        name: id,
-        passive: w.passive ?? null,
-        evolution: w.evolution ?? null,
-        type: w.type,
-        isGrantBase: w.type === "grant",
-      });
+      weaponLookup.set(id, { isGrantBase: w.type === "grant" });
       if (w.evolution && WEAPONS[w.evolution]?.type !== "grant_evolved") {
         if (!allEvos.includes(w.evolution)) allEvos.push(w.evolution);
         const evoData = WEAPONS[w.evolution] ?? {};
         const evoType = evoData.type ?? "evol";
-        weaponLookup.set(w.evolution, {
-          name: w.evolution,
-          passive: null,
-          evolution: null,
-          type: evoType,
-          isEvolved: evoType !== "gift",
-        });
+        weaponLookup.set(w.evolution, { isEvolved: evoType !== "gift" });
       }
     }
     // Add further evolutions
@@ -294,13 +239,7 @@ export const decodeBuildInput = (raw) => {
           if (!allEvos.includes(furtherEvo)) allEvos.push(furtherEvo);
           const furtherData = WEAPONS[furtherEvo] ?? {};
           const furtherType = furtherData.type ?? "evol";
-          weaponLookup.set(furtherEvo, {
-            name: furtherEvo,
-            passive: null,
-            evolution: null,
-            type: furtherType,
-            isEvolved: furtherType !== "gift",
-          });
+          weaponLookup.set(furtherEvo, { isEvolved: furtherType !== "gift" });
         }
       }
     }
@@ -316,7 +255,7 @@ export const decodeBuildInput = (raw) => {
         return;
       if (checkStage && bonusW.has(wName)) return;
       const wObj = weaponLookup.get(wName);
-      if (wObj && !wObj.isGrantBase) weapons.push(wObj);
+      if (wObj && !wObj.isGrantBase) weapons.push({ name: wName });
     };
     (charObj ? charObj.weapons : []).forEach((w) => addWeapon(w, false));
     if (Array.isArray(parsed.w)) parsed.w.forEach((w) => addWeapon(w, true));
@@ -395,18 +334,13 @@ export const computeCharacterSelection = (build, charKey) => {
     };
   }
 
-  // Build weapon objects from WEAPONS directly
+  // Keep only the weapon ID in the build; the data table is the source of metadata.
   /** @type {WeaponSelection[]} */
   const newLockedObjs = [];
   for (const wId of nextChar.weapons) {
     const w = WEAPONS[wId];
     if (!w || w.type === "grant" || w.type === "grant_evolved") continue;
-    newLockedObjs.push({
-      name: wId,
-      passive: w.passive ?? null,
-      evolution: w.evolution ?? null,
-      type: w.type,
-    });
+    newLockedObjs.push({ name: wId });
   }
   const newLockedSet = new Set(newLockedObjs.map((w) => w.name));
   /** @type {WeaponSelection[]} */
@@ -512,18 +446,8 @@ export const computeToggleItemPatch = (type, id, build, buildAnalysis) => {
     if (action === "remove") {
       return { weapons: weapons.filter((weapon) => weapon.name !== id) };
     }
-    const weapon = WEAPONS[id];
     return {
-      weapons: [
-        ...weapons,
-        {
-          name: id,
-          passive: weapon?.passive ?? null,
-          evolution: weapon?.evolution ?? null,
-          type: weapon?.type ?? "base",
-          description: weapon?.description ?? null,
-        },
-      ],
+      weapons: [...weapons, { name: id }],
     };
   }
 
@@ -780,8 +704,6 @@ export const deriveBaneListData = (
   );
 };
 
-export default computeBuildAnalysis;
-
 /** A tile augmented with display-only data used by the app renderer. */
 /**
  * @typedef {Object} TileData
@@ -889,217 +811,5 @@ export const deriveSynergyItemIds = (
   }
   return [...partners];
 };
+export default computeBuildAnalysis;
 
-/**
- * Derive complete and partial evolution recipes for the synergy matrix.
- * @param {Object} options Inputs used to derive the matrix.
- * @param {Build} [options.build] Current build state, when available.
- * @param {BuildAnalysis} options.buildAnalysis Derived build analysis.
- * @param {UniverseKey} [options.universe] Universe used to filter candidate weapons.
- * @param {Record<string, Weapon>} [options.weapons] Weapon lookup to use instead of the shared table.
- * @param {Record<string, Passive>} [options.passives] Passive lookup to use instead of the shared table.
- * @returns {SynergyMatrixData} Complete recipes and suggestions for missing ingredients.
- */
-export const deriveSynergyMatrixData = ({
-  build,
-  buildAnalysis,
-  universe,
-  weapons = WEAPONS,
-  passives = PASSIVES,
-}) => {
-  const manualWeapons = new Set(
-    (build?.weapons || []).map((weapon) =>
-      typeof weapon === "string" ? weapon : weapon.name,
-    ),
-  );
-  const manualPassives = new Set(build?.passives || []);
-  const charActive = buildAnalysis.items.charActive;
-  const activeItems = [
-    ...buildAnalysis.items.manualActive,
-    ...charActive,
-    ...buildAnalysis.items.stageActive,
-    ...buildAnalysis.items.upgradedActive,
-  ];
-  const active = new Set(activeItems);
-  for (const id of manualWeapons) active.add(id);
-  for (const id of manualPassives) active.add(id);
-
-  const parentsByEvolution = new Map();
-  for (const [weapon, data] of Object.entries(weapons)) {
-    if (
-      !data.evolution ||
-      (!data.passive && data.passive !== null) ||
-      (data.passive && !passives[data.passive])
-    )
-      continue;
-    if (!parentsByEvolution.has(data.evolution))
-      parentsByEvolution.set(data.evolution, []);
-    parentsByEvolution.get(data.evolution).push({
-      weapon,
-      passive: data.passive ?? null,
-      evolution: data.evolution,
-    });
-  }
-
-  /**
-   * @param {{weapon: string, passive: string|null, evolution: string}} recipe
-   * @param {string[]} [missing=[]]
-   * @param {boolean} [canAdd=true]
-   * @returns {SynergyRecipe}
-   */
-  const makeRecipe = (recipe, missing = [], canAdd = true) => ({
-    ...recipe,
-    kind: recipe.passive ? "paired" : "direct",
-    composition: recipe.passive
-      ? [recipe.weapon, recipe.passive, recipe.evolution]
-      : [recipe.weapon, recipe.evolution],
-    missing,
-    owned: {
-      weapon: active.has(recipe.weapon) || manualWeapons.has(recipe.weapon),
-      passive: Boolean(
-        recipe.passive &&
-        (active.has(recipe.passive) || manualPassives.has(recipe.passive)),
-      ),
-      evolution: active.has(recipe.evolution),
-    },
-    canAdd,
-  });
-  const completeTargets = new Set(buildAnalysis.items.upgradedActive);
-  for (const id of active) {
-    if (["evol", "gift"].includes(weapons[id]?.type) && !charActive.has(id))
-      completeTargets.add(id);
-  }
-  const complete = [...completeTargets]
-    .flatMap((evolution) => parentsByEvolution.get(evolution) || [])
-    .map((recipe) => makeRecipe(recipe, []));
-  const missingPassive = [...buildAnalysis.upgradeableWeapons].flatMap(
-    (weapon) => {
-      const data = weapons[weapon];
-      if (
-        !data?.passive ||
-        !passives[data.passive] ||
-        !data.evolution ||
-        active.has(data.evolution)
-      )
-        return [];
-      return [
-        makeRecipe(
-          { weapon, passive: data.passive, evolution: data.evolution },
-          ["passive"],
-          buildAnalysis.passivesUsed < CONFIG.SLOTS.MAX_PASSIVES,
-        ),
-      ];
-    },
-  );
-  const missingWeapon = [...buildAnalysis.upgradesReadyForWeapons].flatMap(
-    (passive) =>
-      Object.entries(weapons)
-        .filter(
-          ([, data]) =>
-            passives[passive] &&
-            data.passive === passive &&
-            data.evolution &&
-            (!universe ||
-              data.universe === universe ||
-              data.universe === "shared"),
-        )
-        .map(([weapon, data]) =>
-          makeRecipe(
-            { weapon, passive, evolution: data.evolution },
-            ["weapon"],
-            buildAnalysis.weaponsUsed < CONFIG.SLOTS.MAX_WEAPONS,
-          ),
-        ),
-  );
-
-  return { complete, missingPassive, missingWeapon };
-};
-
-/* ==========================================================================
-   7. ITEM FILTERING
-   ========================================================================== */
-
-/**
- * Filters a list of weapon or passive IDs based on category filter and search query.
- * Pure function — takes buildAnalysis data and returns filtered IDs.
- *
- * @param {string[]} ids - The full list of item IDs to filter (e.g., allWeaponsOrder or passives list)
- * @param {"all"|"base"|"upgrades"|"sealed"} filter - The active filter tab.
- * @param {string} searchQuery - Lowercased search query string (can be empty).
- * @param {BuildAnalysis} buildAnalysis - The build analysis report
- * @param {boolean} isWeapon - True if filtering weapons, false if filtering passives
- * @returns {string[]} Filtered list of item IDs
- */
-export const filterItemsByCategory = (
-  ids,
-  filter,
-  searchQuery,
-  buildAnalysis,
-  isWeapon,
-) => {
-  const allActiveItems = new Set([
-    ...buildAnalysis.items.manualActive,
-    ...buildAnalysis.items.charActive,
-    ...buildAnalysis.items.stageActive,
-  ]);
-
-  // Passives used to upgrade weapons
-  const upgradePassives = new Set();
-  for (const w of allActiveItems) {
-    if (WEAPONS[w]?.passive) {
-      upgradePassives.add(WEAPONS[w].passive);
-    }
-  }
-  for (const w of buildAnalysis.items.upgradedActive) {
-    if (WEAPONS[w]?.passive) {
-      upgradePassives.add(WEAPONS[w].passive);
-    }
-  }
-
-  const atCap = isWeapon
-    ? buildAnalysis.weaponsUsed >= CONFIG.SLOTS.MAX_WEAPONS
-    : buildAnalysis.passivesUsed >= CONFIG.SLOTS.MAX_PASSIVES;
-
-  const filtered = [];
-  for (const id of ids) {
-    // Search filter
-    if (searchQuery) {
-      const name = Utils.resolveName(id).toLowerCase();
-      if (
-        !name.includes(searchQuery) &&
-        !id.toLowerCase().includes(searchQuery)
-      )
-        continue;
-    }
-
-    if (isWeapon) {
-      const w = WEAPONS[id];
-      if (!w) continue;
-      const isEvolved = ["evol", "gift", "grant_evolved"].includes(w.type);
-      const isGrant = w.type === "grant";
-      const isGrantEvo = w.type === "grant_evolved";
-      const isActive = allActiveItems.has(id);
-
-      if (filter === "base" && (isEvolved || isGrantEvo)) continue;
-      if (filter === "upgrades" && !(isEvolved || isGrantEvo)) continue;
-      if (
-        filter === "sealed" &&
-        (isActive || isEvolved || isGrant || isGrantEvo || !atCap)
-      )
-        continue;
-    } else {
-      const p = PASSIVES[id];
-      if (!p) continue;
-      const isActive = allActiveItems.has(id);
-      const isUpgradePassive = upgradePassives.has(id);
-
-      if (filter === "base" && isUpgradePassive) continue;
-      if (filter === "upgrades" && !isUpgradePassive) continue;
-      if (filter === "sealed" && (isActive || !atCap)) continue;
-    }
-
-    filtered.push(id);
-  }
-
-  return filtered;
-};

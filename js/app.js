@@ -11,7 +11,6 @@ import computeBuildAnalysis, {
   CONFIG,
   decodeBuildInput,
   deriveBaneListData,
-  deriveItemTileData,
   deriveSynergyItemIds,
   emptyBuild,
   encodeBuildHash,
@@ -27,6 +26,7 @@ import {
 } from "./features/character-selection/characterPicker.js";
 import { createPickerController } from "./features/pickerController.js";
 import { renderSelectionOption } from "./features/item-selection/itemSelection.js";
+import { renderStageCallout } from "./features/mission-selection/stageCallout.js";
 import {
   copyShareUrl,
   renderReferenceGrid,
@@ -40,7 +40,7 @@ import {
  * @typedef {Object} AppBuild
  * @property {string|null} character Selected character ID, or null.
  * @property {string|null} map Selected stage ID, or null.
- * @property {{name: string, passive: string|null, evolution: string|null, type: string, description?: string|null, isGrantBase?: boolean, isEvolved?: boolean}[]} weapons Manually selected weapon records.
+ * @property {{name: string}[]} weapons Manually selected weapon records.
  * @property {string[]} passives Manually selected passive IDs.
  * @property {boolean} grantUnlocked Whether grant items are unlocked.
  * @property {string} grantBase Selected grant base weapon ID, or an empty string.
@@ -240,48 +240,6 @@ const selectCharacter = (charKey) => {
 const selectMap = (mapKey) => {
   if (!mapKey) return updateBuild({ map: null });
   updateBuild(computeMapSelection(currentBuild(), mapKey));
-};
-
-/** @param {object|null} stage Stage whose details, pickups, and note should be shown. */
-const renderStageCallout = (stage) => {
-  const stageItems = stage ? stage.weapons.concat(stage.passives) : [];
-  const details = stage?.details;
-  const modifiers = details
-    ? [
-        ["Enemy speed", details.enemySpeed],
-        ["Enemy health", details.enemyHealth],
-        ["Gold", details.gold],
-        ["XP", details.xp],
-      ]
-        .filter(([, multiplier]) => multiplier !== 1)
-        .map(
-          ([label, multiplier]) =>
-            `${label} ${multiplier > 1 ? "+" : ""}${Math.round((multiplier - 1) * 100)}%`,
-        )
-    : [];
-  document.getElementById("stage-callout").innerHTML = stage
-    ? `<div class="callout" data-tone="stage">` +
-      (details
-        ? `<p class="meta meta-tight">${esc(details.stageNumber)} · ${Math.round(details.timeLimit / 60)} min</p>` +
-          (details.description
-            ? `<p class="meta meta-tight">${esc(details.description)}</p>`
-            : "") +
-          (details.tips
-            ? `<p class="meta meta-tight">${esc(details.tips)}</p>`
-            : "") +
-          (details.hyperTips
-            ? `<p class="meta meta-tight">Hyper: ${esc(details.hyperTips)}</p>`
-            : "") +
-          (modifiers.length
-            ? `<p class="meta meta-tight">${modifiers.map(esc).join(" · ")}</p>`
-            : "")
-        : "") +
-      (stageItems.length
-        ? `<p class="meta meta-tight">Free ground pickups</p><div class="row-wrap stage-pickups">${stageItems.map(spriteHtml).join("")}</div>`
-        : `<p class="meta meta-tight">No free ground pickups.</p>`) +
-      (stage.note ? `<p class="meta meta-tight">${esc(stage.note)}</p>` : "") +
-      `</div>`
-    : "";
 };
 
 /** @param {string} wName Weapon short ID to toggle. @returns {void} */

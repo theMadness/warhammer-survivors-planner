@@ -7,13 +7,11 @@
 /* ==========================================================================
    0. CONFIGURATION
    ========================================================================== */
-/** Application limits, UI tokens, and URL defaults. */
+/** Application limits and URL defaults. */
 /**
  * @typedef {Object} PlannerConfig
  * @property {{MAX_WEAPONS: number, MAX_PASSIVES: number}} SLOTS Selection limits.
  * @property {{COLUMNS: number}} GRID Grid layout dimensions.
- * @property {UniverseKey[]} UNIVERSES Supported universe keys.
- * @property {Record<string, string>} TILE_STATES Tile status tokens.
  * @property {{DEFAULT_SITES: string}} URLS Default hosted planner URLs.
  */
 
@@ -25,19 +23,6 @@ export const CONFIG = {
   },
   GRID: {
     COLUMNS: 8,
-  },
-  UNIVERSES: ["40k", "aos"],
-  TILE_STATES: {
-    SELECTABLE: "selectable",
-    AUTO: "auto",
-    SELECTED: "selected",
-    EVOLVED: "evolved",
-    STAGE: "stage",
-    SYNERGY: "synergy",
-    SEALED: "sealed",
-    JOB_DONE: "job-done",
-    UPGRADE_ME: "upgrade-me",
-    DISABLED: "disabled",
   },
   URLS: {
     DEFAULT_SITES:

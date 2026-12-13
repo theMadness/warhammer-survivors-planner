@@ -21,11 +21,6 @@
   image-rendering: pixelated;
 }
 
-.char-picker-preview-card .character-art-sprite {
-  width: 3.25rem;
-  height: 3.25rem;
-}
-
 /* === 2. CHARACTER ART ASSETS === */
 .char-mc {
   --character-sprite-image: url("../i/characters/sprites/mc.webp");

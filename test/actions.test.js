@@ -5,23 +5,33 @@ import computeBuildAnalysis, {
   computeCharacterSelection,
   computeMapSelection,
   getFilteredChars,
+  decodeBuildInput,
+  encodeBuildHash,
   CHARACTERS,
-  WEAPONS,
   CONFIG,
   emptyBuild,
 } from "../js/core.js";
 
-// Build weapon objects from WEAPONS directly (replaces HYDRATED_DATA weaponLookup)
-const makeWeaponObj = (id) => {
-  const w = WEAPONS[id];
-  if (!w) return null;
-  return {
-    name: id,
-    passive: w.passive ?? null,
-    evolution: w.evolution ?? null,
-    type: w.type,
-  };
-};
+const makeWeaponObj = (id) => ({ name: id });
+
+describe("build weapon serialization", () => {
+  it("restores selected weapons without copied metadata", () => {
+    const build = emptyBuild();
+    build.weapons = [
+      {
+        name: "lg",
+        passive: "gn",
+        evolution: "mg",
+        type: "base",
+        description: "Redundant weapon metadata",
+      },
+    ];
+
+    const decoded = decodeBuildInput(encodeBuildHash("40k", build));
+
+    expect(decoded.build.weapons).toEqual([{ name: "lg" }]);
+  });
+});
 
 describe("canToggleItem", () => {
   it("allows adding a weapon when slots are available", () => {
@@ -164,15 +174,7 @@ describe("computeToggleItemPatch", () => {
     expect(
       computeToggleItemPatch("weapon", "lg", build, computeBuildAnalysis(build))
         .weapons,
-    ).toEqual([
-      {
-        name: "lg",
-        passive: WEAPONS.lg.passive ?? null,
-        evolution: WEAPONS.lg.evolution ?? null,
-        type: WEAPONS.lg.type ?? "base",
-        description: WEAPONS.lg.description ?? null,
-      },
-    ]);
+    ).toEqual([{ name: "lg" }]);
     expect(build.weapons).toEqual([]);
   });
 
@@ -254,8 +256,7 @@ describe("computeCharacterSelection", () => {
     const build = emptyBuild();
     const result = computeCharacterSelection(build, "mc");
     expect(result.character).toBe("mc");
-    expect(result.weapons).toHaveLength(1);
-    expect(result.weapons[0].name).toBe("cs");
+    expect(result.weapons).toEqual([{ name: "cs" }]);
   });
 
   it("selects both starting weapons for the Celestine and Greyfax combo", () => {
