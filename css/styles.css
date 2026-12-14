@@ -59,11 +59,12 @@
   /* 40K Default Theme */
   --bg-page: #100f0f;
   --bg-header: #474948;
-  --bg-pattern: repeating-linear-gradient(
-    0deg,
-    color-mix(in srgb, #10b981 3%, transparent) 0 1px,
-    transparent 1px 3px
-  );
+  --bg-pattern:
+    url("../i/others/40k/main-decoration.webp"),
+    url("../i/others/40k/main.webp");
+  --bg-pattern-size: 193px 180px, 24px 24px;
+  --bg-pattern-position: right top, left top;
+  --bg-pattern-repeat: no-repeat, repeat;
   --bd-header: #6abe30;
   --bd-header-2: #17724d;
   --header-top: #292a29;
@@ -104,6 +105,9 @@ button {
       color-mix(in srgb, #38bdf8 5%, transparent),
       transparent 50%
     );
+  --bg-pattern-size: auto;
+  --bg-pattern-position: 0 0;
+  --bg-pattern-repeat: repeat;
   --bg-header: #6a5427;
   --bd-header: #81532d;
   --header-top: #e1bb76;
@@ -182,7 +186,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --u: 1px;
   --btn-rows: 31;
   --btn-pad-x: 12;
-  --frame: url("data:image/webp;base64,UklGRjYAAABXRUJQVlA4TCoAAAAvCoACEAZDAcyEUFT/L1sGFz9Ymf8J8P91YPQ18RBwiGwI8AfCP3LAOn8=");
+  --frame: url("../i/others/40k/control-default.webp");
   --slice-t: 5;
   --slice-b: 5;
   --slice-x: 5;
@@ -212,7 +216,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 :where([data-universe="aos"]) :is(.btn, .seg-btn, .select, .framed-input) {
-  --frame: url("data:image/webp;base64,UklGRlQAAABXRUJQVlA4TEgAAAAvDAADEBbGkCQJEjnHYzvHnmPo+vezAAQCCU/Qsy4QSEMGKSzw/E/A99/6V+wtVLKFIg82JKBT0sKOfOj0IJBkGwbJFuwt8lc=");
+  --frame: url("../i/others/aos/control-default.webp");
   --slice-t: 6;
   --slice-b: 6;
   --slice-x: 6;
@@ -226,7 +230,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 .btn-danger {
-  --frame: url("data:image/webp;base64,UklGRjwAAABXRUJQVlA4TC8AAAAvCoACEHWoadsIGu7jj7l3h6HZTkIY8z8B8987YHZvwSOAI9CNAOaDYH6oAe/8AQA=");
+  --frame: url("../i/others/40k/control-danger.webp");
   --slice-t: 5;
   --slice-b: 5;
   --slice-x: 5;
@@ -236,7 +240,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 :where([data-universe="aos"]) .btn-danger {
-  --frame: url("data:image/webp;base64,UklGRjgAAABXRUJQVlA4TCwAAAAvCoACEAYDadvAzNy/xv3X0P7hdxDmfwLmf3YVd7bgEcAR9GYAHgY+GpXdPw==");
+  --frame: url("../i/others/aos/control-danger.webp");
   --slice-t: 5;
   --slice-b: 5;
   --slice-x: 5;
@@ -246,7 +250,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 :is(.btn, .seg-btn, .select, .framed-input):hover {
-  --frame: url("data:image/webp;base64,UklGRjgAAABXRUJQVlA4TCwAAAAvCoACEAZFAdNGlvH/6Q6KBhJfAZv/CZB5PVB83RRMsEy/YwK5MMngL1BPDg==");
+  --frame: url("../i/others/40k/control-hover.webp");
   --slice-t: 5;
   --slice-b: 5;
   --slice-x: 5;
@@ -257,7 +261,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 
 :where([data-universe="aos"])
   :is(.btn, .seg-btn, .select, .framed-input):hover {
-  --frame: url("data:image/webp;base64,UklGRjwAAABXRUJQVlA4TDAAAAAvCAACEBa0kCQJ+die8Rdi1mGSzd75/w+W+Z+A92O28tsiIC14kLAtOYOAtPJbmwU=");
+  --frame: url("../i/others/aos/control-hover.webp");
   --slice-t: 4;
   --slice-b: 4;
   --slice-x: 4;
@@ -267,7 +271,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 .btn-danger:hover {
-  --frame: url("data:image/webp;base64,UklGRjwAAABXRUJQVlA4TC8AAAAvCAACEBokbSTp2PvX/CtiVtLiIbcZnoP5n4Dna7by2yIgLXiRsC05g4C08lubBQA=");
+  --frame: url("../i/others/shared/control-danger-hover.webp");
   --slice-t: 4;
   --slice-b: 4;
   --slice-x: 4;
@@ -277,7 +281,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 :where([data-universe="aos"]) .btn-danger:hover {
-  --frame: url("data:image/webp;base64,UklGRjwAAABXRUJQVlA4TC8AAAAvCAACEBokbSTp2PvX/CtiVtLiIbcZnoP5n4Dna7by2yIgLXiRsC05g4C08lubBQA=");
+  --frame: url("../i/others/shared/control-danger-hover.webp");
   --slice-t: 4;
   --slice-b: 4;
   --slice-x: 4;
@@ -289,7 +293,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 :is(.btn, .seg-btn):is(:focus-visible, [aria-pressed="true"]),
 .select:focus,
 .framed-input:has(.input:focus) {
-  --frame: url("data:image/webp;base64,UklGRk4AAABXRUJQVlA4TEEAAAAvEoAEEBaGkCRJojp/tLfniSXoUmiCeAXY/E/A/bEe+Afuok3XvYuFJKP8B9Gt1B0KWggGJGFEWNAF7iJN378zAQA=");
+  --frame: url("../i/others/40k/control-focus.webp");
   --slice-t: 9;
   --slice-b: 9;
   --slice-x: 9;
@@ -302,7 +306,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   :is(.btn, .seg-btn):is(:focus-visible, [aria-pressed="true"]),
 :where([data-universe="aos"]) .select:focus,
 :where([data-universe="aos"]) .framed-input:has(.input:focus) {
-  --frame: url("data:image/webp;base64,UklGRogAAABXRUJQVlA4THwAAAAvEEAFELU4qm0rVIrQwBqGMIVmM+ODy/oNGDE7Fd5REjARnE0wiScBlhb3mIpkI/ir9B5aiCGAv0sw/xPwH/1l7oobAkZSPWuZHpl7FggDgATY3RJ1jXqeDPjSq/eZt0996NNVI253XyLv9+0aCQOAgcxdeNZOJBWQXGRX");
+  --frame: url("../i/others/aos/control-focus.webp");
   --slice-t: 8;
   --slice-b: 13;
   --slice-x: 8;
@@ -320,7 +324,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 .btn-danger:is(:focus-visible, [aria-pressed="true"]) {
-  --frame: url("data:image/webp;base64,UklGRlgAAABXRUJQVlA4TEwAAAAvEoAEEBpGkSQpOhKA/s0ObayCLjErYf4CAaLEpA9VxmL+J2D7tCrIgLL4IqvchQHdXWpbaD/VcYZbPikcCvxZixKLAX6AsrgiLzMn");
+  --frame: url("../i/others/40k/control-danger-focus.webp");
   --slice-t: 9;
   --slice-b: 9;
   --slice-x: 9;
@@ -338,7 +342,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 
 :where([data-universe="aos"])
   .btn-danger:is(:focus-visible, [aria-pressed="true"]) {
-  --frame: url("data:image/webp;base64,UklGRkwAAABXRUJQVlA4TD8AAAAvEoAEEA41bSNJ5YE5/gj31SKYSXWZ/5j/Cfif1UAB1CUXXfUeC7ZHjgPnLdcdClokDLDNCLOQF6hLKvoKNwEA");
+  --frame: url("../i/others/aos/control-danger-focus.webp");
   --slice-t: 9;
   --slice-b: 9;
   --slice-x: 9;
@@ -348,7 +352,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 :is(.btn, .seg-btn):active {
-  --frame: url("data:image/webp;base64,UklGRkYAAABXRUJQVlA4TDkAAAAvEoAEEDUwaBvJEX/U92W26BAk2bD+T8C5lgE/pWvGLj0WgBH/AblF3bGwZXAg4EhcyIV0jdjndycA");
+  --frame: url("../i/others/40k/control-active.webp");
   --slice-t: 9;
   --slice-b: 9;
   --slice-x: 9;
@@ -358,7 +362,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 :where([data-universe="aos"]) :is(.btn, .seg-btn):active {
-  --frame: url("data:image/webp;base64,UklGRnYAAABXRUJQVlA4TGoAAAAvEAAEEHU4ahtJkGgeij1Ii/ReN1taCC11RSGTtk1CBe3dXwdVyDYCxH8ur8VZXeZ/Ar7rF6/4FnN2JcJdZZ7xMHhmHkR/vGIgnWLUmWnU+W9iPx/tLUZX1O1GaJUAzzwwzxwwxV3M2RcB");
+  --frame: url("../i/others/aos/control-active.webp");
   --slice-t: 8;
   --slice-b: 8;
   --slice-x: 8;
@@ -375,7 +379,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 .btn-danger:active {
-  --frame: url("data:image/webp;base64,UklGRlIAAABXRUJQVlA4TEYAAAAvEoAEEBqGkCRJOoTXX3a+jSWoglkPgUDinMdUi8X8T8D1bRkQlK45dumxABgRB+Qt6o43uS0TB/45x5HHBXkhXVPsE/YE");
+  --frame: url("../i/others/40k/control-danger-active.webp");
   --slice-t: 9;
   --slice-b: 9;
   --slice-x: 9;
@@ -393,7 +397,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 :where([data-universe="aos"]) .btn-danger:active {
-  --frame: url("data:image/webp;base64,UklGRlQAAABXRUJQVlA4TEgAAAAvEoAEEArGbdtI+u/dx/ZfYY4ZTAUSRiBAPBpQoV/M/wT8X5YBgtI1xy49JgBDxAHyFnXHA7ktEwe8tLdDfnFCXkjXFPuENQE=");
+  --frame: url("../i/others/aos/control-danger-active.webp");
   --slice-t: 9;
   --slice-b: 9;
   --slice-x: 9;
@@ -454,6 +458,9 @@ button:disabled:not(.tile) {
   min-height: 100vh;
   background-color: var(--bg-page);
   background-image: var(--bg-pattern);
+  background-size: var(--bg-pattern-size, auto);
+  background-position: var(--bg-pattern-position, 0 0);
+  background-repeat: var(--bg-pattern-repeat, repeat);
   padding-bottom: 4rem;
   transition: background-color 0.25s ease;
 }
@@ -930,7 +937,7 @@ button:disabled:not(.tile) {
 
 [data-universe="aos"] .dd-item {
   --u: 2px;
-  --frame: url("data:image/webp;base64,UklGRmIAAABXRUJQVlA4TFYAAAAvCUACEApFkaRG3whABjKQEv8mgMTCHgTZNgBXGMtQBnRqNW0bwcGp380FUAjXf7Vt2zDy5PS8geCW4PtnNdtkcCbTkmyqpT2DJHoAfHiZZ8lr0OMjAA==");
+  --frame: url("../i/others/aos/dropdown-item.webp");
   --fill: #0c1222;
   --sub-fg: #9c8f76;
 
@@ -947,7 +954,7 @@ button:disabled:not(.tile) {
 }
 
 [data-universe="aos"] .dd-item:is(:hover, [data-active="true"]) {
-  --frame: url("data:image/webp;base64,UklGRmAAAABXRUJQVlA4TFQAAAAvCUACEBY2AdzGWUMidIKnaIr4o6DbtGqyRoJsG4CZjGtUJzoWWTZycLrtEI7iAb7/QoIEk1e09ZV8/1xbErDhVFuw0wUz0zxIv74G2hZsSBKw/Eo=");
+  --frame: url("../i/others/aos/dropdown-item-hover.webp");
   --fill: #121a30;
   --sub-fg: #c9b994;
   background-color: var(--fill);
@@ -958,7 +965,7 @@ button:disabled:not(.tile) {
   /* 14x14 art, 6px slices: the gold frame plus three cyan inner shades.
        The image is wider than the 4u border, so it paints into the padding;
        the padding grows by 2u to keep text clear of the inner shades. */
-  --frame: url("data:image/webp;base64,UklGRnIAAABXRUJQVlA4TGUAAAAvDUADEA4GbSM5YrMYnlWD9QAeyTJq0jPYNlqDbCNJHMJRTOI0H+tNZpiNpO9YrNASLMronNtx9H8CgsAdyZrv18wkSNZ8LqbAfntzoZw91XFkAFwRfwAu1TIFa66ZKWBmEkS6AwA=");
+  --frame: url("../i/others/aos/dropdown-item-selected.webp");
   border-image: var(--frame) 6 / calc(6 * var(--u)) stretch;
   padding: calc(0.25rem + 2 * var(--u)) calc(0.5rem + 2 * var(--u));
   --fill: #0f1830;
@@ -1497,14 +1504,17 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   padding: 1rem;
 }
 
-.modal {
-  --border-image: url("data:image/webp;base64,UklGRmoBAABXRUJQVlA4TF4BAAAvbQAVEFdgtLaNv8H/SJqqOzZXzakokqTmkoCsIPDGNS88qmkjyTkGubwuAzjKz+VhzX8AABX3WWYslGSZ6jD3rHz/nvvOADnb/7aJ2SCiw41/yr0tUMQATR4gRWyAV8iVo7lxxGuSCLnRy/+L6L/Ctm0bKp2nmFeCJDbKVSkP91mo2CELdeehPgkWAJwnXUPkkHnSNTgLACapj+IBkMBEFFgCACZpIWVqAcStfeoAUZ1ZwAH0RNWDW5M6sQCHL6tO2rlYeECu1+AUBhJu4XEKaV8ABvt7W6tWV32xQG9nACBTBWB3zSwg10ctdmnFAEyti41DAyD2tiHMJlfVM2NjMw+qqhvTHHkBPKqJTZ8LQBvFwFORx8a5gTcDFLEZGqhkH1xTWyEO6/bufQ/nFZocfAqNqcyYH2UqqFE2eRXRHGKqSdutK+NgcxtsMg4no9ptP6sq+K6Tdkx1hVY9AA==");
-  --font-size: 1rem;
+.modal,
+.char-picker {
+  --border-image: url("../i/others/40k/dialog.webp");
   --border-slice-size: 38 54 45 54;
   border-style: solid;
   border-color: transparent;
   border-image: var(--border-image) var(--border-slice-size) fill / auto;
+}
 
+.modal {
+  --font-size: 1rem;
   width: 100%;
   max-width: 32rem;
   padding: 2rem;
@@ -1514,8 +1524,8 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   gap: 1rem;
 }
 
-[data-universe="aos"] .modal {
-  --border-image: url("data:image/webp;base64,UklGRjwBAABXRUJQVlA4TDABAAAvKQAXEJegKJKk5va+EXhmBKAG+djAjKJIkprL6XUCOCSgAFW456cmkqTodsP70zMAyMI7MkjmPwgEgfz/WftgIiaSKkAAAhD2pRhVFtT+ztmSLUrjzXVfM0CQbFuJM65fYPa/2/+DQzw5J6L/E7AfcFfdT3KMaCJDI2WXqIlMowBTC0YTZBJql6DRRIaETmvHnrY82ArsOu5B9aCtsGPhXlR6Fi+Yx9NQRp96As6cAMtQRuegqV65ePVOJZrq87t6c6RMB+2UYRlubiVdocYONzs1OsZFHSUzVIa5qEPpCgQHC77DdN0ubqGjnylHp1FO41L9xpEYinLZnmVQ+5WhnENbvtAHdAFa9QU6Pz2ha7HnWQ91Oj7roQ7T0miCTCr37Kp7gkYTGRIwtf5vTXE4");
+[data-universe="aos"] :is(.modal, .char-picker) {
+  --border-image: url("../i/others/aos/dialog.webp");
   --border-slice-size: 25 20 66 20;
 }
 
