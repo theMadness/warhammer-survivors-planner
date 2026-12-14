@@ -59,9 +59,7 @@
   /* 40K Default Theme */
   --bg-page: #100f0f;
   --bg-header: #474948;
-  --bg-pattern:
-    url("../i/others/40k/main-decoration.webp"),
-    url("../i/others/40k/main.webp");
+  --bg-pattern: none;
   --bg-pattern-size: 193px 180px, 24px 24px;
   --bg-pattern-position: right top, left top;
   --bg-pattern-repeat: no-repeat, repeat;
@@ -79,6 +77,8 @@
   --accent-bd: color-mix(in srgb, #10b981 80%, transparent);
   --dd-hover-bg: #122018;
   --dd-hover-fg: #d1fae5;
+  --dialog-offset-inline: -8px;
+  --dialog-offset-block: -6px;
 }
 
 h1,
@@ -93,6 +93,8 @@ button {
 }
 
 [data-universe="aos"] {
+  --dialog-offset-inline: -8px;
+  --dialog-offset-block: 0px;
   --bg-page: #272320;
   --bg-pattern:
     radial-gradient(
@@ -585,6 +587,27 @@ button:disabled:not(.tile) {
   box-shadow: 2px 2px 2px var(--bd-header-2);
   border-top: 2px solid var(--header-top);
   backdrop-filter: blur(6px);
+}
+
+[data-universe="40k"] .header {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  overflow-x: clip;
+
+  .header-inner {
+    position: relative;
+    overflow: visible;
+
+    &::before {
+      content: "";
+      display: block;
+      position: absolute;
+      border-image: url("../i/others/40k/header.webp") 33 271 33 270 fill / 33px 271px 33px 270px stretch;
+      inset: 0 -40px;
+      z-index: -1;
+    }
+  }
 }
 
 .header-inner {
@@ -1363,12 +1386,11 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 [data-universe="40k"] {
   --bg-page: #040805;
   --bg-pattern:
-    var(--t40-scan),
-    radial-gradient(
-      ellipse 80% 60% at 50% 0%,
-      color-mix(in srgb, #10b981 7%, transparent),
-      transparent 70%
-    );
+    url("../i/others/40k/main-decoration.webp"),
+    url("../i/others/40k/main.webp");
+  --bg-pattern-size: auto, auto;
+  --bg-pattern-position: left top, left top;
+  --bg-pattern-repeat: no-repeat, repeat;
   --bg-panel: #060c08;
   --bd-panel: var(--t40-frame);
   --bd-divider: var(--t40-keyline);
@@ -1506,11 +1528,12 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 
 .modal,
 .char-picker {
-  --border-image: url("../i/others/40k/dialog.webp");
-  --border-slice-size: 38 54 45 54;
+  --bg-selection-control: transparent;
   border-style: solid;
   border-color: transparent;
-  border-image: var(--border-image) var(--border-slice-size) fill / auto;
+  border-image: url("../i/others/40k/dialog.webp") 25 fill / 50px;
+  padding: 22px 14px 14px;
+  image-rendering: pixelated;
 }
 
 .modal {
@@ -1518,7 +1541,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   width: 100%;
   max-width: 32rem;
   padding: 2rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
   display: flex;
   flex-direction: column;
   gap: 1rem;
