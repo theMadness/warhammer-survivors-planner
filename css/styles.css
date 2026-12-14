@@ -84,7 +84,8 @@
 h1,
 h2,
 h3,
-button {
+button,
+.input {
   font-family: var(--font-fancy), serif;
   font-weight: normal;
   -webkit-font-smoothing: none;
@@ -170,7 +171,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 /* --------------------------------------------------------------------------
-   Pixel-art framed buttons (.btn, .seg-btn)
+   Pixel-art framed controls (.btn, .seg-btn, .select, .input)
    * The frame is a tiny 9-slice lossless WebP with real alpha. Gaps and cut
      corners are alpha 0 (the page shows through). The interior is alpha 0 so
      the fill gradient shows through.
@@ -184,7 +185,13 @@ button:where(:not(.btn, .seg-btn, .tile)) {
      specificity, and source order decides. Each state block is followed by its
      .btn-danger (warning) counterpart: base, hover, focus, active.
    -------------------------------------------------------------------------- */
-:is(.btn, .seg-btn, .select, .framed-input) {
+:is(
+  .btn,
+  .seg-btn,
+  .select,
+  .framed-input,
+  .input:not(.framed-input .input)
+) {
   --u: 1px;
   --btn-rows: 31;
   --btn-pad-x: 12;
@@ -217,7 +224,14 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   outline: none;
 }
 
-:where([data-universe="aos"]) :is(.btn, .seg-btn, .select, .framed-input) {
+:where([data-universe="aos"])
+  :is(
+    .btn,
+    .seg-btn,
+    .select,
+    .framed-input,
+    .input:not(.framed-input .input)
+  ) {
   --frame: url("../i/others/aos/control-default.webp");
   --slice-t: 6;
   --slice-b: 6;
@@ -251,7 +265,13 @@ button:where(:not(.btn, .seg-btn, .tile)) {
   --fg: var(--color-white);
 }
 
-:is(.btn, .seg-btn, .select, .framed-input):hover {
+:is(
+  .btn,
+  .seg-btn,
+  .select,
+  .framed-input,
+  .input:not(.framed-input .input)
+):hover {
   --frame: url("../i/others/40k/control-hover.webp");
   --slice-t: 5;
   --slice-b: 5;
@@ -262,7 +282,13 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 }
 
 :where([data-universe="aos"])
-  :is(.btn, .seg-btn, .select, .framed-input):hover {
+  :is(
+    .btn,
+    .seg-btn,
+    .select,
+    .framed-input,
+    .input:not(.framed-input .input)
+  ):hover {
   --frame: url("../i/others/aos/control-hover.webp");
   --slice-t: 4;
   --slice-b: 4;
@@ -294,6 +320,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 
 :is(.btn, .seg-btn):is(:focus-visible, [aria-pressed="true"]),
 .select:focus,
+.input:focus:not(.framed-input .input),
 .framed-input:has(.input:focus) {
   --frame: url("../i/others/40k/control-focus.webp");
   --slice-t: 9;
@@ -307,6 +334,7 @@ button:where(:not(.btn, .seg-btn, .tile)) {
 :where([data-universe="aos"])
   :is(.btn, .seg-btn):is(:focus-visible, [aria-pressed="true"]),
 :where([data-universe="aos"]) .select:focus,
+:where([data-universe="aos"]) .input:focus:not(.framed-input .input),
 :where([data-universe="aos"]) .framed-input:has(.input:focus) {
   --frame: url("../i/others/aos/control-focus.webp");
   --slice-t: 8;
@@ -783,14 +811,11 @@ button:disabled:not(.tile) {
 
 .input {
   width: 100%;
-  background: var(--bg-subpanel);
-  border: 1px solid var(--bd-panel);
-  border-radius: var(--radius-md);
-  padding: 0.5rem 0.75rem;
+  font-family: var(--font-fancy), serif;
+  letter-spacing: 0.05em;
   font-size: 1rem;
-  color: var(--zinc-100);
+  color: var(--fg);
   outline: none;
-  transition: border-color 0.15s;
 }
 
 /* --------------------------------------------------------------------------
@@ -865,10 +890,6 @@ button:disabled:not(.tile) {
 
 .input::placeholder {
   color: var(--zinc-500);
-}
-
-.input:focus {
-  border-color: var(--accent-bd);
 }
 
 /* --------------------------------------------------------------------------
@@ -1416,14 +1437,12 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   background: var(--t40-scan);
 }
 
-/* Shared row frame: character list rows, synergy cards, callouts,
-   tab strips and the plain filter input. Tones and states only swap --c-bd /
-   --c-bg (or the background stack); thinner controls set --t40-bw. Separate
-   selectors so the input's :not() and the card's [data-state] don't raise
-   the others' specificity. */
+/* Shared row frame: character list rows, synergy cards, callouts and tab
+   strips. Tones and states only swap --c-bd / --c-bg (or the background stack);
+   thinner controls set --t40-bw. Separate selectors so the card's [data-state]
+   doesn't raise the other selectors' specificity. */
 [data-universe="40k"] :is(.dd-item, .empty, .segmented),
-[data-universe="40k"] .matrix-card[data-state],
-[data-universe="40k"] .input:not(.framed-input .input) {
+[data-universe="40k"] .matrix-card[data-state] {
   border: var(--t40-bw, 3px) solid var(--c-bd, var(--t40-frame));
   border-radius: 0;
   box-shadow: inset 0 0 0 2px var(--t40-gap);

@@ -73,6 +73,19 @@
   transform: scaleX(-1);
 }
 
+.character-option:has(.character-art-stack-portrait)
+  .character-art-stack-portrait
+  .character-art-portrait:first-child {
+  bottom: 25%;
+}
+
+.character-option:has(.character-art-stack-portrait)
+  .character-art-stack-portrait
+  .character-art-portrait
+  + .character-art-portrait {
+  bottom: 33%;
+}
+
 .character-art-stack-sprite {
   width: 4.25rem;
   height: 4.25rem;
@@ -291,6 +304,16 @@
   align-items: center;
   justify-content: center;
   gap: 0.125rem;
+}
+
+.character-option-weapon {
+  display: flex;
+  width: var(--character-option-weapon-size, 2.25rem);
+  height: var(--character-option-weapon-size, 2.25rem);
+  align-items: center;
+  justify-content: center;
+  background: url("../../../i/tile/weapon-shadow.webp") center / 100% 100%
+    no-repeat;
 }
 
 .character-option-weapons .sprite-icon {

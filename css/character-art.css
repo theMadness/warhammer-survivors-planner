@@ -19,6 +19,7 @@
   background-repeat: no-repeat;
   background-size: min(96px, 100%) auto;
   image-rendering: pixelated;
+  filter: drop-shadow(0px 0px 2px currentcolor);
 }
 
 /* === 2. CHARACTER ART ASSETS === */
