@@ -1,6 +1,7 @@
 @layer base, artwork, components, theme;
 
 @import "./styles.css" layer(base);
+@import "./inputs.css" layer(base);
 @import "./item-art.css" layer(artwork);
 @import "./character-art.css" layer(artwork);
 @import "./features/mission-selection/mission-art.css" layer(artwork);

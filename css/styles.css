@@ -75,17 +75,13 @@
   --accent-soft: color-mix(in srgb, var(--emerald-900) 90%, transparent);
   --accent-soft-fg: #a7f3d0;
   --accent-bd: color-mix(in srgb, #10b981 80%, transparent);
-  --dd-hover-bg: #122018;
-  --dd-hover-fg: #d1fae5;
   --dialog-offset-inline: -8px;
   --dialog-offset-block: -6px;
 }
 
 h1,
 h2,
-h3,
-button,
-.input {
+h3 {
   font-family: var(--font-fancy), serif;
   font-weight: normal;
   -webkit-font-smoothing: none;
@@ -123,325 +119,6 @@ button,
   --accent-soft: color-mix(in srgb, #451a03 90%, transparent);
   --accent-soft-fg: #fde68a;
   --accent-bd: color-mix(in srgb, var(--amber-400) 80%, transparent);
-  --dd-hover-bg: #141c30;
-  --dd-hover-fg: #fef3c7;
-}
-
-button {
-  --font-size: 1rem;
-  border: none;
-  padding: 0;
-  font-size: var(--font-size);
-  letter-spacing: 0.05em;
-  color: var(--color-white);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-/* Plain buttons (cards, dropdown items, ...) keep the flat colour skin. */
-button:where(:not(.btn, .seg-btn, .tile)) {
-  background-clip: padding-box !important;
-  background-color: #001307;
-
-  &:hover {
-    background-color: var(--accent-1);
-    color: var(--color-black);
-  }
-
-  &:active {
-    background-color: var(--color-black);
-    color: var(--color-white);
-  }
-
-  &[aria-pressed="true"] {
-    background-color: #003515;
-    color: var(--color-white);
-  }
-}
-
-[data-universe="aos"] button:where(:not(.btn, .seg-btn, .tile)) {
-  background-color: #0d1628;
-
-  &:hover {
-    background-color: #9d6f1f;
-    color: var(--color-white);
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Pixel-art framed controls (.btn, .seg-btn, .select, .input)
-   * The frame is a tiny 9-slice lossless WebP with real alpha. Gaps and cut
-     corners are alpha 0 (the page shows through). The interior is alpha 0 so
-     the fill gradient shows through.
-   * The fill gradient is painted on the border box but sized to the inner
-     rectangle (--inset native px from each edge), so it never leaks into the
-     transparent gaps of the outer frame.
-   * All sizes are native art pixels times --u. Keep --u a whole px value.
-   * The layout border is constant (3u). The visible frame comes from
-     border-image-width, so switching state never shifts layout.
-   * Universe selectors use :where() so 40K and AoS rules have equal
-     specificity, and source order decides. Each state block is followed by its
-     .btn-danger (warning) counterpart: base, hover, focus, active.
-   -------------------------------------------------------------------------- */
-:is(
-  .btn,
-  .seg-btn,
-  .select,
-  .framed-input,
-  .input:not(.framed-input .input)
-) {
-  --u: 1px;
-  --btn-rows: 31;
-  --btn-pad-x: 12;
-  --frame: url("../i/others/40k/control-default.webp");
-  --slice-t: 5;
-  --slice-b: 5;
-  --slice-x: 5;
-  --inset: 3;
-  --fill: linear-gradient(#001307, #001307);
-  --fg: var(--color-white);
-
-  box-sizing: border-box;
-  justify-content: center;
-  height: calc(var(--btn-rows) * var(--u));
-  padding: 0 calc(var(--btn-pad-x) * var(--u));
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--fg);
-  border-width: calc(3 * var(--u));
-  border-style: solid;
-  border-color: transparent;
-  border-radius: 0;
-  border-image-source: var(--frame);
-  border-image-slice: var(--slice-t) var(--slice-x) var(--slice-b);
-  border-image-width: calc(var(--slice-t) * var(--u))
-    calc(var(--slice-x) * var(--u)) calc(var(--slice-b) * var(--u));
-  border-image-repeat: stretch;
-  background: var(--fill) center / calc(100% - 2 * var(--inset) * var(--u))
-    calc(100% - 2 * var(--inset) * var(--u)) no-repeat border-box;
-  outline: none;
-}
-
-:where([data-universe="aos"])
-  :is(
-    .btn,
-    .seg-btn,
-    .select,
-    .framed-input,
-    .input:not(.framed-input .input)
-  ) {
-  --frame: url("../i/others/aos/control-default.webp");
-  --slice-t: 6;
-  --slice-b: 6;
-  --slice-x: 6;
-  --inset: 3;
-  --fill: linear-gradient(#291c0e, #291c0e);
-  --fg: var(--color-white);
-}
-
-:where([data-universe="aos"]) :is(.btn, .seg-btn) {
-  --fill: linear-gradient(#0d1628, #0d1628);
-}
-
-.btn-danger {
-  --frame: url("../i/others/40k/control-danger.webp");
-  --slice-t: 5;
-  --slice-b: 5;
-  --slice-x: 5;
-  --inset: 3;
-  --fill: linear-gradient(#270303, #270303);
-  --fg: var(--color-white);
-}
-
-:where([data-universe="aos"]) .btn-danger {
-  --frame: url("../i/others/aos/control-danger.webp");
-  --slice-t: 5;
-  --slice-b: 5;
-  --slice-x: 5;
-  --inset: 3;
-  --fill: linear-gradient(#0f0200, #0f0200);
-  --fg: var(--color-white);
-}
-
-:is(
-  .btn,
-  .seg-btn,
-  .select,
-  .framed-input,
-  .input:not(.framed-input .input)
-):hover {
-  --frame: url("../i/others/40k/control-hover.webp");
-  --slice-t: 5;
-  --slice-b: 5;
-  --slice-x: 5;
-  --inset: 3;
-  --fill: linear-gradient(#00ff60, #00ff60);
-  --fg: var(--color-black);
-}
-
-:where([data-universe="aos"])
-  :is(
-    .btn,
-    .seg-btn,
-    .select,
-    .framed-input,
-    .input:not(.framed-input .input)
-  ):hover {
-  --frame: url("../i/others/aos/control-hover.webp");
-  --slice-t: 4;
-  --slice-b: 4;
-  --slice-x: 4;
-  --inset: 3;
-  --fill: linear-gradient(#9d6f1f, #9d6f1f);
-  --fg: var(--color-white);
-}
-
-.btn-danger:hover {
-  --frame: url("../i/others/shared/control-danger-hover.webp");
-  --slice-t: 4;
-  --slice-b: 4;
-  --slice-x: 4;
-  --inset: 3;
-  --fill: linear-gradient(#c30000, #c30000);
-  --fg: var(--color-black);
-}
-
-:where([data-universe="aos"]) .btn-danger:hover {
-  --frame: url("../i/others/shared/control-danger-hover.webp");
-  --slice-t: 4;
-  --slice-b: 4;
-  --slice-x: 4;
-  --inset: 3;
-  --fill: linear-gradient(#c30000, #c30000);
-  --fg: var(--color-black);
-}
-
-:is(.btn, .seg-btn):is(:focus-visible, [aria-pressed="true"]),
-.select:focus,
-.input:focus:not(.framed-input .input),
-.framed-input:has(.input:focus) {
-  --frame: url("../i/others/40k/control-focus.webp");
-  --slice-t: 9;
-  --slice-b: 9;
-  --slice-x: 9;
-  --inset: 5;
-  --fill: linear-gradient(#003515, #003515);
-  --fg: var(--color-white);
-}
-
-:where([data-universe="aos"])
-  :is(.btn, .seg-btn):is(:focus-visible, [aria-pressed="true"]),
-:where([data-universe="aos"]) .select:focus,
-:where([data-universe="aos"]) .input:focus:not(.framed-input .input),
-:where([data-universe="aos"]) .framed-input:has(.input:focus) {
-  --frame: url("../i/others/aos/control-focus.webp");
-  --slice-t: 8;
-  --slice-b: 13;
-  --slice-x: 8;
-  --inset: 5;
-  --fill: linear-gradient(
-    to top,
-    #291c0e 0 calc(1 * var(--u)),
-    #bf6e1a calc(1 * var(--u)) calc(2 * var(--u)),
-    #8f581f calc(2 * var(--u)) calc(4 * var(--u)),
-    #644423 calc(4 * var(--u)) calc(6 * var(--u)),
-    #402b16 calc(6 * var(--u)) calc(8 * var(--u)),
-    #291c0e calc(8 * var(--u))
-  );
-  --fg: var(--color-white);
-}
-
-.btn-danger:is(:focus-visible, [aria-pressed="true"]) {
-  --frame: url("../i/others/40k/control-danger-focus.webp");
-  --slice-t: 9;
-  --slice-b: 9;
-  --slice-x: 9;
-  --inset: 5;
-  --fill: linear-gradient(
-    to top,
-    #8d1400 0 calc(2 * var(--u)),
-    #721000 calc(2 * var(--u)) calc(4 * var(--u)),
-    #560c00 calc(4 * var(--u)) calc(6 * var(--u)),
-    #390800 calc(6 * var(--u)) calc(8 * var(--u)),
-    #1d0400 calc(8 * var(--u))
-  );
-  --fg: var(--color-white);
-}
-
-:where([data-universe="aos"])
-  .btn-danger:is(:focus-visible, [aria-pressed="true"]) {
-  --frame: url("../i/others/aos/control-danger-focus.webp");
-  --slice-t: 9;
-  --slice-b: 9;
-  --slice-x: 9;
-  --inset: 5;
-  --fill: linear-gradient(#320700, #320700);
-  --fg: var(--color-white);
-}
-
-:is(.btn, .seg-btn):active {
-  --frame: url("../i/others/40k/control-active.webp");
-  --slice-t: 9;
-  --slice-b: 9;
-  --slice-x: 9;
-  --inset: 5;
-  --fill: linear-gradient(var(--color-black), var(--color-black));
-  --fg: var(--color-white);
-}
-
-:where([data-universe="aos"]) :is(.btn, .seg-btn):active {
-  --frame: url("../i/others/aos/control-active.webp");
-  --slice-t: 8;
-  --slice-b: 8;
-  --slice-x: 8;
-  --inset: 6;
-  --fill: linear-gradient(
-    to top,
-    #bf6e1a 0 calc(1 * var(--u)),
-    #8f581f calc(1 * var(--u)) calc(3 * var(--u)),
-    #644423 calc(3 * var(--u)) calc(5 * var(--u)),
-    #402b16 calc(5 * var(--u)) calc(7 * var(--u)),
-    var(--color-black) calc(7 * var(--u))
-  );
-  --fg: var(--color-white);
-}
-
-.btn-danger:active {
-  --frame: url("../i/others/40k/control-danger-active.webp");
-  --slice-t: 9;
-  --slice-b: 9;
-  --slice-x: 9;
-  --inset: 5;
-  --fill: linear-gradient(
-    to top,
-    #8d1400 0 calc(2 * var(--u)),
-    #721000 calc(2 * var(--u)) calc(4 * var(--u)),
-    #560c00 calc(4 * var(--u)) calc(6 * var(--u)),
-    #390800 calc(6 * var(--u)) calc(8 * var(--u)),
-    #1d0400 calc(8 * var(--u)) calc(10 * var(--u)),
-    var(--color-black) calc(10 * var(--u))
-  );
-  --fg: var(--color-white);
-}
-
-:where([data-universe="aos"]) .btn-danger:active {
-  --frame: url("../i/others/aos/control-danger-active.webp");
-  --slice-t: 9;
-  --slice-b: 9;
-  --slice-x: 9;
-  --inset: 5;
-  --fill: linear-gradient(
-    to top,
-    #751000 0 calc(1 * var(--u)),
-    #5f0c00 calc(1 * var(--u)) calc(2 * var(--u)),
-    #520a00 calc(2 * var(--u)) calc(4 * var(--u)),
-    #3f0800 calc(4 * var(--u)) calc(6 * var(--u)),
-    #320700 calc(6 * var(--u)) calc(9 * var(--u)),
-    var(--color-black) calc(9 * var(--u))
-  );
-  --fg: var(--color-white);
 }
 
 /* ==========================================================================
@@ -464,11 +141,6 @@ body {
 ::selection {
   background: #d97706;
   color: var(--zinc-950);
-}
-
-button:disabled:not(.tile) {
-  cursor: not-allowed;
-  opacity: 0.5;
 }
 
 [hidden] {
@@ -604,23 +276,15 @@ button:disabled:not(.tile) {
 }
 
 /* ==========================================================================
-   3. HEADER, BUTTONS & SEGMENTED TABS
+   3. HEADER
    ========================================================================== */
 .header {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--bg-header);
-  border-bottom: 1px solid var(--bd-header);
-  box-shadow: 2px 2px 2px var(--bd-header-2);
-  border-top: 2px solid var(--header-top);
-  backdrop-filter: blur(6px);
 }
 
 [data-universe="40k"] .header {
-  border: none;
-  background: transparent;
-  box-shadow: none;
   overflow-x: clip;
 
   .header-inner {
@@ -662,25 +326,6 @@ button:disabled:not(.tile) {
   }
 }
 
-.segmented {
-  display: inline-flex;
-  padding: 0.25rem;
-  border-radius: var(--radius-md);
-  background: var(--bg-subpanel);
-  border: 1px solid var(--bd-panel);
-  gap: 0.125rem;
-}
-
-.seg-btn {
-  --font-size: 0.75rem;
-  --btn-rows: 27;
-  --btn-pad-x: 8;
-}
-
-.btn {
-  --font-size: 1rem;
-}
-
 .hide-mobile {
   display: none;
 }
@@ -692,7 +337,7 @@ button:disabled:not(.tile) {
 }
 
 /* ==========================================================================
-   4. PANELS, INPUTS, DROPDOWN & CALLOUTS
+   4. PANELS & CALLOUTS
    ========================================================================== */
 .panel {
   background: var(--bg-panel);
@@ -784,238 +429,6 @@ button:disabled:not(.tile) {
 
 .label-sm {
   font-size: 1rem;
-}
-
-.input-icon {
-  position: absolute;
-  left: 0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--zinc-500);
-  pointer-events: none;
-  display: flex;
-}
-
-.input-clear {
-  position: absolute;
-  right: 0.625rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--zinc-500);
-  display: flex;
-}
-
-.input-clear:hover {
-  color: var(--red-400);
-}
-
-.input {
-  width: 100%;
-  font-family: var(--font-fancy), serif;
-  letter-spacing: 0.05em;
-  font-size: 1rem;
-  color: var(--fg);
-  outline: none;
-}
-
-/* --------------------------------------------------------------------------
-   Framed select — inherits the .btn pixel-art frame via :is() shared
-   selector.  Only the select-specific overrides (appearance, padding,
-   chevron arrow) live here.
-   -------------------------------------------------------------------------- */
-.select {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  padding: 0 calc(1.25rem + var(--slice-x) * var(--u)) 0
-    calc(var(--slice-x) * var(--u));
-  font-family: var(--font-fancy), serif;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: none;
-
-  /* Custom dropdown arrow layered on the shared fill */
-  background-image:
-    var(--fill),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
-  background-position:
-    center center,
-    right calc(1.25rem + var(--slice-x) * var(--u)) center;
-  background-size:
-    calc(100% - 2 * var(--inset) * var(--u))
-      calc(100% - 2 * var(--inset) * var(--u)),
-    auto;
-  background-repeat: no-repeat;
-}
-
-.select:hover {
-  background-image:
-    var(--fill),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23000000' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
-  background-position:
-    center center,
-    right calc(1.25rem + var(--slice-x) * var(--u)) center;
-  background-size:
-    calc(100% - 2 * var(--inset) * var(--u))
-      calc(100% - 2 * var(--inset) * var(--u)),
-    auto;
-  background-repeat: no-repeat;
-}
-
-.select:focus {
-  background-image:
-    var(--fill),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
-  background-position:
-    center center,
-    right calc(1.25rem + var(--slice-x) * var(--u)) center;
-  background-size:
-    calc(100% - 2 * var(--inset) * var(--u))
-      calc(100% - 2 * var(--inset) * var(--u)),
-    auto;
-  background-repeat: no-repeat;
-}
-
-/* Native option menu — dark themed for both universes */
-.select option {
-  background-color: var(--zinc-900);
-  color: var(--zinc-100);
-  padding: 0.5rem;
-}
-
-.input.has-icon {
-  padding-left: 2rem;
-  padding-right: 1.75rem;
-}
-
-.input::placeholder {
-  color: var(--zinc-500);
-}
-
-/* --------------------------------------------------------------------------
-   Framed input wrapper — inherits the pixel-art button frame via :is()
-   shared selector.  The wrapper carries the frame; the inner input becomes
-   transparent so the frame shows through.
-   -------------------------------------------------------------------------- */
-.framed-input {
-  position: relative;
-}
-
-.framed-input .input {
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 100%;
-  color: var(--fg);
-  font-family: var(--font-fancy), serif;
-  line-height: 1;
-}
-
-.framed-input .input:focus {
-  border-color: transparent;
-}
-
-.framed-input .input-icon {
-  color: var(--fg);
-  left: calc(var(--slice-x) * var(--u) + 0.25rem);
-}
-
-.framed-input .input-clear {
-  color: var(--fg);
-  right: calc(var(--slice-x) * var(--u) + 0.25rem);
-}
-
-.dropdown {
-  position: absolute;
-  z-index: 40;
-  margin-top: 0.25rem;
-  width: 100%;
-  max-height: 18rem;
-  overflow-y: auto;
-  background: var(--bg-subpanel);
-  border: 1px solid var(--bd-panel);
-  border-radius: var(--radius-md);
-  box-shadow: 0 20px 35px rgba(0, 0, 0, 0.85);
-}
-
-.dd-item {
-  width: 100%;
-  text-align: left;
-  padding: 0.625rem 0.75rem;
-  border-bottom: 1px solid var(--zinc-900);
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  color: var(--zinc-300);
-  font-size: 1rem;
-}
-
-.dd-item:last-child {
-  border-bottom: 0;
-}
-
-.dd-item[data-active="true"] {
-  background: var(--dd-hover-bg);
-  color: var(--dd-hover-fg);
-}
-
-.dd-item[data-selected="true"] {
-  background: var(--accent-soft);
-  color: var(--accent-soft-fg);
-}
-
-/* AoS: each survivor is a separate pixel-framed row (9-slice WebP, 10x10 art,
-   4px slices: dark rim, bronze highlight, bronze band, keyline, corner rivets).
-   Three frames: rest (dim), active/hover (warmer), selected (bright gold). */
-[data-universe="aos"] .dropdown {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 0;
-  background: #070a13;
-  border: 1px solid var(--color-black);
-  border-radius: 0;
-}
-
-[data-universe="aos"] .dd-item {
-  --u: 2px;
-  --frame: url("../i/others/aos/dropdown-item.webp");
-  --fill: #0c1222;
-  --sub-fg: #9c8f76;
-
-  flex-shrink: 0;
-  gap: 0.125rem;
-  padding: 0.25rem 0.5rem;
-  border-width: calc(4 * var(--u));
-  border-style: solid;
-  border-color: transparent;
-  border-radius: 0;
-  border-image: var(--frame) 4 / calc(4 * var(--u)) stretch;
-  background-color: var(--fill);
-  color: var(--sub-fg);
-}
-
-[data-universe="aos"] .dd-item:is(:hover, [data-active="true"]) {
-  --frame: url("../i/others/aos/dropdown-item-hover.webp");
-  --fill: #121a30;
-  --sub-fg: #c9b994;
-  background-color: var(--fill);
-  color: var(--sub-fg);
-}
-
-[data-universe="aos"] .dd-item[data-selected="true"] {
-  /* 14x14 art, 6px slices: the gold frame plus three cyan inner shades.
-       The image is wider than the 4u border, so it paints into the padding;
-       the padding grows by 2u to keep text clear of the inner shades. */
-  --frame: url("../i/others/aos/dropdown-item-selected.webp");
-  border-image: var(--frame) 6 / calc(6 * var(--u)) stretch;
-  padding: calc(0.25rem + 2 * var(--u)) calc(0.5rem + 2 * var(--u));
-  --fill: #0f1830;
-  --sub-fg: #e6d3a8;
-  background-color: var(--fill);
-  color: var(--sub-fg);
 }
 
 .divider-top {
@@ -1437,18 +850,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   background: var(--t40-scan);
 }
 
-/* Shared row frame: character list rows, synergy cards, callouts and tab
-   strips. Tones and states only swap --c-bd / --c-bg (or the background stack);
-   thinner controls set --t40-bw. Separate selectors so the card's [data-state]
-   doesn't raise the other selectors' specificity. */
-[data-universe="40k"] :is(.dd-item, .empty, .segmented),
-[data-universe="40k"] .matrix-card[data-state] {
-  border: var(--t40-bw, 3px) solid var(--c-bd, var(--t40-frame));
-  border-radius: 0;
-  box-shadow: inset 0 0 0 2px var(--t40-gap);
-  background: var(--t40-scan), var(--c-bg, var(--t40-fill));
-}
-
 /* Complete pairs: thin olive-gold frame, olive fill, corner notches. */
 [data-universe="40k"] .matrix-card[data-state] {
   --t40-bw: 2px;
@@ -1460,70 +861,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 
 [data-universe="40k"] .evo-op {
   color: var(--color-white);
-}
-
-/* Character selector list */
-[data-universe="40k"] .dropdown {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding: 0.375rem;
-  background: var(--t40-scan), #030604;
-  border: 3px solid var(--t40-frame);
-  border-radius: 0;
-  box-shadow:
-    inset 0 0 0 2px var(--t40-gap),
-    0 20px 35px rgba(0, 0, 0, 0.85);
-  scrollbar-width: thin;
-  scrollbar-color: var(--t40-frame-hi) #061009;
-}
-
-[data-universe="40k"] .dd-item {
-  flex-shrink: 0;
-  padding: 0.5rem 0.75rem;
-
-  > div {
-    font-family: var(--font-fancy), serif;
-    font-size: 1.125rem;
-    letter-spacing: 0.03em;
-    color: var(--t40-title);
-  }
-}
-
-[data-universe="40k"] .dd-item:is(:hover, [data-active="true"]) {
-  --c-bd: var(--t40-frame-hi);
-  background: var(--t40-corners), var(--t40-scan), var(--t40-fill-hi);
-
-  > div {
-    color: var(--t40-title-hi);
-  }
-}
-
-[data-universe="40k"] .dd-item[data-selected="true"] {
-  --c-bd: var(--t40-frame-sel);
-  background: var(--t40-scan), var(--t40-fill-sel);
-  box-shadow:
-    inset 0 0 0 2px var(--t40-gap),
-    0 0 8px color-mix(in srgb, var(--t40-frame-sel) 35%, transparent);
-
-  > div {
-    color: var(--t40-title-hi);
-  }
-}
-
-/* Chosen character: extra inner outline, taken from the in-game item card.
-   A straight lime line over a deep-green line, inset by the 2px gap ring. */
-[data-universe="40k"] .dd-item {
-  position: relative;
-}
-
-[data-universe="40k"] .dd-item[data-selected="true"]::before {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  pointer-events: none;
-  border: 2px solid #6abd30;
-  box-shadow: inset 0 0 0 2px #17724c;
 }
 
 [data-universe="40k"] .divider-top {
@@ -1583,18 +920,9 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   font-size: 11px;
 }
 
-.dd-empty-msg {
-  padding: 0.625rem 0.75rem;
-  font-style: italic;
-}
-
 .meta-tight {
   margin: 0;
   line-height: 1.35;
-}
-
-.dd-item > div {
-  text-align: center;
 }
 
 .char-callout {
@@ -1632,10 +960,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 .matrix-ready-count {
   font-size: 11px;
   color: var(--emerald-400);
-}
-
-.modal-close-btn {
-  color: var(--zinc-400);
 }
 
 .sr-only {
