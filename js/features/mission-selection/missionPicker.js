@@ -95,19 +95,21 @@ const initializeMissionPicker = () => {
     );
   };
 
-  const syncTrigger = () => {
-    const selectedStage = getSelectedStage();
-    const mission = selectedStage ? stageSelect.value : getDefaultMission();
+  const renderTrigger = (stage, key) => {
+    const mission = stage ? key : getDefaultMission();
 
     stageArt.className = `stage-art mission-${mission}`;
-    triggerName.textContent = selectedStage?.name || "Select Stage";
+    triggerName.textContent = stage?.name || "Select Stage";
     trigger.setAttribute(
       "aria-label",
-      selectedStage
-        ? `${selectedStage.name}. Open stage selection.`
+      stage
+        ? `${stage.name}. Open stage selection.`
         : "Select Stage. Open stage selection.",
     );
+  };
 
+  const syncTrigger = () => {
+    renderTrigger(getSelectedStage(), stageSelect.value);
     if (open) renderOptions();
   };
 
@@ -158,7 +160,10 @@ const initializeMissionPicker = () => {
   const previewOption = (event) => {
     const option = event.target.closest(".stage-option");
     if (!option) return;
-    renderStageCallout(option?.dataset.key ? STAGES[option.dataset.key] : null);
+    const key = option.dataset.key;
+    const stage = key ? STAGES[key] : null;
+    renderTrigger(stage, key);
+    renderStageCallout(stage);
   };
 
   options.addEventListener("focusin", previewOption);

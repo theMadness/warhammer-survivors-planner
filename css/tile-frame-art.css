@@ -15,7 +15,7 @@
 .stage-option,
 .character-trigger,
 .stage-trigger::before {
-  background: transparent;
+  background-color: transparent;
   border-image-source: var(--select-frame);
   border-image-slice: 17 fill;
   border-image-width: auto;

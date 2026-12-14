@@ -1,4 +1,4 @@
-import { PASSIVES, Utils, WEAPONS } from "../../core.js";
+import { PASSIVES, STAGES, Utils, WEAPONS } from "../../core.js";
 
 const renderSprite = (id) => {
   const assetType = WEAPONS[id] ? "weapons" : PASSIVES[id] ? "passives" : null;
@@ -20,6 +20,7 @@ export const renderStageCallout = (stage) => {
   if (!callout) return;
 
   const stageItems = stage ? stage.weapons.concat(stage.passives) : [];
+  const singleRowPickups = stage === STAGES.dwt || stage === STAGES.gnw;
   const details = stage?.details;
   const modifiers = details
     ? [
@@ -53,7 +54,7 @@ export const renderStageCallout = (stage) => {
             : "")
         : "") +
       (stageItems.length
-        ? `<p class="meta meta-tight">Free ground pickups</p><div class="row-wrap stage-pickups">${stageItems.map(renderSprite).join("")}</div>`
+        ? `<p class="meta meta-tight">Free ground pickups</p><div class="row-wrap stage-pickups${singleRowPickups ? " stage-pickups--single-row" : ""}">${stageItems.map(renderSprite).join("")}</div>`
         : `<p class="meta meta-tight">No free ground pickups.</p>`) +
       (stage.note
         ? `<p class="meta meta-tight">${Utils.esc(stage.note)}</p>`
