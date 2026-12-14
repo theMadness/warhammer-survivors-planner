@@ -69,15 +69,30 @@
 }
 
 .modal.stage-picker-dialog {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: var(--stage-picker-left, 0px);
-  width: min(565px, calc(100vw - var(--stage-picker-left, 0px)));
+  width: min(
+    565px,
+    calc(
+      100vw - var(--picker-dialog-left, 0px) - var(--dialog-offset-inline, -8px)
+    )
+  );
   max-width: min(94vw, 565px);
-  max-height: none;
   overflow: hidden;
-  transform: none;
+}
+
+@media (max-width: 1023.98px) {
+  #stage-picker-modal {
+    position: absolute;
+    padding: 0;
+  }
+
+  .modal.stage-picker-dialog {
+    position: absolute;
+    right: 0;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 .stage-picker-options {
@@ -89,6 +104,13 @@
   max-height: none;
   overflow-y: auto;
   padding: 0.125rem;
+}
+
+@media (max-width: 1023.98px) {
+  .stage-picker-options {
+    flex-grow: 0;
+    overflow: visible;
+  }
 }
 
 .stage-option {

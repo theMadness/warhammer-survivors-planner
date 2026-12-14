@@ -64,6 +64,40 @@ const CHARACTER_ART_PAIRS = {
 
 const esc = Utils.esc;
 
+export const computeCharacterGridLayout = ({
+  width,
+  height,
+  count,
+  gap = 8,
+  minSize = 72,
+  maxSize = 140,
+}) => {
+  const optionCount = Math.max(1, Math.floor(count));
+  const maxColumns = Math.min(
+    optionCount,
+    Math.max(1, Math.floor((Math.max(0, width) + gap) / (minSize + gap))),
+  );
+  let bestSize = 0;
+  let bestColumns = 1;
+
+  for (let columns = 1; columns <= maxColumns; columns += 1) {
+    const rows = Math.ceil(optionCount / columns);
+    const tileWidth = (width - gap * (columns - 1)) / columns;
+    const tileHeight = (height - gap * (rows - 1)) / rows;
+    const size = Math.max(0, Math.min(maxSize, tileWidth, tileHeight));
+
+    if (size > bestSize || (size === bestSize && columns > bestColumns)) {
+      bestSize = size;
+      bestColumns = columns;
+    }
+  }
+
+  return {
+    columns: bestColumns,
+    size: Math.max(minSize, Math.floor(bestSize)),
+  };
+};
+
 const getCharacterArtKeys = (charKey) =>
   CHARACTER_ART_PAIRS[charKey] ||
   (CHARACTER_ART_CLASSES[charKey] ? [charKey] : []);

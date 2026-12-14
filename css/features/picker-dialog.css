@@ -1,0 +1,17 @@
+.picker-dialog {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: calc(
+    var(--picker-dialog-left, 0px) + var(--dialog-offset-inline, -8px)
+  );
+  max-height: none;
+  transform: none;
+}
+
+@media (max-width: 1023.98px) {
+  .picker-dialog {
+    bottom: auto;
+    left: var(--picker-dialog-left, 0px);
+  }
+}

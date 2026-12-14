@@ -29,7 +29,7 @@ const ensurePickerMarkup = (app, stageSelect) => {
   modal.className = "modal-backdrop";
   modal.hidden = true;
   modal.innerHTML =
-    '<section class="modal stage-picker-dialog" role="dialog" aria-modal="true" aria-label="Stage selection">' +
+    '<section class="modal picker-dialog stage-picker-dialog" role="dialog" aria-modal="true" aria-label="Stage selection">' +
     '<div id="stage-picker-options" class="stage-picker-options" role="group" aria-label="Available stages"></div>' +
     "</section>";
   app.append(modal);
@@ -138,7 +138,7 @@ const initializeMissionPicker = () => {
     isOpen: () => open,
     onOpen: openPicker,
     onClose: closePicker,
-    positionProperty: "--stage-picker-left",
+    positionInDocument: true,
   });
 
   modal.addEventListener("click", (event) => {

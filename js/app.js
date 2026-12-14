@@ -21,6 +21,7 @@ import computeBuildAnalysis, {
   WEAPONS,
 } from "./core.js";
 import {
+  computeCharacterGridLayout,
   renderCharacterPicker,
   renderCharacterSummary,
 } from "./features/character-selection/characterPicker.js";
@@ -322,6 +323,30 @@ const renderSlotBar = (count, max, extras) => {
   );
 };
 
+const sizeCharacterPickerOptions = () => {
+  const options = appEl.querySelector(".char-picker-options");
+  if (!options) return;
+
+  const styles = window.getComputedStyle(options);
+  const padding = (side) => Number.parseFloat(styles[`padding${side}`]) || 0;
+  const width = options.clientWidth - padding("Left") - padding("Right");
+  const height = options.clientHeight - padding("Top") - padding("Bottom");
+  const gap = Number.parseFloat(styles.columnGap) || 0;
+  const { columns, size } = computeCharacterGridLayout({
+    width,
+    height,
+    count: options.querySelectorAll(".character-option").length,
+    gap,
+  });
+
+  options.style.setProperty("--char-picker-columns", String(columns));
+  options.style.setProperty("--character-option-size", `${size}px`);
+  options.style.setProperty(
+    "--character-option-weapon-size",
+    `${Math.max(16, Math.round(size * 0.26))}px`,
+  );
+};
+
 /** Render the current build, derived models, and controls into the application root. @returns {void} */
 const render = () => {
   computeDerived();
@@ -390,6 +415,7 @@ const render = () => {
       !!state.charPreview,
     );
     ddEl.innerHTML = picker.markup;
+    sizeCharacterPickerOptions();
   }
 
   const stageSelect = document.getElementById("stage-select");
@@ -1010,6 +1036,7 @@ const characterPickerController = createPickerController({
     state.charOpen = true;
     render();
     characterPickerController.position();
+    sizeCharacterPickerOptions();
     document
       .querySelector(".character-option[data-active='true']")
       ?.focus({ preventScroll: true });
@@ -1021,6 +1048,10 @@ const characterPickerController = createPickerController({
     if (restoreFocus)
       document.getElementById("char-trigger")?.focus({ preventScroll: true });
   },
+});
+
+window.addEventListener("resize", () => {
+  if (state.charOpen) sizeCharacterPickerOptions();
 });
 
 window.addEventListener("hashchange", () => {
