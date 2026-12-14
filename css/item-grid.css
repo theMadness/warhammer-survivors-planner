@@ -1,0 +1,204 @@
+:root {
+  --grid-cols: 9;
+  --max-cell-size: 50px;
+}
+
+/* ==========================================================================
+   6. BIT BOX GRID, UNIFIED TILE & SINGLE-ATLAS SPRITE
+   ========================================================================== */
+
+.grid {
+  --grid-gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  gap: var(--grid-gap);
+  max-width: calc(
+    ((var(--grid-cols) - 1) * var(--grid-gap)) +
+      (var(--grid-cols) * var(--max-cell-size))
+  );
+}
+
+@media (min-width: 640px) {
+  .grid {
+    --grid-gap: 0.625rem;
+  }
+}
+
+.sprite-icon {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  background-image: var(--sprite-image, none);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+}
+
+.tile {
+  --bg-image: url("../i/tile/40k/outline.webp");
+  --bg-zoom: 96%;
+  --content-opacity: 1;
+  --tile-overlay-content: none;
+  --tile-overlay-z: 15;
+  --tile-overlay-border: 0;
+  --tile-overlay-background: none;
+  aspect-ratio: 1 / 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  background: var(--bg-image) center / var(--bg-zoom) var(--bg-zoom) no-repeat;
+
+  .tile-sprite {
+    opacity: var(--content-opacity, 1);
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sprite-icon {
+    width: 60%;
+    height: 60%;
+    image-rendering: pixelated;
+  }
+}
+
+.tile {
+  &:is(div) {
+    --bg-image: url("../i/tile/40k/muted.webp");
+    --content-opacity: 0.4;
+  }
+
+  &:is(button):hover {
+    --bg-image: url("../i/tile/40k/hover2.webp");
+    opacity: 1;
+  }
+
+  &:is([data-selected="manual"]) {
+    --bg-image: url("../i/tile/40k/selected-live.webp");
+  }
+
+  &:is(
+    [data-selected="char"],
+    [data-selected="stage"],
+    [data-selected="upgrade"]
+  ) {
+    --bg-image: url("../i/tile/40k/autoglow-live.webp");
+    --bg-zoom: 100%;
+    --content-opacity: 1;
+  }
+
+  &:is([data-hinted="true"], .tile-synergy-highlight):not(
+      [data-is-sealed="true"]
+    ) {
+    --tile-overlay-background: url("../i/tile/40k/reticulate.webp") center /
+      100% 100% no-repeat;
+    --tile-overlay-content: "";
+  }
+
+  &:not([data-selected="no"])[data-upgrade-type="evolution"] {
+    --tile-overlay-background: url("../i/tile/evoringani-40k.webp") center /
+      100% 100% no-repeat;
+    --tile-overlay-content: "";
+  }
+
+  &:not([data-selected="no"])[data-upgrade-type="gift"] {
+    --tile-overlay-background: url("../i/tile/giftringani.gif") center / 100%
+      100% no-repeat;
+    --tile-overlay-content: "";
+    image-rendering: pixelated;
+  }
+
+  &[data-surpassed="true"] {
+    --bg-image: url("../i/tile/40k/selected.webp");
+    opacity: 0.5;
+  }
+
+  &:is(
+      [data-selected="char"],
+      [data-selected="stage"],
+      [data-selected="upgrade"]
+    )[data-surpassed="true"] {
+    --bg-image: url("../i/tile/40k/autoglow.webp") !important;
+    --bg-zoom: 100%;
+  }
+
+  &[data-is-sealed="true"] {
+    --tile-overlay-background: url("../i/tile/waxseal.webp") center / 100% 100%
+      no-repeat;
+    --tile-overlay-content: "";
+    --tile-overlay-z: 30;
+    --bg-image: url("../i/tile/40k/red.webp");
+  }
+}
+
+:where([data-universe="aos"]) .tile {
+  &:not([data-selected="no"])[data-upgrade-type="evolution"] {
+    --tile-overlay-background: url("../i/tile/evoringani-aos.webp") center /
+      100% 100% no-repeat;
+  }
+
+  &:is(div) {
+    --bg-image: url("../i/tile/aos/muted.webp");
+  }
+
+  &:is(button):hover {
+    --bg-image: url("../i/tile/aos/hover2.webp");
+  }
+
+  &:is([data-selected="manual"]) {
+    --bg-image: url("../i/tile/aos/selected-live.webp");
+  }
+
+  &:is(
+    [data-selected="char"],
+    [data-selected="stage"],
+    [data-selected="upgrade"]
+  ) {
+    --bg-image: url("../i/tile/aos/autoglow-live.webp");
+  }
+
+  &:is([data-hinted="true"], .tile-synergy-highlight):not(
+      [data-is-sealed="true"]
+    ) {
+    --tile-overlay-background: url("../i/tile/aos/reticulate.webp") center /
+      100% 100% no-repeat;
+  }
+
+  &[data-surpassed="true"] {
+    --bg-image: url("../i/tile/aos/selected.webp");
+  }
+
+  &:is(
+      [data-selected="char"],
+      [data-selected="stage"],
+      [data-selected="upgrade"]
+    )[data-surpassed="true"] {
+    --bg-image: url("../i/tile/aos/autoglow.webp") !important;
+  }
+
+  &[data-is-sealed="true"] {
+    --bg-image: url("../i/tile/aos/red.webp");
+  }
+}
+
+.tile.tile-synergy-highlight:not([data-is-sealed="true"]),
+[data-hinted="true"] {
+  --tile-overlay-border: 1px solid var(--accent-2);
+}
+
+.tile::after {
+  content: var(--tile-overlay-content);
+  position: absolute;
+  inset: 0;
+  border: var(--tile-overlay-border);
+  pointer-events: none;
+  z-index: var(--tile-overlay-z);
+  background: var(--tile-overlay-background);
+}

@@ -37,13 +37,3 @@
   --max-cell-size: 4rem;
   margin-inline: auto;
 }
-
-.bitbox-modal .modal-close-btn {
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--bd-divider);
-  border-radius: var(--radius-md);
-  color: var(--zinc-300);
-  font-size: 1.5rem;
-  line-height: 1;
-}

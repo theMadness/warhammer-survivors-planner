@@ -617,7 +617,3 @@ button:disabled:not(.tile) {
 .dd-item > div {
   text-align: center;
 }
-
-.modal-close-btn {
-  color: var(--zinc-400);
-}

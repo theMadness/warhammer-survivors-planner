@@ -1037,9 +1037,7 @@ const characterPickerController = createPickerController({
     render();
     characterPickerController.position();
     sizeCharacterPickerOptions();
-    document
-      .querySelector(".character-option[data-active='true']")
-      ?.focus({ preventScroll: true });
+    document.getElementById("char-input")?.focus({ preventScroll: true });
   },
   onClose: ({ restoreFocus = true } = {}) => {
     state.charOpen = false;

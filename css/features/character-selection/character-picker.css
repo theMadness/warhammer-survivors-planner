@@ -15,12 +15,6 @@
   text-align: left;
 }
 
-.character-trigger:focus-visible,
-.character-option:focus-visible {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 2px;
-}
-
 .character-profile {
   display: flex;
   width: 100%;
@@ -198,13 +192,6 @@
   .character-profile-weapons {
     display: none;
   }
-}
-
-.char-picker {
-  right: 0;
-  z-index: 80;
-  width: auto;
-  overflow: hidden;
 }
 
 .char-picker-panel {

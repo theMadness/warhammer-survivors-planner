@@ -1,0 +1,76 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.modal,
+.picker-dialog {
+  --bg-selection-control: transparent;
+  border-style: solid;
+  border-color: transparent;
+  border-image: url("../i/others/40k/dialog.webp") 25 fill / 50px;
+  padding: 22px 14px 14px;
+  image-rendering: pixelated;
+}
+
+.modal {
+  --font-size: 1rem;
+  display: flex;
+  width: 100%;
+  max-width: 32rem;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2rem;
+}
+
+.character-trigger:focus-visible,
+.character-option:focus-visible,
+.stage-trigger:focus-visible,
+.stage-option:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+[data-universe="aos"] :is(.modal, .picker-dialog) {
+  --border-image: url("../i/others/aos/dialog.webp");
+  --border-slice-size: 25 20 66 20;
+}
+
+.picker-dialog {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(
+    var(--picker-dialog-left, 0px) + var(--dialog-offset-inline, -8px)
+  );
+  z-index: 80;
+  width: auto;
+  max-height: none;
+  overflow: hidden;
+  transform: none;
+}
+
+@media (max-width: 1023.98px) {
+  .picker-dialog {
+    bottom: auto;
+    left: var(--picker-dialog-left, 0px);
+  }
+}
+
+.modal-close-btn {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--bd-divider);
+  border-radius: var(--radius-md);
+  color: var(--zinc-300);
+  font-size: 1.5rem;
+  line-height: 1;
+}
