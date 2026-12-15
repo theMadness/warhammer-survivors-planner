@@ -128,6 +128,33 @@
     }
   }
 
+  :is(input[type="text"], input[type="search"]) {
+    --px: 1;
+    --base-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --base-border-image: url("../i/ui/40k/Input_Dropdown_Field_Default.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --base-background: var(--palette-accent-10);
+    --base-foreground: var(--palette-fg-100);
+    --hover-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --hover-border-image: url("../i/ui/40k/Input_Dropdown_Field_Focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --hover-background: var(--palette-accent-100);
+    --hover-foreground: var(--palette-fg-10);
+    --focused-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --focused-border-image: url("../i/ui/40k/Input_Dropdown_Field_Focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --focused-background: var(--palette-accent-100);
+    --focused-foreground: var(--palette-fg-10);
+  }
+
+  [data-universe="aos"] :is(input[type="text"], input[type="search"]) {
+    --base-border-image: url("../i/ui/aos/Input_Dropdown_Field_Default.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --hover-border-image: url("../i/ui/aos/Input_Dropdown_Field_Focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --focused-border-image: url("../i/ui/aos/Input_Dropdown_Field_Focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --base-background: var(--palette-accent-20);
+    --hover-background: var(--palette-accent-90);
+    --hover-foreground: var(--palette-fg-100);
+    --focused-background: var(--palette-accent-30);
+    --focused-foreground: var(--palette-fg-100);
+  }
+
   :is(button) {
     background: var(--base-background) padding-box;
     border: var(--base-border);
@@ -164,6 +191,36 @@
       border: var(--active-border);
       border-image: var(--active-border-image);
       color: var(--active-foreground);
+    }
+  }
+
+  :is(input[type="text"], input[type="search"]) {
+    background: var(--base-background) padding-box;
+    border: var(--base-border);
+    border-image: var(--base-border-image);
+    color: var(--base-foreground);
+    cursor: text;
+    outline: none;
+
+    font-family: var(--font-fancy), serif;
+    font-size: 1rem;
+    height: 31px;
+    padding: 0 16px;
+
+    image-rendering: pixelated;
+
+    &:hover {
+      background: var(--hover-background) padding-box;
+      border: var(--hover-border);
+      border-image: var(--hover-border-image);
+      color: var(--hover-foreground);
+    }
+
+    &:focus {
+      background: var(--focused-background) padding-box;
+      border: var(--focused-border);
+      border-image: var(--focused-border-image);
+      color: var(--focused-foreground);
     }
   }
 }
