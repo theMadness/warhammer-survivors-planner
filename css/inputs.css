@@ -1,114 +1,304 @@
-:is(button) {
-  --px: 1;
-  --base-border: calc(3px * var(--px)) solid var(--palette-accent-60);
-  --base-border-image: url("../i/input/40k/base-default.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-  --base-background: var(--palette-accent-10);
-  --base-foreground: var(--palette-fg-100);
-  --hover-border: calc(3px * var(--px)) solid var(--palette-accent-60);
-  --hover-border-image: url("../i/input/40k/base-hover.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-  --hover-background: var(--palette-accent-100);
-  --hover-foreground: var(--palette-fg-10);
-  --active-border: calc(3px * var(--px)) solid var(--palette-accent-100);
-  --active-border-image: url("../i/input/40k/base-active.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-  --active-background: var(--palette-bg-100);
-  --active-foreground: var(--palette-fg-100);
-  --focused-border: calc(3px * var(--px)) solid var(--palette-accent-100);
-  --focused-border-image: url("../i/input/40k/base-focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-  --focused-background: var(--palette-accent-100);
-  --focused-foreground: var(--palette-fg-100);
-  
-  &:is(.btn-danger) {
-    --base-border: calc(3px * var(--px)) solid var(--palette-danger-90);
-    --base-border-image: url("../i/input/40k/danger-default.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-    --base-background: var(--palette-danger-10);
+@layer components {
+  :is(button) {
+    --px: 1;
+    --base-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --base-border-image: url("../i/ui/40k/Button_Dataslate_Default.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --base-background: var(--palette-accent-10);
     --base-foreground: var(--palette-fg-100);
-    --hover-border: calc(3px * var(--px)) solid var(--palette-danger-100);
-    --hover-border-image: url("../i/input/40k/danger-hover.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-    --hover-background: var(--palette-danger-100);
+    --hover-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --hover-border-image: url("../i/ui/40k/Button_Dataslate_Focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --hover-background: var(--palette-accent-100);
     --hover-foreground: var(--palette-fg-10);
-    --active-border: calc(3px * var(--px)) solid var(--palette-danger-100);
-    --active-border-image: url("../i/input/40k/danger-active.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-    --active-background: var(--palette-danger-20);
-    --active-foreground: var(--palette-fg-100);
-    --focused-border: calc(3px * var(--px)) solid var(--palette-danger-90);
-    --focused-border-image: url("../i/input/40k/danger-focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-    --focused-background: var(--palette-danger-10);
-    --focused-foreground: var(--palette-fg-100);
-  }
-}
-
-[data-universe="aos"] :is(button) {
-  --base-border: calc(3px * var(--px)) solid var(--palette-accent-60);
-  --base-border-image: url("../i/input/aos/base-default.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-  --base-background: var(--palette-accent-20);
-  --base-foreground: var(--palette-fg-100);
-  --hover-border: calc(3px * var(--px)) solid var(--palette-accent-60);
-  --hover-border-image: url("../i/input/aos/base-hover.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-  --hover-background: var(--palette-accent-90);
-  --hover-foreground: var(--palette-fg-100);
-  --active-border: calc(3px * var(--px)) solid var(--palette-accent-90);
-  --active-border-image: url("../i/input/aos/base-active.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-  --active-background: var(--palette-bg-100);
-  --active-foreground: var(--palette-fg-100);
-  --focused-border: calc(3px * var(--px)) solid var(--palette-accent-60);
-  --focused-border-image: url("../i/input/aos/base-focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-  --focused-background: var(--palette-accent-30);
-  --focused-foreground: var(--palette-fg-100);
-
-  &:is(.btn-danger) {
-    --base-border: calc(3px * var(--px)) solid var(--palette-danger-90);
-    --base-border-image: url("../i/input/aos/danger-default.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-    --base-background: var(--palette-danger-10);
-    --base-foreground: var(--palette-fg-100);
-    --hover-border: calc(3px * var(--px)) solid var(--palette-danger-100);
-    --hover-border-image: url("../i/input/aos/danger-hover.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-    --hover-background: var(--palette-danger-100);
-    --hover-foreground: var(--palette-fg-10);
-    --active-border: calc(3px * var(--px)) solid var(--palette-danger-100);
-    --active-border-image: url("../i/input/aos/danger-active.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --active-border: calc(3px * var(--px)) solid var(--palette-accent-100);
+    --active-border-image: url("../i/ui/40k/Button_Dataslate_Pressed.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
     --active-background: var(--palette-bg-100);
     --active-foreground: var(--palette-fg-100);
-    --focused-border: calc(3px * var(--px)) solid var(--palette-danger-90);
-    --focused-border-image: url("../i/input/aos/danger-focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
-    --focused-background: var(--palette-danger-10);
+    --focused-border: calc(3px * var(--px)) solid var(--palette-accent-100);
+    --focused-border-image: url("../i/ui/40k/Button_Dataslate_Selected.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --focused-background: var(--palette-accent-100);
     --focused-foreground: var(--palette-fg-100);
+
+    &:is(.btn-danger) {
+      --base-border: calc(3px * var(--px)) solid var(--palette-danger-90);
+      --base-border-image: url("../i/ui/40k/Button_Dataslate_Destructive.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --base-background: var(--palette-danger-10);
+      --base-foreground: var(--palette-fg-100);
+      --hover-border: calc(3px * var(--px)) solid var(--palette-danger-100);
+      --hover-border-image: url("../i/ui/40k/Button_Dataslate_DestructiveFocused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --hover-background: var(--palette-danger-100);
+      --hover-foreground: var(--palette-fg-10);
+      --active-border: calc(3px * var(--px)) solid var(--palette-danger-100);
+      --active-border-image: url("../i/ui/40k/Button_Dataslate_DestructivePressed.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --active-background: var(--palette-danger-20);
+      --active-foreground: var(--palette-fg-100);
+      --focused-border: calc(3px * var(--px)) solid var(--palette-danger-90);
+      --focused-border-image: url("../i/ui/40k/Button_Dataslate_DestructiveSelected.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --focused-background: var(--palette-danger-10);
+      --focused-foreground: var(--palette-fg-100);
+    }
+
+    &[data-variant="share"] {
+      --base-border: calc(3px * var(--px)) solid var(--palette-fta-80);
+      --base-border-image: url("../i/ui/40k/Button_Default.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --base-background: var(--palette-cta-30);
+      --base-foreground: var(--palette-fg-100);
+      --hover-border: calc(3px * var(--px)) solid var(--palette-fta-100);
+      --hover-border-image: url("../i/ui/40k/Button_Focused.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --hover-background: var(--palette-cta-80);
+      --hover-foreground: var(--palette-fg-100);
+      --active-border: calc(3px * var(--px)) solid var(--palette-fta-100);
+      --active-border-image: url("../i/ui/40k/Button_FocusedPressed.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --active-background: var(--palette-cta-100);
+      --active-foreground: var(--palette-fg-100);
+      --focused-border: calc(3px * var(--px)) solid var(--palette-fta-100);
+      --focused-border-image: url("../i/ui/40k/Button_Focused.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --focused-background: var(--palette-cta-80);
+      --focused-foreground: var(--palette-fg-100);
+    }
+
+    &[data-action="reset-build"] {
+      --base-border: calc(3px * var(--px)) solid var(--palette-ftdanger-100);
+      --base-border-image: url("../i/ui/40k/Button_Destructive.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --base-background: var(--palette-ctdanger-50);
+      --base-foreground: var(--palette-fg-100);
+      --hover-border: calc(3px * var(--px)) solid var(--palette-ftdanger-100);
+      --hover-border-image: url("../i/ui/40k/Button_DestructiveFocused.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --hover-background: var(--palette-ctdanger-70);
+      --hover-foreground: var(--palette-fg-100);
+      --active-border: calc(3px * var(--px)) solid var(--palette-ftdanger-100);
+      --active-border-image: url("../i/ui/40k/Button_DestructivePressed.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --active-background: var(--palette-ctdanger-100);
+      --active-foreground: var(--palette-fg-100);
+      --focused-border: calc(3px * var(--px)) solid var(--palette-ftdanger-100);
+      --focused-border-image: url("../i/ui/40k/Button_DestructiveFocused.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --focused-background: var(--palette-ctdanger-70);
+      --focused-foreground: var(--palette-fg-100);
+    }
+  }
+
+  [data-universe="aos"] :is(button) {
+    --base-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --base-border-image: url("../i/ui/aos/Button_Dataslate_Default.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --base-background: var(--palette-accent-20);
+    --base-foreground: var(--palette-fg-100);
+    --hover-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --hover-border-image: url("../i/ui/aos/Button_Dataslate_Focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --hover-background: var(--palette-accent-90);
+    --hover-foreground: var(--palette-fg-100);
+    --active-border: calc(3px * var(--px)) solid var(--palette-accent-90);
+    --active-border-image: url("../i/ui/aos/Button_Dataslate_Pressed.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --active-background: var(--palette-bg-100);
+    --active-foreground: var(--palette-fg-100);
+    --focused-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --focused-border-image: url("../i/ui/aos/Button_Dataslate_Selected.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --focused-background: var(--palette-accent-30);
+    --focused-foreground: var(--palette-fg-100);
+
+    &:is(.btn-danger) {
+      --base-border: calc(3px * var(--px)) solid var(--palette-danger-70);
+      --base-border-image: url("../i/ui/aos/Button_Dataslate_Destructive.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --base-background: var(--palette-danger-30);
+      --base-foreground: var(--palette-fg-100);
+      --hover-border: calc(3px * var(--px)) solid var(--palette-danger-100);
+      --hover-border-image: url("../i/ui/aos/Button_Dataslate_DestructiveFocused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --hover-background: var(--palette-danger-100);
+      --hover-foreground: var(--palette-fg-10);
+      --active-border: calc(3px * var(--px)) solid var(--palette-danger-100);
+      --active-border-image: url("../i/ui/aos/Button_Dataslate_DestructivePressed.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --active-background: var(--palette-bg-100);
+      --active-foreground: var(--palette-fg-100);
+      --focused-border: calc(3px * var(--px)) solid var(--palette-danger-70);
+      --focused-border-image: url("../i/ui/aos/Button_Dataslate_DestructiveSelected.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --focused-background: var(--palette-danger-30);
+      --focused-foreground: var(--palette-fg-100);
+    }
+
+    &[data-variant="share"] {
+      --base-border-image: url("../i/ui/aos/Button_Default.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --hover-border-image: url("../i/ui/aos/Button_Focused.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --active-border-image: url("../i/ui/aos/Button_Pressed.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --focused-border-image: url("../i/ui/aos/Button_Focused.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+    }
+
+    &[data-action="reset-build"] {
+      --base-border-image: url("../i/ui/aos/Button_Destructive.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --hover-border-image: url("../i/ui/aos/Button_DestructiveFocused.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --active-border-image: url("../i/ui/aos/Button_DestructivePressed.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+      --focused-border-image: url("../i/ui/aos/Button_DestructiveFocused.webp") 15 fill / calc(15px * var(--px)) / 0 stretch;
+    }
+  }
+
+  :is(button) {
+    background: var(--base-background) padding-box;
+    border: var(--base-border);
+    border-image: var(--base-border-image);
+    color: var(--base-foreground);
+    cursor: pointer;
+
+    font-family: var(--font-fancy), serif;
+    font-size: 1rem;
+    height: 31px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+
+    image-rendering: pixelated;
+
+    &:hover {
+      background: var(--hover-background) padding-box;
+      border: var(--hover-border);
+      border-image: var(--hover-border-image);
+      color: var(--hover-foreground);
+    }
+
+    &:focus {
+      background: var(--focused-background) padding-box;
+      border: var(--focused-border);
+      border-image: var(--focused-border-image);
+      color: var(--focused-foreground);
+    }
+
+    &:active {
+      background: var(--active-background) padding-box;
+      border: var(--active-border);
+      border-image: var(--active-border-image);
+      color: var(--active-foreground);
+    }
   }
 }
 
-:is(button) {
-  background: var(--base-background) padding-box;
-  border: var(--base-border);
-  border-image: var(--base-border-image);
-  color: var(--base-foreground);
-
-  font-family: var(--font-fancy), serif;
-  font-size: 1rem;
-  height: 31px;
-  padding: 0 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-
-  image-rendering: pixelated;
-
-  &:hover {
-    background: var(--hover-background) padding-box;
-    border: var(--hover-border);
-    border-image: var(--hover-border-image);
-    color: var(--hover-foreground);
+@layer variants {
+  .segmented, .segmented button {
+    --px: 1;
+    --base-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --base-border-image: url("../i/ui/40k/Input_Dropdown_Field_Default.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --base-background: var(--palette-accent-10);
+    --base-foreground: var(--palette-fg-100);
+    --hover-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --hover-border-image: url("../i/ui/40k/Input_Dropdown_Field_Focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --hover-background: var(--palette-accent-100);
+    --hover-foreground: var(--palette-fg-10);
+    --active-border: calc(3px * var(--px)) solid var(--palette-accent-100);
+    --active-border-image: url("../i/ui/40k/Input_Dropdown_Field_Pressed.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --active-background: var(--palette-bg-100);
+    --active-foreground: var(--palette-fg-100);
+    --focused-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --focused-border-image: url("../i/ui/40k/Input_Dropdown_Field_Focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --focused-background: var(--palette-accent-100);
+    --focused-foreground: var(--palette-fg-10);
+    --selected-border: calc(3px * var(--px)) solid var(--palette-accent-100);
+    --selected-border-image: url("../i/ui/40k/Input_Dropdown_Field_Selected.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+    --selected-background: var(--palette-accent-30);
+    --selected-foreground: var(--palette-fg-100);
   }
 
-  &:focus {
-    background: var(--focused-background) padding-box;
-    border: var(--focused-border);
-    border-image: var(--focused-border-image);
-    color: var(--focused-foreground);
+  [data-universe="aos"] {
+    .segmented, .segmented button {
+      --base-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+      --base-border-image: url("../i/ui/aos/Input_Dropdown_Field_Default.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --base-background: var(--palette-accent-10);
+      --base-foreground: var(--palette-fg-100);
+      --hover-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+      --hover-border-image: url("../i/ui/aos/Input_Dropdown_Field_Focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --hover-background: var(--palette-accent-100);
+      --hover-foreground: var(--palette-fg-10);
+      --active-border: calc(3px * var(--px)) solid var(--palette-accent-100);
+      --active-border-image: url("../i/ui/aos/Input_Dropdown_Field_Pressed.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --active-background: var(--palette-bg-100);
+      --active-foreground: var(--palette-fg-100);
+      --focused-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+      --focused-border-image: url("../i/ui/aos/Input_Dropdown_Field_Focused.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --focused-background: var(--palette-accent-100);
+      --focused-foreground: var(--palette-fg-10);
+      --selected-border: calc(3px * var(--px)) solid var(--palette-accent-100);
+      --selected-border-image: url("../i/ui/aos/Input_Dropdown_Field_Selected.webp") 9 fill / calc(9px * var(--px)) / 0 repeat;
+      --selected-background: var(--palette-accent-30);
+      --selected-foreground: var(--palette-fg-100);
+    }
   }
 
-  &:active {
-    background: var(--active-background) padding-box;
-    border: var(--active-border);
-    border-image: var(--active-border-image);
-    color: var(--active-foreground);
+  .segmented {
+    background: var(--base-background) padding-box;
+    border: var(--base-border);
+    border-image: var(--base-border-image);
+    color: var(--base-foreground);
+    padding: 1px;
+    display: inline-flex;
+    gap: 3px;
+
+    button {
+      height: 25px;
+    }
+
+    button[aria-pressed="true"] {
+      background: var(--selected-background) padding-box;
+      border: var(--selected-border);
+      border-image: var(--selected-border-image);
+      color: var(--selected-foreground);
+    }
+  }
+}
+
+@layer variants {
+  .character-trigger,
+  .stage-trigger,
+  .stage-option {
+    --base-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --base-border-image: url("../i/ui/40k/Frame_Content_Default.webp") 18 fill / calc(18px * var(--px)) / 0 repeat;
+    --hover-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --hover-border-image: url("../i/ui/40k/Frame_Content_Focused.webp") 18 fill / calc(18px * var(--px)) / 0 repeat;
+    --hover-foreground: var(--palette-fg-100);
+    --active-border: calc(3px * var(--px)) solid var(--palette-accent-100);
+    --active-border-image: url("../i/ui/40k/Frame_Content_Pressed.webp") 18 fill / calc(18px * var(--px)) / 0 repeat;
+    --focused-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+    --focused-border-image: url("../i/ui/40k/Frame_Content_Focused.webp") 18 fill / calc(18px * var(--px)) / 0 repeat;
+    --selected-border: calc(3px * var(--px)) solid var(--palette-accent-100);
+    --selected-border-image: url("../i/ui/40k/Frame_Content_Focused_NoFill.webp") 18 fill / calc(18px * var(--px)) / 0 repeat;
+  }
+
+  [data-universe="aos"] {
+    .character-trigger,
+    .stage-trigger,
+    .stage-option {
+      --base-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+      --base-border-image: url("../i/ui/aos/Frame_Content_Default.webp") 18 fill / calc(18px * var(--px)) / 0 repeat;
+      --hover-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+      --hover-border-image: url("../i/ui/aos/Frame_Content_Focused.webp") 18 fill / calc(18px * var(--px)) / 0 repeat;
+      --hover-foreground: var(--palette-fg-100);
+      --active-border: calc(3px * var(--px)) solid var(--palette-accent-100);
+      --active-border-image: url("../i/ui/aos/Frame_Content_Pressed.webp") 18 fill / calc(18px * var(--px)) / 0 repeat;
+      --focused-border: calc(3px * var(--px)) solid var(--palette-accent-60);
+      --focused-border-image: url("../i/ui/aos/Frame_Content_Focused.webp") 18 fill / calc(18px * var(--px)) / 0 repeat;
+      --selected-border: calc(3px * var(--px)) solid var(--palette-accent-100);
+      --selected-border-image: url("../i/ui/aos/Frame_Content_Focused_NoFill.webp") 18 fill / calc(18px * var(--px)) / 0 repeat;
+    }
+  }
+
+  .character-trigger,
+  .stage-trigger,
+  .stage-option {
+    position: relative;
+    border: none;
+    background: transparent;
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      border: var(--base-border);
+      border-image: var(--base-border-image);
+    }
+
+    &:hover::before {
+      border: var(--hover-border);
+      border-image: var(--hover-border-image);
+    }
+
+    &:active::before {
+      border: var(--active-border);
+      border-image: var(--active-border-image);
+    }
   }
 }

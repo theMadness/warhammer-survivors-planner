@@ -112,7 +112,7 @@
 
 .character-profile-initial,
 .character-profile-empty {
-  color: var(--accent-1);
+  color: var(--palette-accent-100);
   font-family: var(--font-fancy), serif;
   font-size: 2.25rem;
 }
@@ -128,11 +128,11 @@
 }
 
 .character-profile-name {
-  color: var(--accent-1);
+  color: var(--palette-accent-100);
   font-family: var(--font-fancy), serif;
   font-size: clamp(1rem, 1.8vw, 1.5rem);
   line-height: 1.1;
-  text-shadow: 1px 1px var(--color-black);
+  text-shadow: 1px 1px var(--palette-bg-100);
 }
 
 .character-profile-passive {
@@ -140,7 +140,7 @@
   font-family: var(--font-fancy), serif;
   font-size: clamp(0.8rem, 1.15vw, 1rem);
   line-height: 1.25;
-  text-shadow: 1px 1px var(--color-black);
+  text-shadow: 1px 1px var(--palette-bg-100);
 }
 
 .character-profile-weapons {
@@ -310,7 +310,7 @@
 }
 
 .character-option-initial {
-  color: var(--accent-1);
+  color: var(--palette-accent-100);
   font-family: var(--font-fancy), serif;
   font-size: 1.75rem;
 }

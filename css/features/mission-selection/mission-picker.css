@@ -3,28 +3,8 @@
   display: none;
 }
 
-.stage-trigger,
-.stage-option {
-  --stage-overlay-strong: color-mix(in srgb, var(--accent-1) 20%, transparent);
-  --stage-overlay-soft: color-mix(in srgb, var(--accent-1) 4%, transparent);
-}
-
 .stage-trigger {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  width: 100%;
   min-height: 6rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 2px solid transparent;
-  border-radius: 0;
-  background: #090b09;
-  color: var(--zinc-100);
-  text-align: left;
-  cursor: pointer;
 }
 
 .stage-art {
@@ -38,22 +18,8 @@
   filter: brightness(0.55);
 }
 
-.stage-trigger::before {
-  position: absolute;
-  z-index: 2;
-  inset: -2px;
-  content: "";
-  pointer-events: none;
-}
-
 .stage-trigger-name {
   position: relative;
-  z-index: 3;
-  font-family: var(--font-fancy), serif;
-  text-shadow: 1px 1px var(--color-black);
-}
-
-.stage-trigger-name {
   font-size: clamp(1rem, 2vw, 1.5rem);
 }
 
@@ -91,13 +57,8 @@
 
 .stage-picker-options {
   display: flex;
-  flex: 1 1 auto;
   flex-direction: column;
   gap: 0.5rem;
-  min-height: 0;
-  max-height: none;
-  overflow-y: auto;
-  padding: 0.125rem;
 }
 
 @media (max-width: 1023.98px) {
@@ -108,59 +69,18 @@
 }
 
 .stage-option {
-  position: relative;
-  display: flex;
-  width: 100%;
   min-height: 5rem;
-  align-items: center;
-  padding: 0.75rem 1rem;
-  overflow: hidden;
-  border-radius: 0;
-  background-image:
-    linear-gradient(
-      90deg,
-      var(--stage-overlay-strong),
-      var(--stage-overlay-soft)
-    ),
-    var(--mission-image, none);
-  background-position: center, center;
-  background-size:
-    100% 100%,
-    auto 100%;
-  background-repeat: no-repeat;
-  color: var(--zinc-100);
-  text-align: left;
-  cursor: pointer;
-}
-
-.stage-option-none {
-  align-items: center;
-  background-image: linear-gradient(
-    90deg,
-    var(--stage-overlay-strong),
-    var(--stage-overlay-soft)
-  );
-}
-
-.stage-option:hover {
-  color: var(--zinc-100);
-}
-
-[data-universe] .stage-option[data-selected="true"] {
-  color: var(--accent-1);
-}
-
-.stage-option-name {
-  font-family: var(--font-fancy), serif;
+  background: var(--mission-image, none) center / auto 100% no-repeat;
   font-size: clamp(1rem, 2.2vw, 1.5rem);
-  text-shadow: 1px 1px var(--color-black);
-}
+  text-shadow: 1px 1px var(--palette-bg-100);
 
-.callout[data-tone="stage"] > .row-wrap {
-  margin-top: 0.35rem;
+  &[data-selected="true"] {
+    color: var(--palette-accent-100);
+  }
 }
 
 .stage-pickups {
+  image-rendering: pixelated;
   margin-block: 0.375rem;
 }
 

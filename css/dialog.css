@@ -13,9 +13,10 @@
 .modal,
 .picker-dialog {
   --bg-selection-control: transparent;
+  --border-image: url("../i/ui/40k/Frame_Mini_Winged.webp") 25 fill / 50px;
   border-style: solid;
   border-color: transparent;
-  border-image: url("../i/others/40k/dialog.webp") 25 fill / 50px;
+  border-image: var(--border-image);
   padding: 22px 14px 14px;
   image-rendering: pixelated;
 }
@@ -39,8 +40,7 @@
 }
 
 [data-universe="aos"] :is(.modal, .picker-dialog) {
-  --border-image: url("../i/others/aos/dialog.webp");
-  --border-slice-size: 25 20 66 20;
+  --border-image: url("../i/ui/aos/Frame_Mini_Winged.webp") 25 fill / 50px;
 }
 
 .picker-dialog {

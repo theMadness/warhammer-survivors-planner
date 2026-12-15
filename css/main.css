@@ -1,8 +1,8 @@
-@layer base, artwork, components, theme;
+@layer base, artwork, components, variants, theme;
 
 @import "./styles.css" layer(base);
 @import "./item-grid.css" layer(base);
-@import "./inputs.css" layer(base);
+@import "./inputs.css";
 @import "./item-art.css" layer(artwork);
 @import "./character-art.css" layer(artwork);
 @import "./features/mission-selection/mission-art.css" layer(artwork);
@@ -10,5 +10,5 @@
 @import "./features/character-selection/character-picker.css" layer(components);
 @import "./features/item-selection/item-picker.css" layer(components);
 @import "./features/share-reference/dialogs.css" layer(components);
-@import "./features/mission-selection/mission-picker.css" layer(components);
+@import "./features/mission-selection/mission-picker.css" layer(variants);
 @import "./tile-frame-art.css" layer(theme);

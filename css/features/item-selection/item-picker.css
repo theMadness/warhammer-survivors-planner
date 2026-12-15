@@ -2,10 +2,6 @@
   border-bottom: 0;
 }
 
-.col-left > .panel > .divider-top {
-  border-top: 0;
-}
-
 .loadout-slots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -82,12 +78,12 @@
 .passive-slot-empty:hover:not(:disabled),
 .weapon-slot-item:hover:not(:disabled),
 .passive-slot-item:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--accent-1) 14%, var(--bg-page));
+  background-color: color-mix(in srgb, var(--palette-accent-100) 14%, var(--bg-page));
   color: var(--zinc-100);
 }
 
 .weapon-slot-plus {
-  color: var(--accent-1);
+  color: var(--palette-accent-100);
   font-size: 1.25rem;
   line-height: 1;
 }
@@ -224,8 +220,8 @@
 
 .pick-option:hover:not([aria-disabled="true"]),
 .pick-option:focus-visible {
-  border-color: var(--accent-1);
-  background: color-mix(in srgb, var(--accent-1) 14%, var(--bg-page));
+  border-color: var(--palette-accent-100);
+  background: color-mix(in srgb, var(--palette-accent-100) 14%, var(--bg-page));
 }
 
 .pick-option-none {
@@ -286,15 +282,15 @@
 }
 
 .pick-option[data-selected="manual"] {
-  border-color: color-mix(in srgb, var(--accent-1) 68%, var(--bd-divider));
-  background: color-mix(in srgb, var(--accent-1) 16%, var(--bg-page));
-  color: var(--color-white);
+  border-color: color-mix(in srgb, var(--palette-accent-100) 68%, var(--bd-divider));
+  background: color-mix(in srgb, var(--palette-accent-100) 16%, var(--bg-page));
+  color: var(--palette-fg-100);
 }
 
 .pick-option[data-selected="true"] {
-  border-color: color-mix(in srgb, var(--accent-1) 68%, var(--bd-divider));
-  background: color-mix(in srgb, var(--accent-1) 16%, var(--bg-page));
-  color: var(--color-white);
+  border-color: color-mix(in srgb, var(--palette-accent-100) 68%, var(--bd-divider));
+  background: color-mix(in srgb, var(--palette-accent-100) 16%, var(--bg-page));
+  color: var(--palette-fg-100);
 }
 
 .pick-option[data-selected="char"],

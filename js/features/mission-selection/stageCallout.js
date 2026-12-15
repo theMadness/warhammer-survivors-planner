@@ -38,23 +38,8 @@ export const renderStageCallout = (stage) => {
 
   callout.innerHTML = stage
     ? `<div class="callout" data-tone="stage">` +
-      (details
-        ? `<p class="meta meta-tight">${Utils.esc(details.stageNumber)} · ${Math.round(details.timeLimit / 60)} min</p>` +
-          (details.description
-            ? `<p class="meta meta-tight">${Utils.esc(details.description)}</p>`
-            : "") +
-          (details.tips
-            ? `<p class="meta meta-tight">${Utils.esc(details.tips)}</p>`
-            : "") +
-          (details.hyperTips
-            ? `<p class="meta meta-tight">Hyper: ${Utils.esc(details.hyperTips)}</p>`
-            : "") +
-          (modifiers.length
-            ? `<p class="meta meta-tight">${modifiers.map(Utils.esc).join(" · ")}</p>`
-            : "")
-        : "") +
       (stageItems.length
-        ? `<p class="meta meta-tight">Free ground pickups</p><div class="row-wrap stage-pickups${singleRowPickups ? " stage-pickups--single-row" : ""}">${stageItems.map(renderSprite).join("")}</div>`
+        ? `<div class="row-wrap stage-pickups${singleRowPickups ? " stage-pickups--single-row" : ""}">${stageItems.map(renderSprite).join("")}</div>`
         : `<p class="meta meta-tight">No free ground pickups.</p>`) +
       (stage.note
         ? `<p class="meta meta-tight">${Utils.esc(stage.note)}</p>`

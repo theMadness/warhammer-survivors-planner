@@ -16,6 +16,12 @@ node scripts/extract-sprites.js "Frame_WeaponSlots_Evo_*"
 
 The glob matches descriptor filenames or their `m_Name` values across both default sources. `*` matches any number of characters and `?` matches one character. Quote the glob so your shell passes it to the script unchanged. The command above exports matching sprites into `references/extracted/<atlas-name>/` as transparent PNGs. Base-game PathIDs `171`, `199`, `164`, `241`, and `129` are mapped by default to `AOS_UI_New.png`, `40K_UI_New.png`, `AOS_Items.png`, `40K_Items.png`, and `WS_Items.png`, respectively. Known DLC texture collections resolve against the `*_Broncos.png` atlases, including `W_Narthecium` to `40K_Items_Broncos.png`.
 
+To extract every descriptor that references one of the configured atlases, use `--all-mapped` instead of a sprite-name glob:
+
+```sh
+node scripts/extract-sprites.js --all-mapped --output "references/extracted/all-mapped-atlases"
+```
+
 Useful options:
 
 - `--source <dir>`: search a different directory recursively for sprite JSON and atlas images; this replaces both default search roots.

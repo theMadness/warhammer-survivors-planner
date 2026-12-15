@@ -85,6 +85,7 @@ function parseArguments(argv) {
     outputDir: DEFAULT_OUTPUT_DIR,
     atlasMap: new Map(DEFAULT_ATLAS_MAP),
     force: false,
+    allMapped: false,
     help: false,
   };
   const positionals = [];
@@ -95,6 +96,8 @@ function parseArguments(argv) {
       options.help = true;
     } else if (argument === "--force") {
       options.force = true;
+    } else if (argument === "--all-mapped") {
+      options.allMapped = true;
     } else if (
       ["--source", "--output", "--atlas", "--atlas-map", "--magick"].includes(
         argument,
@@ -120,8 +123,15 @@ function parseArguments(argv) {
     }
   }
 
-  if (!options.help && positionals.length !== 1) {
-    throw new Error("Provide exactly one sprite-name glob.");
+  if (
+    !options.help &&
+    (options.allMapped ? positionals.length !== 0 : positionals.length !== 1)
+  ) {
+    throw new Error(
+      options.allMapped
+        ? "Do not provide a sprite-name glob with --all-mapped."
+        : "Provide exactly one sprite-name glob or use --all-mapped.",
+    );
   }
   options.pattern = positionals[0];
   return options;
@@ -238,6 +248,15 @@ export function readSpriteDescriptors(sourceDirs, pattern) {
   return matches;
 }
 
+export function readMappedSpriteDescriptors(
+  sourceDirs,
+  atlasMap = DEFAULT_ATLAS_MAP,
+) {
+  return readSpriteDescriptors(sourceDirs, "*").filter(({ descriptor }) =>
+    findAtlasForTexture(descriptor.m_RD?.m_Texture, atlasMap),
+  );
+}
+
 function prepareCrop(match, options, atlasDimensions) {
   const { descriptor, descriptorPath } = match;
   const spriteName = descriptor.m_Name;
@@ -334,9 +353,15 @@ export function extractSprites(options) {
       `Sprite descriptor directories do not exist: ${options.sourceDirs.join(", ")}`,
     );
   }
-  const matches = readSpriteDescriptors(sourceDirs, options.pattern);
+  const matches = options.allMapped
+    ? readMappedSpriteDescriptors(sourceDirs, options.atlasMap)
+    : readSpriteDescriptors(sourceDirs, options.pattern);
   if (matches.length === 0)
-    throw new Error(`No sprite descriptors matched "${options.pattern}".`);
+    throw new Error(
+      options.allMapped
+        ? "No sprite descriptors reference a configured atlas."
+        : `No sprite descriptors matched "${options.pattern}".`,
+    );
 
   options.magick = findMagick(options.magick);
   const atlasDimensions = new Map();
@@ -387,12 +412,13 @@ export function extractSprites(options) {
 }
 
 function printHelp() {
-  console.log(`Usage: node scripts/extract-sprites.js <sprite-glob> [options]
+  console.log(`Usage: node scripts/extract-sprites.js [<sprite-glob> | --all-mapped] [options]
 
 Extract matching Unity sprite descriptors from the base-game and DLC exports.
 
 Options:
   --source <dir>       Search this directory recursively instead of the default sources
+  --all-mapped         Extract every descriptor using a configured atlas mapping
   --output <dir>       Output root (default: references/extracted)
   --atlas <file>       Use one atlas image for every match
   --atlas-map <map>    Add PathID or collection mappings, e.g. 203=UI.png,cab-123=VFX.png

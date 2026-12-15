@@ -29,8 +29,6 @@
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
 
-  --color-black: #000;
-  --color-white: #fff;
   --emerald-900: #064e3b;
   --emerald-400: #34d399;
   --emerald-300: #6ee7b7;
@@ -60,14 +58,11 @@
   --bg-pattern-size: 193px 180px, 24px 24px;
   --bg-pattern-position: right top, left top;
   --bg-pattern-repeat: no-repeat, repeat;
-  --bd-header: #6abe30;
-  --bd-header-2: #17724d;
   --header-top: #292a29;
   --bg-panel: #0b110d;
   --bd-panel: #1c3326;
   --bd-divider: #1c3326;
   --bg-subpanel: #100f0f;
-  --accent-1: #00ff60;
   --accent-2: var(--emerald-400);
   --accent-soft: color-mix(in srgb, var(--emerald-900) 90%, transparent);
   --accent-soft-fg: #a7f3d0;
@@ -86,17 +81,32 @@ h3 {
   text-rendering: auto;
 }
 
-[data-universe="40k"] {
-  --palette-accent-100: #00FF60;
-  --palette-accent-60: #00702B;
-  --palette-accent-10: #001307;
+:root {
+  --palette-danger-100: #C50000;
+  --palette-danger-90: #C02708;
+  --palette-danger-70: #8C0707;
+  --palette-danger-30: #270303;
+  --palette-danger-20: #1D0400;
+  --palette-danger-10: #0F0200;
   --palette-fg-100: #FFFFFF;
   --palette-fg-10: #000000;
   --palette-bg-100: #000000;
-  --palette-danger-100: #C50000;
-  --palette-danger-90: #C02708;
-  --palette-danger-20: #1D0400;
-  --palette-danger-10: #0F0200;
+}
+
+[data-universe="40k"] {
+  --palette-accent-100: #00FF60;
+  --palette-accent-60: #00702B;
+  --palette-accent-30: #003515;
+  --palette-accent-10: #001307;
+  --palette-cta-100: #0a93f9;
+  --palette-cta-80: #0477eb;
+  --palette-cta-30: #035c94;
+  --palette-fta-100: #838a83;
+  --palette-fta-80: #666c66;
+  --palette-ctdanger-100: #b72207;
+  --palette-ctdanger-70: #a11708;
+  --palette-ctdanger-50: #911802;
+  --palette-ftdanger-100: #666c66;
 }
 
 [data-universe="aos"] {
@@ -105,15 +115,18 @@ h3 {
   --palette-accent-60: #9E6F1F;
   --palette-accent-30: #402B16;
   --palette-accent-20: #291C0E;
-  --palette-fg-100: #FFFFFF;
-  --palette-bg-100: #000000;
+  --palette-cta-100: #327999;
+  --palette-cta-80: #2A637d;
+  --palette-cta-30: #052e41;
+  --palette-fta-100: #F0A931;
+  --palette-fta-80: #CB8B20;
+  --palette-ctdanger-100: #850202;
+  --palette-ctdanger-70: #5e0101;
+  --palette-ctdanger-50: #4b1a05;
+  --palette-ftdanger-100: #823c1c;
 
-  --palette-danger-100: #C50000;
-  --palette-danger-90: #8C0707;
-  --palette-danger-10: #270303;
-
-  --dialog-offset-inline: -8px;
-  --dialog-offset-block: 0px;
+  --dialog-offset-inline: 0px;
+  --dialog-offset-block: -8px;
   --bg-page: #272320;
   --bg-pattern:
     radial-gradient(
@@ -130,13 +143,11 @@ h3 {
   --bg-pattern-position: 0 0;
   --bg-pattern-repeat: repeat;
   --bg-header: #6a5427;
-  --bd-header: #81532d;
   --header-top: #e1bb76;
   --bg-panel: #1f2226;
   --bd-panel: color-mix(in srgb, #92400e 50%, transparent);
   --bd-divider: color-mix(in srgb, var(--amber-900) 50%, transparent);
   --bg-subpanel: #0d1628;
-  --accent-1: #38bdf8;
   --accent-2: var(--amber-400);
   --accent-soft: color-mix(in srgb, #451a03 90%, transparent);
   --accent-soft-fg: #fde68a;
@@ -317,8 +328,25 @@ body {
       content: "";
       display: block;
       position: absolute;
-      border-image: url("../i/others/40k/header.webp") 33 271 33 270 fill / 33px
-        271px 33px 270px stretch;
+      border-image: url("../i/ui/40k/Frame_Main_FloatingTop.webp") 33 271 33 270 fill / auto stretch;
+      inset: 0 -40px;
+      z-index: -1;
+    }
+  }
+}
+
+[data-universe="aos"] .header {
+  overflow-x: clip;
+
+  .header-inner {
+    position: relative;
+    overflow: visible;
+
+    &::before {
+      content: "";
+      display: block;
+      position: absolute;
+      border-image: url("../i/ui/aos/Frame_Main_FloatingTop.webp") 33 271 33 270 fill / auto stretch;
       inset: 0 -40px;
       z-index: -1;
     }
@@ -413,7 +441,7 @@ body {
 .heading,
 .sub-heading {
   margin: 0;
-  color: var(--accent-1);
+  color: var(--palette-accent-100);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -446,17 +474,12 @@ body {
   display: block;
   font-size: 1rem;
   letter-spacing: 0.04em;
-  color: var(--color-white);
+  color: var(--palette-fg-100);
   margin-bottom: 0.375rem;
 }
 
 .label-sm {
   font-size: 1rem;
-}
-
-.divider-top {
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(39, 39, 42, 0.8);
 }
 
 /* Slot Progress Bar — game quest-bar style */
@@ -470,8 +493,8 @@ body {
 }
 
 .slot-bar-track {
-  --bar-frame: url("../i/others/40k/progressbarframe.webp");
-  --bar-fill: url("../i/others/40k/progressbar.webp");
+  --bar-frame: url("../i/ui/40k/Element_ProgressBar_Container.webp");
+  --bar-fill: url("../i/ui/40k/Element_ProgressBar_Bar.webp");
   position: absolute;
   inset: 0;
   border-width: 3px;
@@ -485,7 +508,7 @@ body {
   top: 0;
   left: 0;
   height: 100%;
-  width: 0%;
+  width: 0;
   border-width: 2px 3px;
   border-style: solid;
   border-color: transparent;
@@ -505,7 +528,7 @@ body {
   justify-content: center;
   font-family: var(--font-mono);
   font-size: 1rem;
-  color: var(--color-white);
+  color: var(--palette-fg-100);
   text-shadow:
     0 0 3px rgba(0, 0, 0, 0.9),
     0 0 6px rgba(0, 0, 0, 0.6);
@@ -515,8 +538,8 @@ body {
 }
 
 [data-universe="aos"] .slot-bar-track {
-  --bar-frame: url("../i/others/aos/progressbarframe.webp");
-  --bar-fill: url("../i/others/aos/progressbar.webp");
+  --bar-frame: url("../i/ui/aos/Element_ProgressBar_Container.webp");
+  --bar-fill: url("../i/ui/aos/Element_ProgressBar_Bar.webp");
 }
 
 /* Synergy matrix cards are sprite recipe rows (weapon + passive = evolution).
@@ -652,7 +675,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   --bd-panel: var(--t40-frame);
   --bd-divider: var(--t40-keyline);
   --bg-subpanel: var(--t40-fill);
-  --accent-1: var(--t40-title);
   --accent-2: var(--t40-frame-hi);
 }
 
@@ -683,11 +705,7 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
 }
 
 [data-universe="40k"] .evo-op {
-  color: var(--color-white);
-}
-
-[data-universe="40k"] .divider-top {
-  border-top-color: var(--t40-keyline);
+  color: var(--palette-fg-100);
 }
 
 /* ==========================================================================

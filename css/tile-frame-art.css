@@ -1,44 +1,15 @@
 [data-universe="40k"] {
   --select-frame: url("../i/tile/40k/select.webp");
-  --select-frame-hover: url("../i/tile/40k/select-hover.webp");
-  --select-frame-active: url("../i/tile/40k/select-active.webp");
+  --select-frame-hover: url("../i/tile/40k/select_Focused.webp");
+  --select-frame-active: url("../i/tile/40k/select_Pressed.webp");
   --select-frame-selected: url("../i/tile/40k/select-selected.webp");
 }
 
 [data-universe="aos"] {
   --select-frame: url("../i/tile/aos/select.webp");
-  --select-frame-hover: url("../i/tile/aos/select-hover.webp");
-  --select-frame-active: url("../i/tile/aos/select-active.webp");
+  --select-frame-hover: url("../i/tile/aos/select_Focused.webp");
+  --select-frame-active: url("../i/tile/aos/select_Pressed.webp");
   --select-frame-selected: url("../i/tile/aos/select-selected.webp");
-}
-
-.stage-option,
-.character-trigger,
-.stage-trigger::before {
-  background-color: transparent;
-  border-image-source: var(--select-frame);
-  border-image-slice: 17 fill;
-  border-image-width: auto;
-  border-image-repeat: repeat repeat;
-}
-
-.stage-option:hover:not([data-selected="true"]),
-.character-trigger:hover,
-.character-trigger[aria-expanded="true"],
-.stage-trigger:hover::before,
-.stage-trigger[aria-expanded="true"]::before {
-  border-image-source: var(--select-frame-hover);
-}
-
-.stage-option:active:not([data-selected="true"]),
-.character-trigger:active,
-.stage-trigger:active::before {
-  border-image-source: var(--select-frame-active);
-}
-
-.stage-option[data-selected="true"] {
-  border-image-source: var(--select-frame-selected);
-  box-shadow: none;
 }
 
 .character-option {
@@ -56,19 +27,19 @@
 }
 
 [data-universe="40k"] .character-option:hover:not([data-selected="true"]) {
-  border-image-source: url("../i/tile/40k/character-frame-hover.webp");
+  border-image-source: url("../i/tile/40k/character-frame_Focused.webp");
   border-image-slice: 24 fill;
 }
 
 [data-universe="40k"] .character-option:active:not([data-selected="true"]) {
-  border-image-source: url("../i/tile/40k/character-frame-active.webp");
+  border-image-source: url("../i/tile/40k/character-frame_Pressed.webp");
   border-image-slice: 22 24 26 25 fill;
 }
 
 [data-universe="40k"] .character-option[data-selected="true"] {
   border-image-source: url("../i/tile/40k/character-frame-selected.webp");
   border-image-slice: 24 fill;
-  color: var(--accent-1);
+  color: var(--palette-accent-100);
 }
 
 [data-universe="aos"] .character-option {
@@ -80,19 +51,19 @@
 }
 
 [data-universe="aos"] .character-option:hover:not([data-selected="true"]) {
-  border-image-source: url("../i/tile/aos/character-frame-hover.webp");
+  border-image-source: url("../i/tile/aos/character-frame_Focused.webp");
   border-image-slice: 23 fill;
 }
 
 [data-universe="aos"] .character-option:active:not([data-selected="true"]) {
-  border-image-source: url("../i/tile/aos/character-frame-active.webp");
+  border-image-source: url("../i/tile/aos/character-frame_Pressed.webp");
   border-image-slice: 22 24 26 25 fill;
 }
 
 [data-universe="aos"] .character-option[data-selected="true"] {
   border-image-source: url("../i/tile/aos/character-frame-selected.webp");
   border-image-slice: 24 fill;
-  color: var(--accent-1);
+  color: var(--palette-accent-100);
 }
 
 [data-universe="40k"]
