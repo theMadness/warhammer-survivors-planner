@@ -1017,7 +1017,7 @@ export const CHARACTERS = {
     name: "Max Mahon & K9 Mastiff",
     weapons: ["cg", "mb"],
     passive:
-      "Gains +1% Strength every level. Gains a temporary Warded Status Effect on level up. Starts with an additional Mechanical Bite.",
+      "Gains +1% Strength every level. Gains a temporary Warded Status Effect on level up.",
     alt: true,
     universe: "40k",
   },
@@ -1045,7 +1045,7 @@ export const CHARACTERS = {
     name: "K9 Mastiff & Max Mahon",
     weapons: ["mb", "cg"],
     passive:
-      "Retaliates when taking damage. Temporarily gains the Frenzied status effect at critically low Wounds. Starts with an additional Combat Shotgun.",
+      "Retaliates when taking damage. Temporarily gains the Frenzied status effect at critically low Wounds.",
     alt: true,
     universe: "40k",
   },
@@ -1072,8 +1072,7 @@ export const CHARACTERS = {
   cig: {
     name: "Saint Celestine & Inquisitor Katarinya Greyfax",
     weapons: ["ab", "cb"],
-    passive:
-      "Grows in Chance and Strength every level. Redeploys stronger. Starts with an additional Condemnor Boltgun.",
+    passive: "Grows in Chance and Strength every level. Redeploys stronger.",
     alt: true,
     universe: "40k",
   },
@@ -1160,8 +1159,7 @@ export const CHARACTERS = {
   igc: {
     name: "Inquisitor Katarinya Greyfax & Saint Celestine",
     weapons: ["cb", "ab"],
-    passive:
-      "Deals +25% extra damage to Psykers. Psykers explode on death. Starts with an additional Ardent Blade.",
+    passive: "Deals +25% extra damage to Psykers. Psykers explode on death.",
     alt: true,
     universe: "40k",
   },
@@ -1189,7 +1187,7 @@ export const CHARACTERS = {
     name: "Armand Callis & Hanniver Toll",
     weapons: ["bp", "fp"],
     passive:
-      "Gains +5% Reload every 10 levels (max +15%). Has +2 Attacks with exactly one follower. Starts with an additional Flintlock Pistols.",
+      "Gains +5% Reload every 10 levels (max +15%). Has +2 Attacks with exactly one follower.",
     alt: true,
     universe: "aos",
   },
@@ -1237,7 +1235,7 @@ export const CHARACTERS = {
     name: "Hanniver Toll & Armand Callis",
     weapons: ["fp", "bp"],
     passive:
-      "Gains +5% Sustain every 5 levels (max +30%). +10% Damage against bosses. Starts with an additional Brace of Pistols.",
+      "Gains +5% Sustain every 5 levels (max +30%). +10% Damage against bosses.",
     alt: true,
     universe: "aos",
   },
@@ -1252,7 +1250,7 @@ export const CHARACTERS = {
     name: "Gotrek Gurnisson & Maleneth Witchblade",
     weapons: ["fg2", "pk2"],
     passive:
-      "Gains +1 Redeployment at certain kill thresholds. Redeploys with the Berserk Status effect. Starts with an additional Poisoned Throwing Knives.",
+      "Gains +1 Redeployment at certain kill thresholds. Redeploys with the Berserk Status effect.",
     alt: true,
     universe: "aos",
   },
@@ -1304,8 +1302,7 @@ export const CHARACTERS = {
   mwg: {
     name: "Maleneth Witchblade & Gotrek Gurnisson",
     weapons: ["pk2", "fg2"],
-    passive:
-      "Gains +5% Move, Strength and Sustain for every boss defeated. Starts with an additional Fyrestorm Greataxe.",
+    passive: "Gains +5% Move, Strength and Sustain for every boss defeated.",
     alt: true,
     universe: "aos",
   },
