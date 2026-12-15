@@ -86,7 +86,32 @@ h3 {
   text-rendering: auto;
 }
 
+[data-universe="40k"] {
+  --palette-accent-100: #00FF60;
+  --palette-accent-60: #00702B;
+  --palette-accent-10: #001307;
+  --palette-fg-100: #FFFFFF;
+  --palette-fg-10: #000000;
+  --palette-bg-100: #000000;
+  --palette-danger-100: #C50000;
+  --palette-danger-90: #C02708;
+  --palette-danger-20: #1D0400;
+  --palette-danger-10: #0F0200;
+}
+
 [data-universe="aos"] {
+  --palette-accent-100: #FFB22C;
+  --palette-accent-90: #E2A128;
+  --palette-accent-60: #9E6F1F;
+  --palette-accent-30: #402B16;
+  --palette-accent-20: #291C0E;
+  --palette-fg-100: #FFFFFF;
+  --palette-bg-100: #000000;
+
+  --palette-danger-100: #C50000;
+  --palette-danger-90: #8C0707;
+  --palette-danger-10: #270303;
+
   --dialog-offset-inline: -8px;
   --dialog-offset-block: 0px;
   --bg-page: #272320;
