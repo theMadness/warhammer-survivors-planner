@@ -194,6 +194,68 @@
     }
   }
 
+  button.item-picker {
+    border: 0;
+    padding: 0;
+    background: transparent center / 100% 100% no-repeat;
+    height: auto;
+    aspect-ratio: 1;
+    justify-content: center;
+
+    &[data-picker-state="empty"] {
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--picker-hover-frame) center / 100% 100% no-repeat;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      &:is(:hover, :focus):not(:disabled)::before {
+        opacity: 0.5;
+      }
+    }
+  }
+
+  [data-universe="40k"] .weapon-slot:not(.weapon-slot-empty) {
+    background-image: url("../i/ui/40k/Frame_WeaponSlots.webp");
+  }
+
+  [data-universe="40k"] .weapon-slot-empty {
+    background-image: url("../i/ui/40k/Frame_WeaponSlotsEmpty.webp");
+    --picker-hover-frame: url("../i/ui/40k/Frame_WeaponSlots.webp");
+  }
+
+  [data-universe="40k"] .passive-slot:not(.passive-slot-empty) {
+    background-image: url("../i/ui/40k/Frame_PassiveSlots.webp");
+  }
+
+  [data-universe="aos"] .weapon-slot:not(.weapon-slot-empty) {
+    background-image: url("../i/ui/aos/Frame_WeaponSlots.webp");
+  }
+
+  [data-universe="40k"] .passive-slot-empty {
+    background-image: url("../i/ui/40k/Frame_PassiveSlotsEmpty.webp");
+    --picker-hover-frame: url("../i/ui/40k/Frame_PassiveSlots.webp");
+  }
+
+  [data-universe="aos"] .weapon-slot-empty {
+    background-image: url("../i/ui/aos/Frame_WeaponSlotsEmpty.webp");
+    --picker-hover-frame: url("../i/ui/aos/Frame_WeaponSlots.webp");
+  }
+
+  [data-universe="aos"] .passive-slot:not(.passive-slot-empty) {
+    background-image: url("../i/ui/aos/Frame_PassiveSlots.webp");
+  }
+
+  [data-universe="aos"] .passive-slot-empty {
+    background-image: url("../i/ui/aos/Frame_PassiveSlotsEmpty.webp");
+    --picker-hover-frame: url("../i/ui/aos/Frame_PassiveSlots.webp");
+  }
+
   :is(input[type="text"], input[type="search"]) {
     background: var(--base-background) padding-box;
     border: var(--base-border);

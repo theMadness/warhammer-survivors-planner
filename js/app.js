@@ -522,7 +522,7 @@ const render = () => {
           characterGrantType === "base" ? build.grantBase : build.grantEvo;
         if (!selectedGrant)
           return (
-            `<button type="button" class="weapon-slot weapon-slot-empty" data-action="open-weapon-picker" data-slot="${slot}" data-grant-type="${characterGrantType}" aria-label="Choose a starting weapon for slot 1">` +
+            `<button type="button" class="weapon-slot weapon-slot-empty item-picker" data-picker-type="weapon" data-picker-state="empty" data-action="open-weapon-picker" data-slot="${slot}" data-grant-type="${characterGrantType}" aria-label="Choose a starting weapon for slot 1">` +
             `<span class="weapon-slot-bestower-neutral" aria-hidden="true">${spriteHtml(characterGrant.id)}</span>` +
             `<span class="weapon-slot-plus" aria-hidden="true">+</span><span>Choose</span>` +
             `</button>`
@@ -531,7 +531,7 @@ const render = () => {
         return (
           `<div class="weapon-slot weapon-slot-filled weapon-slot-grant">` +
           `<span class="weapon-slot-bestower-background" aria-hidden="true">${spriteHtml(characterGrant.id)}</span>` +
-          `<button type="button" class="weapon-slot-item" data-action="open-weapon-picker" data-slot="${slot}" data-grant-type="${characterGrantType}" aria-label="Change starting weapon ${esc(Utils.resolveName(selectedGrant))}">${spriteHtml(selectedGrant)}</button>` +
+          `<button type="button" class="item-picker" data-picker-type="weapon" data-picker-state="filled" data-action="open-weapon-picker" data-slot="${slot}" data-grant-type="${characterGrantType}" aria-label="Change starting weapon ${esc(Utils.resolveName(selectedGrant))}">${spriteHtml(selectedGrant)}</button>` +
           `</div>`
         );
       }
@@ -539,7 +539,7 @@ const render = () => {
       const weapon = selectedWeapons[weaponIndex];
       if (!weapon)
         return (
-          `<button type="button" class="weapon-slot weapon-slot-empty" data-action="open-weapon-picker" data-slot="${slot}" data-weapon-index="${weaponIndex}" aria-label="Choose a weapon for slot ${slot + 1}"></button>`
+          `<button type="button" class="weapon-slot weapon-slot-empty item-picker" data-picker-type="weapon" data-picker-state="empty" data-action="open-weapon-picker" data-slot="${slot}" data-weapon-index="${weaponIndex}" aria-label="Choose a weapon for slot ${slot + 1}"></button>`
         );
 
       const id = weapon.name;
@@ -547,7 +547,7 @@ const render = () => {
       const isLocked = lockedWeaponIds.has(id);
       return (
         `<div class="weapon-slot weapon-slot-filled">` +
-        `<button type="button" class="weapon-slot-item${isLocked ? " weapon-slot-item-locked" : ""}"${isLocked ? " disabled" : ` data-action="open-weapon-picker"`} data-slot="${slot}" data-weapon-index="${weaponIndex}" aria-label="${esc(isLocked ? `${itemName}, locked starting weapon` : `Change ${itemName}`)}">${spriteHtml(id)}</button>` +
+        `<button type="button" class="item-picker" data-picker-type="weapon" data-picker-state="filled"${isLocked ? " disabled" : ` data-action="open-weapon-picker"`} data-slot="${slot}" data-weapon-index="${weaponIndex}" aria-label="${esc(isLocked ? `${itemName}, locked starting weapon` : `Change ${itemName}`)}">${spriteHtml(id)}</button>` +
         `</div>`
       );
     },
@@ -573,13 +573,13 @@ const render = () => {
       const id = selectedPassives[slot];
       if (!id)
         return (
-          `<button type="button" class="passive-slot passive-slot-empty" data-action="open-passive-picker" data-slot="${slot}" aria-label="Choose a passive for slot ${slot + 1}"></button>`
+          `<button type="button" class="passive-slot passive-slot-empty item-picker" data-picker-type="passive" data-picker-state="empty" data-action="open-passive-picker" data-slot="${slot}" aria-label="Choose a passive for slot ${slot + 1}"></button>`
         );
 
       const itemName = Utils.resolveName(id);
       return (
         `<div class="passive-slot passive-slot-filled">` +
-        `<button type="button" class="passive-slot-item" data-action="open-passive-picker" data-slot="${slot}" aria-label="Change ${esc(itemName)}">${spriteHtml(id)}</button>` +
+        `<button type="button" class="item-picker" data-picker-type="passive" data-picker-state="filled" data-action="open-passive-picker" data-slot="${slot}" aria-label="Change ${esc(itemName)}">${spriteHtml(id)}</button>` +
         `</div>`
       );
     },

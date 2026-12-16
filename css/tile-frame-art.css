@@ -66,36 +66,4 @@
   color: var(--palette-accent-100);
 }
 
-[data-universe="40k"]
-  .weapon-slot:not(.weapon-slot-empty):not(.weapon-slot-grant) {
-  background-image: url("../i/tile/40k/weapon.webp");
-}
 
-[data-universe="40k"] .weapon-slot-empty:not(.weapon-slot-grant) {
-  background-image: url("../i/tile/40k/weapon-off.webp");
-}
-
-[data-universe="40k"] .passive-slot:not(.passive-slot-empty) {
-  background-image: url("../i/tile/40k/passive.webp");
-}
-
-[data-universe="40k"] .passive-slot-empty {
-  background-image: url("../i/tile/40k/passive-off.webp");
-}
-
-[data-universe="aos"]
-  .weapon-slot:not(.weapon-slot-empty):not(.weapon-slot-grant) {
-  background-image: url("../i/tile/aos/weapon.webp");
-}
-
-[data-universe="aos"] .weapon-slot-empty:not(.weapon-slot-grant) {
-  background-image: url("../i/tile/aos/weapon-off.webp");
-}
-
-[data-universe="aos"] .passive-slot:not(.passive-slot-empty) {
-  background-image: url("../i/tile/aos/passive.webp");
-}
-
-[data-universe="aos"] .passive-slot-empty {
-  background-image: url("../i/tile/aos/passive-off.webp");
-}
