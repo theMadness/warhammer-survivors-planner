@@ -36,15 +36,10 @@
   --amber-400: #fbbf24;
   --amber-300: #fcd34d;
   --red-400: #f87171;
-  --bg-selection-control: #101410;
-  --bd-selection-control: #48524a;
   --bd-character-option-inset: #252925;
   --bd-character-option-shadow: #101310;
-  --accent-character-option-selected: #77c84a;
 
   --zinc-950: #09090b;
-  --zinc-900: #18181b;
-  --zinc-700: #3f3f46;
   --zinc-500: #71717a;
   --zinc-400: #a1a1aa;
   --zinc-300: #d4d4d8;
@@ -64,9 +59,6 @@
   --bd-divider: #1c3326;
   --bg-subpanel: #100f0f;
   --accent-2: var(--emerald-400);
-  --accent-soft: color-mix(in srgb, var(--emerald-900) 90%, transparent);
-  --accent-soft-fg: #a7f3d0;
-  --accent-bd: color-mix(in srgb, #10b981 80%, transparent);
   --dialog-offset-inline: -8px;
   --dialog-offset-block: -6px;
 }
@@ -149,9 +141,6 @@ h3 {
   --bd-divider: color-mix(in srgb, var(--amber-900) 50%, transparent);
   --bg-subpanel: #0d1628;
   --accent-2: var(--amber-400);
-  --accent-soft: color-mix(in srgb, #451a03 90%, transparent);
-  --accent-soft-fg: #fde68a;
-  --accent-bd: color-mix(in srgb, var(--amber-400) 80%, transparent);
 }
 
 /* ==========================================================================
@@ -169,11 +158,6 @@ body {
   background: var(--bg-page);
   color: var(--zinc-200);
   -webkit-font-smoothing: antialiased;
-}
-
-::selection {
-  background: #d97706;
-  color: var(--zinc-950);
 }
 
 [hidden] {

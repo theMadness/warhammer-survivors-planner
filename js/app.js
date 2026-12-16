@@ -299,9 +299,9 @@ const renderCell = (
   if (upgradeType) tileData.upgradeType = upgradeType;
 
   return (
-    `<div class="tile" role="img" aria-label="${esc(`${Utils.resolveName(id)}${isSealed ? ", excluded" : selected !== "no" ? ", selected" : ""}`)}" ${Utils.toDataAttributes(tileData)} title="${esc(`${Utils.resolveName(id)} — ${Utils.getDescription(id)}`)}">` +
+    `<button class="framed" role="img" aria-label="${esc(`${Utils.resolveName(id)}${isSealed ? ", excluded" : selected !== "no" ? ", selected" : ""}`)}" ${Utils.toDataAttributes(tileData)} title="${esc(`${Utils.resolveName(id)} — ${Utils.getDescription(id)}`)}">` +
     `<div class="tile-sprite">${spriteHtml(id)}</div>` +
-    `</div>`
+    `</button>`
   );
 };
 
@@ -335,7 +335,7 @@ const sizeCharacterPickerOptions = () => {
   const { columns, size } = computeCharacterGridLayout({
     width,
     height,
-    count: options.querySelectorAll(".character-option").length,
+    count: options.querySelectorAll(".char-picker-options button.framed").length,
     gap,
   });
 
@@ -479,16 +479,16 @@ const render = () => {
     matchesPassiveSearch(PASSIVES[id]),
   );
   document.getElementById("weapon-picker").innerHTML = activeGrantPicker
-    ? `<button type="button" class="pick-option pick-option-none" data-action="clear-grant-weapon"><span class="null-selection-icon" aria-hidden="true"></span><span class="pick-option-name">Nothing</span></button>` +
+    ? `<button type="button" class="framed" data-action="clear-grant-weapon" data-name="" title="Nothing"><span class="null-selection-icon" aria-hidden="true"></span></button>` +
       (selectableGrantWeapons.length
         ? selectableGrantWeapons
             .map(
               (id) =>
-                `<button type="button" class="pick-option" data-action="select-grant-weapon" data-name="${esc(id)}" data-selected="${selectedGrantWeapon === id}">${spriteHtml(id)}<span class="pick-option-name">${esc(WEAPONS[id].name)}</span>${selectedGrantWeapon === id ? `<span class="pick-option-status">Starting</span>` : ""}</button>`,
+                `<button type="button" class="framed" data-action="select-grant-weapon" data-name="${esc(id)}" data-selected="${selectedGrantWeapon === id}" title="${esc(WEAPONS[id].name)}">${spriteHtml(id)}${selectedGrantWeapon === id ? `<span class="pick-option-status">Starting</span>` : ""}</button>`,
             )
             .join("")
         : `<p class="empty selection-empty">No starting weapons match this search.</p>`)
-    : `<button type="button" class="pick-option pick-option-none" data-action="clear-weapon-slot"><span class="null-selection-icon" aria-hidden="true"></span><span class="pick-option-name">Nothing</span></button>` +
+    : `<button type="button" class="framed" data-action="clear-weapon-slot" data-name="" title="Nothing"><span class="null-selection-icon" aria-hidden="true"></span></button>` +
       (selectableWeapons.length
         ? selectableWeapons
             .map((id) =>
@@ -553,7 +553,7 @@ const render = () => {
     },
   ).join("");
   document.getElementById("passive-picker").innerHTML =
-    `<button type="button" class="pick-option pick-option-none" data-action="clear-passive-slot"><span class="null-selection-icon" aria-hidden="true"></span><span class="pick-option-name">Nothing</span></button>` +
+    `<button type="button" class="framed" data-action="clear-passive-slot"><span class="null-selection-icon" aria-hidden="true" title="Nothing"></span></button>` +
     (selectablePassives.length
       ? selectablePassives
           .map((id) =>

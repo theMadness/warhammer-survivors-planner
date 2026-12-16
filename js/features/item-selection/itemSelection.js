@@ -41,7 +41,6 @@ export const renderSelectionOption = ({
             : tile.isSealed
               ? "Slots full"
               : "";
-  const tagName = tile.toggleable ? "button" : "div";
   const controlAttributes = tile.toggleable
     ? `type="button" data-action="toggle" data-name="${esc(id)}" aria-pressed="${selected}"`
     : `aria-disabled="true"`;
@@ -53,12 +52,12 @@ export const renderSelectionOption = ({
       ? `<span class="pick-option-reason" data-reason="boss" title="${esc(`Evolves into ${WEAPONS[bossBane.weaponId].name}, Bane of ${Utils.resolveName(bossBane.bossId)}`)}">Boss bane</span>`
       : "");
   return (
-    `<${tagName} class="pick-option" data-name="${esc(id)}" data-selected="${tile.selected}" data-hinted="${tile.hinted}" data-upgrade-ready="${upgradeReady}" data-boss-bane="${Boolean(bossBane)}"${tile.isSealed ? ` data-is-sealed="true"` : ""} ${controlAttributes} title="${esc(`${item.name} — ${item.description}`)}">` +
-    `${spriteHtml(id)}<span class="pick-option-name">${esc(item.name)}</span>` +
+    `<button class="framed" data-name="${esc(id)}" data-selected="${tile.selected}" data-hinted="${tile.hinted}" data-upgrade-ready="${upgradeReady}" data-boss-bane="${Boolean(bossBane)}"${tile.isSealed ? ` data-is-sealed="true"` : ""} ${controlAttributes} title="${esc(`${item.name} — ${item.description}`)}">` +
+    spriteHtml(id) +
     (status ? `<span class="pick-option-status">${status}</span>` : "") +
     (recommendations
       ? `<span class="pick-option-recommendations">${recommendations}</span>`
       : "") +
-    `</${tagName}>`
+    `</button>`
   );
 };
