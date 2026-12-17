@@ -24,17 +24,6 @@
   }
 }
 
-.sprite-icon {
-  display: inline-block;
-  width: 2rem;
-  height: 2rem;
-  background-image: var(--sprite-image, none);
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  pointer-events: none;
-}
-
 .tile {
   --bg-image: url("../i/tile/40k/outline.webp");
   --bg-zoom: 96%;

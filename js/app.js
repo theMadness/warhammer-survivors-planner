@@ -104,12 +104,13 @@ const svg = (name, size = 14) =>
 
 /**
  *  @param {string} id Weapon, passive, boss, or enemy short ID.
+ *  @param {string} [label] Accessible label override.
  *  @returns {string} Accessible sprite markup.
  */
-const spriteHtml = (id) => {
+const spriteHtml = (id, label = Utils.resolveName(id)) => {
   const assetType = WEAPONS[id] ? "weapons" : PASSIVES[id] ? "passives" : null;
   return assetType
-    ? `<span role="img" aria-label="${Utils.esc(Utils.resolveName(id))}" class="sprite-icon item-${id}"></span>`
+    ? `<span role="img" aria-label="${Utils.esc(label)}" class="sprite-icon item-${id}"></span>`
     : `<span class="mono sprite-fallback">${Utils.esc(
         Utils.resolveName(id)
           .split(/[\s&-]+/)
@@ -279,29 +280,16 @@ const computeDerived = () => {
 const appEl = document.getElementById("app");
 
 /**
- *  @param {TileData} t Fully composed grid tile.
- *  @param {"weapon"|"passive"} kind Tile category.
+ *  @param {string} id Item short ID.
+ *  @param {boolean} isSealed Whether the item is excluded in the guide.
  *  @returns {string} Tile HTML.
  */
-const renderCell = (
-  { id, selected, hinted, surpassed, upgradeType, isSealed },
-  kind,
-) => {
-  const tileId = `${kind}:${id}`;
-  const tileData = {
-    id,
-    tileId,
-    selected,
-    hinted,
-    surpassed,
-    isSealed,
-  };
-  if (upgradeType) tileData.upgradeType = upgradeType;
-
+const renderCell = (id, isSealed) => {
+  const name = Utils.resolveName(id);
   return (
-    `<button class="framed" role="img" aria-label="${esc(`${Utils.resolveName(id)}${isSealed ? ", excluded" : selected !== "no" ? ", selected" : ""}`)}" ${Utils.toDataAttributes(tileData)} title="${esc(`${Utils.resolveName(id)} — ${Utils.getDescription(id)}`)}">` +
-    `<div class="tile-sprite">${spriteHtml(id)}</div>` +
-    `</button>`
+    `<div class="framed" title="${esc(`${name} — ${Utils.getDescription(id)}`)}">` +
+    `${spriteHtml(id, `${name}${isSealed ? ", excluded" : ""}`)}` +
+    `</div>`
   );
 };
 

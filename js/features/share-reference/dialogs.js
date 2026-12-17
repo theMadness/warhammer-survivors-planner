@@ -5,18 +5,7 @@ const esc = Utils.esc;
 const renderReferenceCell = (kind, id, buildAnalysis, renderCell) => {
   const tile = deriveItemTileData(kind, id, buildAnalysis);
   if (!tile) return "";
-  return renderCell(
-    {
-      ...tile,
-      selected: "no",
-      hinted: false,
-      surpassed: false,
-      isSealed:
-        tile.selected === "no" &&
-        (kind === "passive" || WEAPONS[id]?.type === "base"),
-    },
-    kind,
-  );
+  return renderCell(id, kind === "passive" || WEAPONS[id]?.type === "base");
 };
 
 export const renderReferenceGrid = (

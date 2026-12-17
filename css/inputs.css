@@ -423,5 +423,64 @@
 }
 
 @layer variants {
+  .framed {
+    --px: 2;
+    --base-border: var(--palette-accent-60);
+    --base-border-image: url("../i/ui/40k/Frame_Mini_Default.webp");
+    --hover-border: var(--palette-accent-100);
+    --hover-border-image: url("../i/ui/40k/Frame_Mini_Focused.webp");
+    --active-border: var(--palette-accent-100);
+    --active-border-image: url("../i/ui/40k/Frame_Mini_Pressed_SmallCorners.webp");
+    --selected-border: var(--palette-accent-100);
+    --selected-border-image: url("../i/ui/40k/Frame_Mini_SelectedFocused_SmallCorners.webp");
+  }
 
+  [data-universe="aos"] {
+    .framed {
+      --base-border: var(--palette-accent-60);
+      --base-border-image: url("../i/ui/aos/Frame_Mini_Default.webp");
+      --hover-border: var(--palette-accent-100);
+      --hover-border-image: url("../i/ui/aos/Frame_Mini_Focused.webp");
+      --active-border: var(--palette-accent-100);
+      --active-border-image: url("../i/ui/aos/Frame_Mini_Pressed_SmallCorners.webp");
+      --selected-border:var(--palette-accent-100);
+      --selected-border-image: url("../i/ui/aos/Frame_Mini_SelectedFocused_SmallCorners.webp");
+    }
+  }
+
+  .framed {
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+    box-sizing: border-box;
+    width: calc(34px * var(--px));
+    height: calc(34px * var(--px));
+    padding: 0;
+    border: calc(3px * var(--px)) solid var(--base-border);
+    border-image: var(--base-border-image) 23 fill / calc(23px * var(--px)) / 0 stretch;
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    > .sprite-icon {
+      background-image: image-set(var(--sprite-image, none) calc(1x / var(--px)));
+      background-size: auto;
+    }
+
+    &:hover {
+      border: calc(3px * var(--px)) solid var(--hover-border);
+      border-image: var(--hover-border-image) 23 fill / calc(23px * var(--px)) / 0 stretch;
+    }
+
+    &:active {
+      border: calc(3px * var(--px)) solid var(--active-border);
+      border-image: var(--active-border-image) 23 fill / calc(23px * var(--px)) / 0 stretch;
+    }
+
+    &[aria-pressed="true"] {
+      border: calc(3px * var(--px)) solid var(--selected-border);
+      border-image: var(--selected-border-image) 23 fill / calc(23px * var(--px)) / 0 stretch;
+    }
+  }
 }

@@ -1,4 +1,9 @@
-/* === 1. ITEM ART ASSETS === */
+.sprite-icon {
+  height: 100%;
+  width: 100%;
+  background: image-set(var(--sprite-image, none) calc(1x / var(--px, 1))) center no-repeat;
+}
+
 .item-cs {
   --sprite-image: url("../i/weapons/cs.webp");
 }

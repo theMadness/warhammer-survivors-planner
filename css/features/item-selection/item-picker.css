@@ -174,7 +174,7 @@
 }
 
 .pick-option
-  :is(.pick-option-status, .pick-option-recommendations) {
+  :is(.pick-option-recommendations) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -184,13 +184,6 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-.pick-option-status {
-  flex-shrink: 0;
-  color: var(--zinc-400);
-  font-size: 0.5625rem;
-  text-transform: uppercase;
 }
 
 .pick-option-recommendations {
