@@ -125,11 +125,17 @@
 
 .selection-options {
   display: grid;
-  grid-template-columns: repeat(6, minmax(5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
   gap: 0.375rem;
   max-height: 19rem;
   overflow: auto;
   padding: 0.125rem;
+}
+
+@layer theme {
+  .no-icon {
+    background: image-set(url("../../../i/ui/Element_SealLarge.webp") 1x) center no-repeat !important;
+  }
 }
 
 .pick-option {

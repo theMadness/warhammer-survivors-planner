@@ -467,7 +467,7 @@ const render = () => {
     matchesPassiveSearch(PASSIVES[id]),
   );
   document.getElementById("weapon-picker").innerHTML = activeGrantPicker
-    ? `<button type="button" class="framed" data-action="clear-grant-weapon" data-name="" title="Nothing"><span class="null-selection-icon" aria-hidden="true"></span></button>` +
+    ? `<button type="button" class="framed" data-action="clear-grant-weapon" data-name="" title="Nothing"><span class="sprite-icon no-item" aria-hidden="true"></span></button>` +
       (selectableGrantWeapons.length
         ? selectableGrantWeapons
             .map(
@@ -476,7 +476,7 @@ const render = () => {
             )
             .join("")
         : `<p class="empty selection-empty">No starting weapons match this search.</p>`)
-    : `<button type="button" class="framed" data-action="clear-weapon-slot" data-name="" title="Nothing"><span class="null-selection-icon" aria-hidden="true"></span></button>` +
+    : `<button type="button" class="framed" data-action="clear-weapon-slot" data-name="" title="Nothing"><span class="sprite-icon no-icon" aria-hidden="true"></span></button>` +
       (selectableWeapons.length
         ? selectableWeapons
             .map((id) =>
@@ -541,7 +541,7 @@ const render = () => {
     },
   ).join("");
   document.getElementById("passive-picker").innerHTML =
-    `<button type="button" class="framed" data-action="clear-passive-slot"><span class="null-selection-icon" aria-hidden="true" title="Nothing"></span></button>` +
+    `<button type="button" class="framed" data-action="clear-passive-slot"><span class="sprite-icon no-icon" aria-hidden="true" title="Nothing"></span></button>` +
     (selectablePassives.length
       ? selectablePassives
           .map((id) =>
