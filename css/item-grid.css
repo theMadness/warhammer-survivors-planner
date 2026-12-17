@@ -58,72 +58,17 @@
   }
 }
 
-.tile {
-  &:is(div) {
-    --bg-image: url("../i/tile/40k/muted.webp");
-    --content-opacity: 0.4;
-  }
-
-  &:is(button):hover {
-    --bg-image: url("../i/tile/40k/hover2.webp");
-    opacity: 1;
-  }
-
-  &:is([data-selected="manual"]) {
-    --bg-image: url("../i/tile/40k/selected-live.webp");
-  }
-
-  &:is(
-    [data-selected="char"],
-    [data-selected="stage"],
-    [data-selected="upgrade"]
-  ) {
-    --bg-image: url("../i/tile/40k/autoglow-live.webp");
-    --bg-zoom: 100%;
-    --content-opacity: 1;
-  }
-
-  &:is([data-hinted="true"], .tile-synergy-highlight):not(
-      [data-is-sealed="true"]
-    ) {
-    --tile-overlay-background: url("../i/tile/40k/reticulate.webp") center /
-      100% 100% no-repeat;
-    --tile-overlay-content: "";
-  }
-
-  &:not([data-selected="no"])[data-upgrade-type="evolution"] {
-    --tile-overlay-background: url("../i/tile/evoringani-40k.webp") center /
-      100% 100% no-repeat;
-    --tile-overlay-content: "";
-  }
-
-  &:not([data-selected="no"])[data-upgrade-type="gift"] {
-    --tile-overlay-background: url("../i/tile/giftringani.gif") center / 100%
-      100% no-repeat;
-    --tile-overlay-content: "";
-    image-rendering: pixelated;
-  }
-
-  &[data-surpassed="true"] {
-    --bg-image: url("../i/tile/40k/selected.webp");
-    opacity: 0.5;
-  }
-
-  &:is(
-      [data-selected="char"],
-      [data-selected="stage"],
-      [data-selected="upgrade"]
-    )[data-surpassed="true"] {
-    --bg-image: url("../i/tile/40k/autoglow.webp") !important;
-    --bg-zoom: 100%;
-  }
-
-  &[data-is-sealed="true"] {
-    --tile-overlay-background: url("../i/tile/waxseal.webp") center / 100% 100%
-      no-repeat;
-    --tile-overlay-content: "";
-    --tile-overlay-z: 30;
-    --bg-image: url("../i/tile/40k/red.webp");
+.framed {
+  &[data-is-sealed="true"]::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: -11px;
+    pointer-events: none;
+    z-index: 30;
+    background: url("../i/ui/Element_SealLarge.webp") center / 100%;
+    width: calc(20px * var(--px, 1));
+    aspect-ratio: 1;
   }
 }
 

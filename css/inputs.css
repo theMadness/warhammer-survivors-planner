@@ -433,6 +433,10 @@
     --active-border-image: url("../i/ui/40k/Frame_Mini_Pressed_SmallCorners.webp");
     --selected-border: var(--palette-accent-100);
     --selected-border-image: url("../i/ui/40k/Frame_Mini_SelectedFocused_SmallCorners.webp");
+    --disabled-border: #262826;
+    --disabled-border-image: url("../i/ui/40k/Frame_Mini_Unavailable.webp");
+    --sealed-border: var(--palette-accent-100);
+    --sealed-border-image: url("../i/ui/40k/Frame_Mini_Destructive.webp");
   }
 
   [data-universe="aos"] {
@@ -445,6 +449,10 @@
       --active-border-image: url("../i/ui/aos/Frame_Mini_Pressed_SmallCorners.webp");
       --selected-border:var(--palette-accent-100);
       --selected-border-image: url("../i/ui/aos/Frame_Mini_SelectedFocused_SmallCorners.webp");
+      --disabled-border: #614D29;
+      --disabled-border-image: url("../i/ui/aos/Frame_Mini_Unavailable.webp");
+      --sealed-border:var(--palette-accent-100);
+      --sealed-border-image: url("../i/ui/aos/Frame_Mini_Destructive.webp");
     }
   }
 
@@ -481,6 +489,16 @@
     &[aria-pressed="true"] {
       border: calc(3px * var(--px)) solid var(--selected-border);
       border-image: var(--selected-border-image) 23 fill / calc(23px * var(--px)) / 0 stretch;
+    }
+
+    &[data-disabled="true"] {
+      border: calc(3px * var(--px)) solid var(--disabled-border);
+      border-image: var(--disabled-border-image) 23 fill / calc(23px * var(--px)) / 0 stretch;
+    }
+
+    &[data-is-sealed="true"] {
+      border: calc(3px * var(--px)) solid var(--sealed-border);
+      border-image: var(--sealed-border-image) 23 fill / calc(23px * var(--px)) / 0 stretch;
     }
   }
 }

@@ -287,7 +287,7 @@ const appEl = document.getElementById("app");
 const renderCell = (id, isSealed) => {
   const name = Utils.resolveName(id);
   return (
-    `<div class="framed" title="${esc(`${name} — ${Utils.getDescription(id)}`)}">` +
+    `<div class="framed" title="${esc(`${name} — ${Utils.getDescription(id)}`)}" data-is-sealed="${isSealed}" data-disabled="true">` +
     `${spriteHtml(id, `${name}${isSealed ? ", excluded" : ""}`)}` +
     `</div>`
   );
