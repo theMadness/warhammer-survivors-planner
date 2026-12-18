@@ -29,36 +29,14 @@
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
 
-  --emerald-900: #064e3b;
-  --emerald-400: #34d399;
-  --emerald-300: #6ee7b7;
-  --amber-900: #78350f;
-  --amber-400: #fbbf24;
-  --amber-300: #fcd34d;
-  --red-400: #f87171;
   --bd-character-option-inset: #252925;
   --bd-character-option-shadow: #101310;
 
-  --zinc-950: #09090b;
-  --zinc-500: #71717a;
-  --zinc-400: #a1a1aa;
-  --zinc-300: #d4d4d8;
-  --zinc-200: #e4e4e7;
-  --zinc-100: #f4f4f5;
-
   /* 40K Default Theme */
   --bg-page: #100f0f;
-  --bg-header: #474948;
-  --bg-pattern: none;
-  --bg-pattern-size: 193px 180px, 24px 24px;
-  --bg-pattern-position: right top, left top;
-  --bg-pattern-repeat: no-repeat, repeat;
-  --header-top: #292a29;
   --bg-panel: #0b110d;
   --bd-panel: #1c3326;
-  --bd-divider: #1c3326;
   --bg-subpanel: #100f0f;
-  --accent-2: var(--emerald-400);
   --dialog-offset-inline: -8px;
   --dialog-offset-block: -6px;
 }
@@ -120,27 +98,9 @@ h3 {
   --dialog-offset-inline: 0px;
   --dialog-offset-block: -8px;
   --bg-page: #272320;
-  --bg-pattern:
-    radial-gradient(
-      circle at 75% 25%,
-      color-mix(in srgb, #eab308 6%, transparent),
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 20% 80%,
-      color-mix(in srgb, #38bdf8 5%, transparent),
-      transparent 50%
-    );
-  --bg-pattern-size: auto;
-  --bg-pattern-position: 0 0;
-  --bg-pattern-repeat: repeat;
-  --bg-header: #6a5427;
-  --header-top: #e1bb76;
   --bg-panel: #1f2226;
   --bd-panel: color-mix(in srgb, #92400e 50%, transparent);
-  --bd-divider: color-mix(in srgb, var(--amber-900) 50%, transparent);
   --bg-subpanel: #0d1628;
-  --accent-2: var(--amber-400);
 }
 
 /* ==========================================================================
@@ -155,8 +115,7 @@ h3 {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: var(--bg-page);
-  color: var(--zinc-200);
+  color: var(--palette-fg-100);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -274,24 +233,6 @@ body {
   font-family: var(--font-mono);
 }
 
-.empty {
-  margin: 0;
-  padding: 0.625rem;
-  font-size: 1rem;
-  color: var(--zinc-500);
-  font-style: italic;
-  background: var(--bg-subpanel);
-  border: 1px solid var(--bd-panel);
-}
-
-.grid-empty {
-  padding-block: 2rem;
-  text-align: center;
-  font-size: 1rem;
-  color: var(--zinc-500);
-  font-style: italic;
-}
-
 /* ==========================================================================
    3. HEADER
    ========================================================================== */
@@ -351,8 +292,7 @@ body {
   font-size: 1rem;
   font-weight: normal;
   letter-spacing: 0.05em;
-  color: var(--zinc-100);
-  line-height: 1.1;
+  line-height: 42px;
 }
 
 @media (min-width: 640px) {
@@ -418,8 +358,6 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--bd-divider);
 }
 
 .heading,
@@ -441,11 +379,6 @@ body {
   letter-spacing: 0.06em;
 }
 
-.heading svg,
-.sub-heading svg {
-  color: var(--accent-2);
-}
-
 .section-label {
   font-size: 1rem;
   letter-spacing: 0.04em;
@@ -464,66 +397,6 @@ body {
 
 .label-sm {
   font-size: 1rem;
-}
-
-/* Slot Progress Bar — game quest-bar style */
-.slot-bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  width: 10rem;
-  height: 1.5rem;
-}
-
-.slot-bar-track {
-  --bar-frame: url("../i/ui/40k/Element_ProgressBar_Container.webp");
-  --bar-fill: url("../i/ui/40k/Element_ProgressBar_Bar.webp");
-  position: absolute;
-  inset: 0;
-  border-width: 3px;
-  border-style: solid;
-  border-color: transparent;
-  border-image: var(--bar-frame) 3 / 3px stretch;
-}
-
-.slot-bar-fill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 0;
-  border-width: 2px 3px;
-  border-style: solid;
-  border-color: transparent;
-  border-image: var(--bar-fill) 2 3 fill / 2px 3px stretch;
-  transition: width 0.25s ease;
-  z-index: 0;
-}
-
-.slot-bar-label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 10rem;
-  height: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  color: var(--palette-fg-100);
-  text-shadow:
-    0 0 3px rgba(0, 0, 0, 0.9),
-    0 0 6px rgba(0, 0, 0, 0.6);
-  pointer-events: none;
-  z-index: 2;
-  white-space: nowrap;
-}
-
-[data-universe="aos"] .slot-bar-track {
-  --bar-frame: url("../i/ui/aos/Element_ProgressBar_Container.webp");
-  --bar-fill: url("../i/ui/aos/Element_ProgressBar_Bar.webp");
 }
 
 /* Synergy matrix cards are sprite recipe rows (weapon + passive = evolution).
@@ -657,9 +530,7 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   --bg-pattern-repeat: no-repeat, repeat;
   --bg-panel: #060c08;
   --bd-panel: var(--t40-frame);
-  --bd-divider: var(--t40-keyline);
   --bg-subpanel: var(--t40-fill);
-  --accent-2: var(--t40-frame-hi);
 }
 
 /* Outer container: thick green frame, dark band, faint keyline. */
@@ -732,21 +603,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   flex-shrink: 0;
 }
 
-.section-label-emerald {
-  color: var(--emerald-400);
-}
-.section-label-amber {
-  color: var(--amber-400);
-}
-.section-label-fuchsia {
-  color: #e879f9;
-}
-
-.matrix-ready-count {
-  font-size: 11px;
-  color: var(--emerald-400);
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -757,11 +613,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-.summary-empty {
-  grid-column: 1 / -1;
-  color: var(--zinc-400);
 }
 
 .col-right > .summary-panel {
@@ -784,34 +635,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   gap: 1rem;
 }
 
-.summary-slots {
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding-block: 0.75rem;
-  border-block: 1px solid var(--bd-divider);
-}
-
-.summary-slots > div {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.summary-slots > div > span:first-child {
-  color: var(--zinc-400);
-  font-size: 0.75rem;
-}
-
-.summary-slots .slot-bar {
-  width: 100%;
-}
-
-.summary-slots .slot-bar-label {
-  width: 100%;
-}
-
 .summary-section {
   display: flex;
   flex-direction: column;
@@ -828,19 +651,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   gap: 0.375rem;
 }
 
-.active-weapon,
-.boss-entry {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.375rem;
-  border: 1px solid var(--bd-divider);
-  border-radius: var(--radius-md);
-  color: var(--zinc-200);
-  font-size: 0.75rem;
-}
-
 .active-weapon .sprite-icon,
 .boss-entry .sprite-icon {
   flex: 0 0 1.75rem;
@@ -855,50 +665,10 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   gap: 0.5rem;
 }
 
-.readiness-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--zinc-200);
-  font-size: 0.8125rem;
-}
-
-.readiness-indicator {
-  width: 0.625rem;
-  height: 0.625rem;
-  flex: 0 0 0.625rem;
-  border-radius: 50%;
-  background: var(--zinc-500);
-}
-
-.boss-status[data-readiness="ready"] .readiness-indicator {
-  background: var(--emerald-400);
-  box-shadow: 0 0 0.5rem var(--emerald-400);
-}
-
-.boss-status[data-readiness="partial"] .readiness-indicator {
-  background: var(--amber-400);
-}
-
-.boss-status[data-readiness="missing"] .readiness-indicator {
-  background: var(--red-400);
-}
-
 .boss-list {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-}
-
-.boss-entry-status {
-  margin-left: auto;
-  color: var(--red-400);
-  font-size: 0.625rem;
-  text-transform: uppercase;
-}
-
-.boss-entry[data-covered="true"] .boss-entry-status {
-  color: var(--emerald-400);
 }
 
 @media (max-width: 639px) {
@@ -919,18 +689,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   line-height: 1.4;
 }
 
-/* All banes equipped — green background */
-.bane-block-ok {
-  background: color-mix(in srgb, var(--emerald-900) 55%, transparent);
-  border: 1px solid color-mix(in srgb, var(--emerald-400) 50%, transparent);
-}
-
-/* Some banes equipped — amber background */
-.bane-block-partial {
-  background: color-mix(in srgb, var(--amber-900) 50%, transparent);
-  border: 1px solid color-mix(in srgb, var(--amber-400) 40%, transparent);
-}
-
 /* No banes equipped — red background */
 .bane-block-missing {
   background: color-mix(in srgb, #7f1d1d 50%, transparent);
@@ -942,10 +700,6 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.bane-entry-ok {
-  color: var(--emerald-300);
 }
 
 .bane-entry-missing {
@@ -960,9 +714,4 @@ button.matrix-card:hover:not(:disabled) .evo-slot:not([data-owned="true"]) {
   width: 1.5rem;
   height: 1.5rem;
   flex-shrink: 0;
-}
-
-.bane-check {
-  color: var(--emerald-400);
-  font-size: 1rem;
 }

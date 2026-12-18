@@ -44,19 +44,9 @@ export const renderSelectionOption = ({
   const controlAttributes = tile.toggleable
     ? `type="button" data-action="toggle" data-name="${esc(id)}" aria-pressed="${selected}"`
     : `aria-disabled="true"`;
-  const recommendations =
-    (upgradeReady
-      ? `<span class="pick-option-reason" data-reason="upgrade">Upgrade ready</span>`
-      : "") +
-    (bossBane
-      ? `<span class="pick-option-reason" data-reason="boss" title="${esc(`Evolves into ${WEAPONS[bossBane.weaponId].name}, Bane of ${Utils.resolveName(bossBane.bossId)}`)}">Boss bane</span>`
-      : "");
   return (
     `<button class="framed" data-name="${esc(id)}" data-selected="${tile.selected}" data-hinted="${tile.hinted}" data-upgrade-ready="${upgradeReady}" data-boss-bane="${Boolean(bossBane)}"${tile.isSealed ? ` data-is-sealed="true"` : ""} ${controlAttributes} title="${esc(`${item.name} — ${item.description}`)}${status ? ` - ${status}` : ""}">` +
     spriteHtml(id) +
-    (recommendations
-      ? `<span class="pick-option-recommendations">${recommendations}</span>`
-      : "") +
     `</button>`
   );
 };

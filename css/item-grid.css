@@ -122,11 +122,6 @@
   }
 }
 
-.tile.tile-synergy-highlight:not([data-is-sealed="true"]),
-[data-hinted="true"] {
-  --tile-overlay-border: 1px solid var(--accent-2);
-}
-
 .tile::after {
   content: var(--tile-overlay-content);
   position: absolute;

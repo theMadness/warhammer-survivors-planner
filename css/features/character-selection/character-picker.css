@@ -76,7 +76,6 @@
 }
 
 .character-profile-passive {
-  color: var(--zinc-100);
   font-family: var(--font-fancy), serif;
   font-size: clamp(0.8rem, 1.15vw, 1rem);
   line-height: 1.25;
@@ -204,7 +203,6 @@
   padding: 8px;
   overflow: visible;
   border-radius: 0;
-  color: var(--zinc-300);
   text-align: center;
   box-shadow:
     inset 0 0 0 3px var(--bd-character-option-inset),
@@ -268,12 +266,6 @@
   line-height: 1.1;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-
-.char-picker-empty {
-  color: var(--zinc-400);
-  font-size: 0.875rem;
-  line-height: 1.4;
 }
 
 .char-picker-empty {

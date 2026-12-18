@@ -293,24 +293,6 @@ const renderCell = (id, isSealed) => {
   );
 };
 
-/**
- *  @param {number} count Occupied slots.
- *  @param {number} max Slot limit.
- *  @param {string} extras Additional inline markup.
- *  @returns {string} Slot meter HTML.
- */
-const renderSlotBar = (count, max, extras) => {
-  const progress =
-    max > 0 ? Math.max(0, Math.min(100, Math.round((count / max) * 100))) : 0;
-  return (
-    `<span class="slot-bar">` +
-    `<span class="slot-bar-track"><span class="slot-bar-fill" style="width: ${progress}%"></span></span>` +
-    `<span class="slot-bar-label">${count}/${max}</span>` +
-    `</span>` +
-    extras
-  );
-};
-
 const sizeCharacterPickerOptions = () => {
   const options = appEl.querySelector(".char-picker-options");
   if (!options) return;
@@ -472,7 +454,7 @@ const render = () => {
         ? selectableGrantWeapons
             .map(
               (id) =>
-                `<button type="button" class="framed" data-action="select-grant-weapon" data-name="${esc(id)}" data-selected="${selectedGrantWeapon === id}" title="${esc(WEAPONS[id].name)}">${spriteHtml(id)}${selectedGrantWeapon === id ? `<span class="pick-option-status">Starting</span>` : ""}</button>`,
+                `<button type="button" class="framed" data-action="select-grant-weapon" data-name="${esc(id)}" data-selected="${selectedGrantWeapon === id}" title="${esc(WEAPONS[id].name)}">${spriteHtml(id)}</button>`,
             )
             .join("")
         : `<p class="empty selection-empty">No starting weapons match this search.</p>`)
@@ -630,7 +612,6 @@ const render = () => {
         .join("")}</div></div>`
     : `<div class="boss-status" data-readiness="unknown"><p class="meta">Choose a stage with an end boss to check your bane coverage.</p></div>`;
   document.getElementById("build-summary").innerHTML =
-    `<div class="summary-slots"><div><span>Weapons</span>${renderSlotBar(buildAnalysis.weaponsUsed, CONFIG.SLOTS.MAX_WEAPONS, "")}</div><div><span>Passives</span>${renderSlotBar(buildAnalysis.passivesUsed, CONFIG.SLOTS.MAX_PASSIVES, "")}</div></div>` +
     `<section class="summary-section"><h3 class="sub-heading">Active Weapons</h3>${activeWeaponsMarkup}</section>` +
     `<section class="summary-section"><h3 class="sub-heading">Boss Readiness</h3>${bossSummary}</section>`;
 

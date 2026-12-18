@@ -1,17 +1,3 @@
-.input-site-url {
-  color: var(--zinc-300);
-}
-
-.input-share-url {
-  color: var(--emerald-300);
-}
-
-.import-error {
-  margin: 0;
-  font-size: 11px;
-  color: var(--red-400);
-}
-
 .bitbox-modal {
   width: 100%;
   max-width: min(94vw, 92rem);
